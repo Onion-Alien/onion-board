@@ -6731,5 +6731,7 @@
   "{name} is off: {why}.": "{name} je vypnuté: {why}.",
   "{name} stopped (code {code})": "{name}: zastaveno (kód {code})",
   "● ON: a station is playing (only you hear it)": "● ZAP.: hraje stanice (slyšíš ji jen ty)",
-  "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší"
+  "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší",
+  "Fade between songs": "Prolínání skladeb",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Když další skladba začne sama (Další na řadě nebo Automatické přehrávání na Bez pauz), postupně zesílí, zatímco ta předchozí doznívá. Skladba na Opakovat se nikdy neprolíná."
 }

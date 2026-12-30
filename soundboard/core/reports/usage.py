@@ -529,6 +529,8 @@ def features_now(cfg) -> list[str]:
         out.append("save-edits-over-original")
     if cfg.overlap_sounds:
         out.append("overlap-sounds")
+    if cfg.song_fade > 0:
+        out.append("song-fade-on")
     if cfg.press_again_stops:
         out.append("press-again-stops")
     if cfg.category_programs and cfg.category_programs_on:

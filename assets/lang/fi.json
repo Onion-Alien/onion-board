@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} on pois päältä: {why}.",
   "{name} stopped (code {code})": "{name} pysähtyi (koodi {code})",
   "● ON: a station is playing (only you hear it)": "● PÄÄLLÄ: asema soi (vain sinä kuulet sen)",
-  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen"
+  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen",
+  "Fade between songs": "Häivytys kappaleiden välillä",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kun seuraava kappale alkaa itsestään (Seuraavana tai Automaattitoisto tilassa Tauotta), se voimistuu samalla kun edellinen häipyy. Toistettava kappale ei koskaan häivy."
 }

@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "Το {name} είναι κλειστό: {why}.",
   "{name} stopped (code {code})": "το {name} σταμάτησε (κωδικός {code})",
   "● ON: a station is playing (only you hear it)": "● ΝΑΙ: παίζει ένας σταθμός (τον ακούς μόνο εσύ)",
-  "● ON: a station is playing, others hear it": "● ΝΑΙ: παίζει ένας σταθμός, τον ακούν και οι άλλοι"
+  "● ON: a station is playing, others hear it": "● ΝΑΙ: παίζει ένας σταθμός, τον ακούν και οι άλλοι",
+  "Fade between songs": "Ομαλή μετάβαση ανάμεσα στα τραγούδια",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Όταν το επόμενο τραγούδι ξεκινά μόνο του (Επόμενο ή Αυτόματη αναπαραγωγή στο Χωρίς παύση), δυναμώνει σταδιακά όσο το προηγούμενο σβήνει. Ένα τραγούδι σε Επανάληψη δεν σβήνει ποτέ."
 }

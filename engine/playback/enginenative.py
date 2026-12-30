@@ -423,6 +423,16 @@ class EngineNative:
             self._nat_seeks[(id(v), o)] = nat.mixing(LANES[o])
         return {o: (h, nat.seek(LANES[o], h, frac)) for o, h in list(v.nat.items())}
 
+    def _native_reline(self, v: Voice):
+        """v.line was just set: its lanes follow it now, not at the next tick (one that
+        can't take it now gets it then: _native_ok)."""
+        line, src = v.line, v.nat_src
+        if self.native is None or src is None:
+            return
+        for o, h in list(v.nat.items()):
+            if self.native.line(LANES[o], h, self._native_line(line, len(src), v.nat_rate)):
+                v.nat_line[o] = line
+
     def _native_dropped(self, v: Voice) -> dict:
         """(a debug run's look) out -> the commands its lane has dropped so far."""
         nat = self.native

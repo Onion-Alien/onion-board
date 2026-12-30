@@ -50,7 +50,7 @@ from soundboard.core.diagnostics import debugrun
 from soundboard.core.runtime import pollthread
 from engine.playback.clock import awake_clock
 from engine.mic import directmic
-from engine.dsp import liveknobs
+from engine.dsp import liveknobs, volumeline
 from engine.playback import mapped
 from engine.dsp.howl import HowlGuard
 from engine.dsp.sendfx import VoiceLeveler
@@ -78,6 +78,9 @@ from engine.playback.enginebus import EngineBus
 
 log = logging.getLogger(__name__)
 
+JOIN_MIN_S = 0.1     # fade_into(): less than this left isn't worth a fade
+JOIN_AHEAD_S = 10.0  # the next song is read in this long before the fade, if it's asleep
+JOIN_SHARE = 1 / 3   # ...and it takes at most this much of either song
 SWAP_FADE_S = 0.04   # swap(): the crossfade from a playing sound to it with new effects
 SEEK_LOOK_S = 1.0    # a debug run: how long after a seek it looks where the sound really is
 # a sound on disk longer than this is never copied at another device's rate: it plays
@@ -461,7 +464,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
              preview=False, src_rate: int = SR, start: float = 0.0,
              fade_in: float = 0.0, fade_out: float = 0.0,
              only: str | tuple[str, ...] | None = None,
-             line: Sequence | None = None, mon_gain: float | None = None) -> Voice | None:
+             line: Sequence | None = None, mon_gain: float | None = None,
+             after: tuple[str, float] | None = None) -> Voice | None:
         """mode: 'restart' (stop previous instance), 'overlap', 'toggle' (stop if playing),
         'solo' (stop every other sound, then restart this one), 'toggle-solo' (stop if
         playing, else stop every other sound and play).
@@ -472,7 +476,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         fades. Given with fade_in (swap: a playing one's, going on), that's only its
         crossfade.
         only: 'main' or 'mon' plays on that output alone (the voice chat check); a tuple
-        of outputs plays on those ('main', 'obs': others hear it, you don't)."""
+        of outputs plays on those ('main', 'obs': others hear it, you don't).
+        after: (sid, seconds): that song is this close to its end (fade_into()); it fades
+        out over what's left of it while this one fades in."""
         if self._locked and _sound_of(sid) in self._locked:
             log.debug("play %s: not played (its file is being changed)", sid)
             return None
@@ -489,19 +495,22 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             log.debug("play %s: not played (outputs %s)", sid, sorted(outs))
             return None   # (no native engine: nothing would be heard; said at start)
         with self.lock:
-            existing = [v for v in self.voices if v.sid == sid and not v.stopping]
+            old = self._current(after[0]) if after is not None else None
+            existing = [v for v in self.voices
+                        if v.sid == sid and not v.stopping and v is not old]
             if mode in ("restart", "toggle", "solo", "toggle-solo"):
                 for v in existing:
                     v.stopping = True
                     self._native_stop(v)
-                if mode in ("toggle", "toggle-solo") and existing:
+                if mode in ("toggle", "toggle-solo") and any(v.into is None for v in existing):
                     log.debug("play %s (toggle): stopped %d playing", sid, len(existing))
                     return None
             if mode in ("solo", "toggle-solo"):   # other pads only: not previews, cues,
                 # TTS or checks, and not a loop: that's a background (rain, a tavern) the one-shots
                 # play over; its own press or Stop ends it
                 for v in self.voices:
-                    if (v.sid != sid and not v.preview and not v.sid.startswith("__")
+                    if (v.sid != sid and v is not old and not v.preview
+                            and not v.sid.startswith("__")
                             and not is_fixed(v.sid) and not v.loop):
                         v.stopping = True
                         self._native_stop(v)
@@ -527,13 +536,24 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         # disk froze the window here); past a short wait it starts once that's in
         warming = mapped.warm_soon([(d, int(start * len(d))) for d in warm.values()])
         line = tuple(tuple(p) for p in line) if line and not loop else None
+        own_line, rise = line, 0.0
+        if old is not None and after is not None:
+            secs = after[1] * self._speed_of(self.sound_live.get(sid))   # (of the song itself)
+            length = len(data) / src_rate
+            if loop:   # (a loop has no line: its fade in is a plain one)
+                fade_in = max(fade_in, after[1])
+            elif line or fade_in < secs:   # (its own longer fade in is enough)
+                line = volumeline.joined(line or volumeline.from_fades(0.0, fade_out), length,
+                                         min(secs, length), True)
+                fade_in, rise = 0.0, min(secs / length, 1.0)
         if fade_in <= 0 and (start > 0 or _hard_start(data)):
             fade_in = START_FADE_S   # starts mid-waveform: a tiny rise instead of a pop
         v = Voice(sid, per_out, gain, loop, preview=preview, rates=rates_used, line=line,
                   mon_gain=mon_gain,
                   fade_in=max(0.0, float(fade_in)), fade_out=max(0.0, float(fade_out)),
                   fixed=is_fixed(sid), cut_share=self.cut_shares(sid, data, src_rate),
-                  step=step, live=None if preview else self.sound_live.get(sid))
+                  step=step, live=None if preview else self.sound_live.get(sid),
+                  rise=rise, own_line=own_line)
         v.warm = warming
         if start > 0:
             v.seek(start)
@@ -553,6 +573,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
                 log.debug("play %s: its outputs closed meanwhile", sid)
                 return None
             self.voices = self.voices + (v,)
+            if old is not None:
+                self._leave(old, sid)
         if debugrun.ON:
             log.debug("play %s: voice %x mode=%s loop=%s preview=%s start=%.4f frames=%d "
                       "rate=%d outs=%s native=%s warming=%s", sid, id(v), mode, loop, preview,
@@ -562,6 +584,50 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         if any(mapped.on_disk(d) for d, _ in self._ahead_items(v)):
             self._follow()
         return v
+
+    def _speed_of(self, live: tuple | None) -> float:
+        """How fast a sound with this live stage plays now (1: as it is)."""
+        return max(self.sound_speed * (live[0] if live is not None else 1.0), 0.01)
+
+    def time_left(self, sid: str) -> float | None:
+        """Seconds until `sid` ends by itself, at the speed it plays now. None: it doesn't
+        play, is paused, loops, or its sound is still being read in."""
+        with self.lock:
+            v = self._current(sid)
+        if (v is None or v.paused or v.loop or v.preview or v.nat_src is None or v.nat_wait
+                or v.seek_to):
+            return None
+        length = len(v.nat_src) / v.nat_rate
+        return (1.0 - v.progress()) * length / self._speed_of(v.live)
+
+    def fade_into(self, sid: str, want: float, data, src_rate: int = SR) -> float:
+        """How long `sid`'s fade into `data` lasts if `data` starts now (play's `after`):
+        what's left of it, once that's `want` seconds or less, or a third of either song.
+        0: not now."""
+        left = self.time_left(sid)
+        if left is None or not JOIN_MIN_S <= left <= want:
+            return 0.0
+        with self.lock:
+            v = self._current(sid)
+        if v is None or v.nat_src is None:
+            return 0.0
+        whole = min(len(v.nat_src) / v.nat_rate, len(data) / src_rate)
+        return left if left <= whole / self._speed_of(v.live) * JOIN_SHARE else 0.0
+
+    def _leave(self, old: Voice, sid: str):
+        """(under the lock) `old` fades out over what's left of it: `sid` took over."""
+        for w in self.voices:   # one still fading into `old` goes with the new one
+            if w.into == old.sid and w is not old:
+                w.into = sid
+        old.into = sid
+        if old.nat_src is None or not len(old.nat_src):
+            return
+        length = len(old.nat_src) / old.nat_rate
+        left = (1.0 - old.progress()) * length
+        if not old.line and old.fade_out * self._speed_of(old.live) >= left:
+            return   # (its own fade out is under way already)
+        old.line = volumeline.joined(old.line, length, left, False)
+        self._native_reline(old)
 
     def _follow(self):
         """Wake the read-ahead thread, starting it the first time. It's kept, parked
@@ -675,9 +741,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         with self.lock:
             n = 0
             for v in self.voices:
-                if v.sid == sid:
+                if v.sid == sid or v.into == sid:   # (the song it's fading in from too)
                     v.stopping = True
-                    self._native_stop(v)
+                    self._native_stop(v, None if v.into is None else SWAP_FADE_S)
                     n += 1
         log.debug("stop %s: %d voice(s)", sid, n)
 
@@ -696,15 +762,24 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
             if at is not None:
                 frac = at(frac)
             gain, fade_out, line = v.gain, v.fade_out, v.line
+            if v.rise and frac >= v.rise:
+                line = v.own_line
+            rise, own_line = v.rise, v.own_line
+            fade_in = SWAP_FADE_S
+            if loop and frac < rise and v.nat_src is not None:   # still fading in, and a loop
+                fade_in = max(fade_in, (rise - frac) * len(v.nat_src) / v.nat_rate   # has no
+                              / self._speed_of(v.live))                              # line
             loop = v.loop if loop is None else loop
             for old in self.voices:
-                if old.sid == sid and not old.stopping:
+                if old.sid == sid and not old.stopping and old.into is None:
                     old.fade_out = SWAP_FADE_S   # not the sound's own (long) fade-out
         new = self.play(sid, data, gain, loop=loop, only=outs, start=min(frac, 0.999),
-                        fade_in=SWAP_FADE_S, fade_out=fade_out, line=line, mon_gain=v.mon_gain)
+                        fade_in=fade_in, fade_out=fade_out, line=line, mon_gain=v.mon_gain)
         if new is None:
             return False
         with self.lock:
+            if line is not own_line and not loop:   # (its fade in goes on)
+                new.rise, new.own_line = rise, own_line
             new.paused = paused
             if paused:
                 self._native_pause(new, True)
@@ -774,14 +849,15 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         self._fx_gen[bus] = self._fx_gen.get(bus, 0) + 1
 
     def _current(self, sid: str) -> Voice | None:
-        cur = [v for v in self.voices if v.sid == sid and not v.stopping and not v.finished]
+        cur = [v for v in self.voices if v.sid == sid and not v.stopping and not v.finished
+               and v.into is None]
         return cur[-1] if cur else None
 
     def set_paused(self, sid: str, paused: bool):
         with self.lock:
             n = 0
             for v in self.voices:
-                if v.sid == sid and not v.stopping:
+                if (v.sid == sid and v.into is None or v.into == sid) and not v.stopping:
                     v.paused = paused
                     self._native_pause(v, paused)
                     n += 1
@@ -870,8 +946,8 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         line = tuple(tuple(p) for p in line) if line else None
         with self.lock:
             for v in self.voices:
-                if v.sid == sid and not v.preview and not v.loop:
-                    v.line = line
+                if v.sid == sid and v.into is None and not v.preview and not v.loop:
+                    v.line, v.rise = line, 0.0
 
     def playing(self) -> dict[str, tuple[float, bool]]:
         """sid -> (progress 0..1, paused) of the newest voice for that sound."""
@@ -881,7 +957,9 @@ class Engine(EngineBus, EngineTakes, EngineDevices, EngineNative, SoundCache):
         with self.lock:
             self.voices = tuple(v for v in self.voices if not v.finished)
             for v in self.voices:
-                if not v.stopping:
+                if v.rise and v.progress() >= v.rise:   # in: its own line from now on
+                    v.line, v.rise = v.own_line, 0.0
+                if not v.stopping and v.into is None:
                     res[v.sid] = (v.progress(), v.paused)
         return res
 

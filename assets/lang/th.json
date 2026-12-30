@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} ปิดอยู่: {why}",
   "{name} stopped (code {code})": "{name} หยุดทำงาน (รหัส {code})",
   "● ON: a station is playing (only you hear it)": "● เปิด: กำลังเล่นสถานี (คุณได้ยินคนเดียว)",
-  "● ON: a station is playing, others hear it": "● เปิด: กำลังเล่นสถานี คนอื่นได้ยิน"
+  "● ON: a station is playing, others hear it": "● เปิด: กำลังเล่นสถานี คนอื่นได้ยิน",
+  "Fade between songs": "เฟดระหว่างเพลง",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "เมื่อเพลงถัดไปเริ่มเอง (ถัดไป หรือเล่นอัตโนมัติแบบเล่นต่อเนื่อง) เพลงนั้นจะค่อย ๆ ดังขึ้นขณะที่เพลงก่อนหน้าค่อย ๆ เบาลง เพลงที่เล่นซ้ำอยู่จะไม่เฟด"
 }
