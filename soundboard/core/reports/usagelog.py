@@ -257,7 +257,7 @@ def flush(cfg, closing: bool = False) -> None:
     counter = _counter
     if counter is None:
         return
-    if not usage.net.allowed(usage.FEATURE):
+    if not usage.allowed():
         counter.waiting, counter.over, _run_start = {}, 0, None
         usage.timings()   # dropped too
         return

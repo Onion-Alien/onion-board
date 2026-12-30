@@ -149,12 +149,19 @@ def enabled() -> bool:
             and not os.environ.get("ONIONBOARD_NO_STATS"))
 
 
+def allowed() -> bool:
+    """May anything of the count go, or pile up for later: its switch is on, and not Offline
+    mode. Everything that goes by Count me in asks this, never net itself, which only hears
+    of the switch once the opt-out has gone (switched_off): opt_out alone asks net."""
+    return not _unticked and net.allowed(FEATURE)
+
+
 def _off(cfg) -> bool:
     """The count's switch is off (or Offline mode is on). Also true the moment the switch
     is saved off, before net is told (the opt-out request runs first): a timer or the quit
     could send with the install ID meanwhile."""
     off = cfg.net_off if isinstance(cfg.net_off, list) else []
-    return not net.allowed(FEATURE) or FEATURE in off
+    return not allowed() or FEATURE in off
 
 
 def install_id(cfg) -> str:
@@ -223,7 +230,7 @@ def open_tick(cfg, now: float | None = None) -> None:
     `open/`). Called at start, every OPEN_TICK_S, before a send and at quit."""
     global _open_mark
     now = time.monotonic() if now is None else now
-    counting = enabled() and net.allowed(FEATURE)   # off: nothing piles up for later
+    counting = enabled() and allowed()   # off: nothing piles up for later
     if counting and _open_mark is not None and 0 < now - _open_mark <= OPEN_GAP_S:
         cfg.stats_open_s = max(0.0, float(cfg.stats_open_s or 0)) + (now - _open_mark)
     if counting:   # things done per day, for *Enjoying Onion Board?* (not open time)
@@ -248,7 +255,7 @@ def downloaded(cfg, url: str, via: str, kind: str, ok: bool, why: str = "",
         return
     for k in (site, via, kind):
         used(f"dl-{k}")
-    if enabled() and net.allowed(FEATURE):
+    if enabled() and allowed():
         cfg.stats_downloads = max(0, int(cfg.stats_downloads or 0)) + 1
 
 
@@ -263,7 +270,7 @@ def started(cfg) -> None:
         cfg.stats_events = usageevents.after_update(
             [e for e in cfg.stats_events if isinstance(e, dict)],
             old if re.fullmatch(VERSION_RE, old or "") else "")
-    if not enabled() or not net.allowed(FEATURE):
+    if not enabled() or not allowed():
         return
     cfg.stats_launches = max(0, int(cfg.stats_launches or 0)) + 1
     if old and old != __version__ and re.fullmatch(VERSION_RE, old):
@@ -307,7 +314,7 @@ def used(key: str) -> None:
     """Feature `key` (one of FEATURES) was used, for the next daily count (and for
     Settings > Achievements' counting)."""
     achievements.event(key)
-    if key in FEATURES and net.allowed(FEATURE):   # off: nothing piles up for later
+    if key in FEATURES and allowed():   # off: nothing piles up for later
         _used.add(key)
         _use_counts[key] = _use_counts.get(key, 0) + 1
 
@@ -385,7 +392,7 @@ def ffmpeg_state(cfg, state: str, fault: str = "", whose: str = "") -> None:
     a broken copy still counts, no get runs (so no get-failed), and a copy the user fixes
     themselves still counts as recovered on the next check.
     """
-    if not enabled() or not net.allowed(FEATURE) or net.mode() == net.TOR:
+    if not enabled() or not allowed() or net.mode() == net.TOR:
         cfg.stats_ffmpeg_failed = False
         return
     if state == "slow":
@@ -718,7 +725,7 @@ def timed(what: str, seconds: float, **words: str) -> None:
     `yes`, a DL_FAILS reason), never a link or a name. Any thread."""
     if what not in TIMED or not isinstance(seconds, (int, float)) or not 0 <= seconds < 86400:
         return
-    if not enabled() or not net.allowed(FEATURE):   # off: nothing piles up for later
+    if not enabled() or not allowed():   # off: nothing piles up for later
         return
     key = (what, tuple(sorted((k, v) for k, v in words.items() if v)))
     have = _timed.get(key)
@@ -779,7 +786,7 @@ MAX_PENDING = 50            # one-off events kept in cfg.stats_events while unse
 
 def note(one: dict | None) -> None:
     """Send event `one` with the next count (any thread: remember() moves it into cfg)."""
-    if one and net.allowed(FEATURE):   # off: nothing piles up for later
+    if one and allowed():   # off: nothing piles up for later
         _pending.append(one)
 
 
@@ -1066,15 +1073,30 @@ def _unsent(cfg) -> list[dict]:
 
 
 _switched_off = 0   # how often Count me in went off since the app started
+_unticked = False   # it's off, but net hasn't heard yet: the opt-out is on its way
 
 
 def switched_off() -> None:
     """Count me in was just unticked: a send on its way stops before its next message, for
-    good (ticked again meanwhile too). net only hears of it once the opt-out has gone, so
-    it can't stop them itself. Call it on the thread that owns cfg."""
-    global _switched_off
+    good (ticked again meanwhile too), and nothing new starts (allowed). net only hears of
+    it once the opt-out has gone, so it can't stop them itself: net_told() then. Call it on
+    the thread that owns cfg."""
+    global _switched_off, _unticked
     _switched_off += 1
+    _unticked = True
     _ones.clear()
+
+
+def net_told() -> None:
+    """net knows the switch as it is now, off or on again: it's the one to ask from here."""
+    global _unticked
+    _unticked = False
+
+
+def times_off() -> int:
+    """How often Count me in went off since the app started: another number than when
+    something began means it's dropped, also when it's ticked again by now."""
+    return _switched_off
 
 
 class _Sending:
@@ -1119,7 +1141,7 @@ class _Sending:
 
     def _all(self, messages: list[dict]) -> bool:
         for m in messages:
-            if self._dropped() or not net.allowed(FEATURE):
+            if self._dropped() or not allowed():
                 return False
             # without a run ID (feedback) one that came again couldn't be told from a new
             # one: it's gone from when it's sent, unless it surely didn't arrive
@@ -1421,7 +1443,7 @@ class _AtQuit(_Sending):
 def step(cfg, name: str, on_sent=None) -> None:
     """A new install's first time doing `name` (one of STEPS): sent right away, once.
     A copy counted before these existed never sends them (settle)."""
-    if name not in STEPS or not enabled() or not net.allowed(FEATURE):
+    if name not in STEPS or not enabled() or not allowed():
         return
     settle(cfg, time.time())
     if name in cfg.stats_steps:
@@ -1448,7 +1470,7 @@ def improve(cfg, picks, other: str = "", bugs: str = "") -> bool:
         said = other_tag(bugs, BUGS_MAX) if k == "bugs" else ""
         if said:
             events.append(event("improve", pick="bugs", said=said))
-    if not events or not enabled() or not net.allowed(FEATURE):
+    if not events or not enabled() or not allowed():
         return False
     tag = user_tag(uuid.uuid4().hex)   # never install_id(cfg): the box says it is not linked
     netlog.cause(FEATURE, "Anonymous usage count (feedback picks)")
@@ -1465,7 +1487,7 @@ def survey(sid: str, what: str, said: str = "") -> bool:
     of SURVEY, with what they typed under a thumb as `said` (other_tag). `sid` is a random
     ID the card made, never this PC's stats_id. False when nothing can be sent (usage count
     off, offline, running from source)."""
-    if what not in SURVEY or not enabled() or not net.allowed(FEATURE):
+    if what not in SURVEY or not enabled() or not allowed():
         return False
     tag = other_tag(said) if what in ("positive", "negative") else ""
     netlog.cause(FEATURE, "Anonymous usage count (feedback)")
@@ -1475,7 +1497,7 @@ def survey(sid: str, what: str, said: str = "") -> bool:
 
 def send_now(cfg, one: dict) -> bool:
     """Send event `one` and wait for it (the uninstaller's `--uninstall-count`)."""
-    if not enabled() or not net.allowed(FEATURE):
+    if not enabled() or not allowed():
         return False
     netlog.cause(FEATURE, f"Anonymous usage count ({one['name']})")
     return send(hits(cfg, time.time(), one), **_tagged(cfg))
