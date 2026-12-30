@@ -6467,5 +6467,14 @@
   "{name}: the program failed: {error}": "{name}：程序出错：{error}",
   "{name}: the program took too long": "{name}：程序花的时间太长",
   "{name}: the server said {error}": "{name}：服务器回复：{error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}：{text} 不能传给脚本或命令行。请在命令中改用 {text_file}（或从输入中读取这句话）。"
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}：{text} 不能传给脚本或命令行。请在命令中改用 {text_file}（或从输入中读取这句话）。",
+  "AI voices aren't installed yet": "AI 语音还没有安装",
+  "Windows' speech voice couldn't make the sample line ({error})": "Windows 语音没能说出试听的句子（{error}）",
+  "Windows' speech voice made no sound": "Windows 语音没有发出声音",
+  "making the sample took too long": "生成试听花的时间太长",
+  "the add-on couldn't make the sample": "插件没能生成试听",
+  "the add-on couldn't start ({error})": "插件无法启动（{error}）",
+  "the add-on made no sound": "插件没有发出声音",
+  "the download didn't match its checksum, so it wasn't used": "下载的文件校验和不匹配，所以没有使用",
+  "the download isn't a translation model": "下载的文件不是翻译模型"
 }

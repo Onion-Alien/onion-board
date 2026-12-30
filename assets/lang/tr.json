@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: program başarısız oldu: {error}",
   "{name}: the program took too long": "{name}: program çok uzun sürdü",
   "{name}: the server said {error}": "{name}: sunucunun yanıtı: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} bir betiğe veya kabuğa verilemez. Komuta bunun yerine {text_file} yazın (veya satırı girdiden okuyun)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} bir betiğe veya kabuğa verilemez. Komuta bunun yerine {text_file} yazın (veya satırı girdiden okuyun).",
+  "AI voices aren't installed yet": "yapay zekâ sesleri henüz yüklü değil",
+  "Windows' speech voice couldn't make the sample line ({error})": "Windows sesi örnek satırı söyleyemedi ({error})",
+  "Windows' speech voice made no sound": "Windows sesinden hiç ses çıkmadı",
+  "making the sample took too long": "örneği hazırlamak çok uzun sürdü",
+  "the add-on couldn't make the sample": "eklenti örneği hazırlayamadı",
+  "the add-on couldn't start ({error})": "eklenti başlatılamadı ({error})",
+  "the add-on made no sound": "eklentiden hiç ses çıkmadı",
+  "the download didn't match its checksum, so it wasn't used": "indirilen dosyanın sağlama toplamı eşleşmiyor, bu yüzden kullanılmadı",
+  "the download isn't a translation model": "indirilen dosya bir çeviri modeli değil"
 }

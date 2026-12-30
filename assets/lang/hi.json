@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: प्रोग्राम फ़ेल हो गया: {error}",
   "{name}: the program took too long": "{name}: प्रोग्राम ने बहुत देर लगाई",
   "{name}: the server said {error}": "{name}: सर्वर का जवाब: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} किसी स्क्रिप्ट या शेल को नहीं दिया जा सकता। इसकी जगह कमांड में {text_file} डालें (या लाइन को इनपुट से पढ़ें)।"
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} किसी स्क्रिप्ट या शेल को नहीं दिया जा सकता। इसकी जगह कमांड में {text_file} डालें (या लाइन को इनपुट से पढ़ें)।",
+  "AI voices aren't installed yet": "AI आवाज़ें अभी इंस्टॉल नहीं हैं",
+  "Windows' speech voice couldn't make the sample line ({error})": "Windows की आवाज़ नमूने की लाइन नहीं बोल सकी ({error})",
+  "Windows' speech voice made no sound": "Windows की आवाज़ से कोई साउंड नहीं आया",
+  "making the sample took too long": "नमूना बनाने में बहुत देर लगी",
+  "the add-on couldn't make the sample": "ऐड-ऑन नमूना नहीं बना सका",
+  "the add-on couldn't start ({error})": "ऐड-ऑन शुरू नहीं हो सका ({error})",
+  "the add-on made no sound": "ऐड-ऑन से कोई साउंड नहीं आया",
+  "the download didn't match its checksum, so it wasn't used": "डाउनलोड का checksum मेल नहीं खाता, इसलिए इस्तेमाल नहीं किया गया",
+  "the download isn't a translation model": "डाउनलोड की गई फ़ाइल अनुवाद मॉडल नहीं है"
 }

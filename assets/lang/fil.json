@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: pumalya ang program: {error}",
   "{name}: the program took too long": "{name}: masyadong matagal ang program",
   "{name}: the server said {error}": "{name}: sagot ng server: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: hindi puwedeng ipasa ang {text} sa script o shell. Ilagay na lang ang {text_file} sa command (o basahin ang linya mula sa input)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: hindi puwedeng ipasa ang {text} sa script o shell. Ilagay na lang ang {text_file} sa command (o basahin ang linya mula sa input).",
+  "AI voices aren't installed yet": "hindi pa naka-install ang mga AI voice",
+  "Windows' speech voice couldn't make the sample line ({error})": "hindi nasabi ng boses ng Windows ang linya ng sample ({error})",
+  "Windows' speech voice made no sound": "walang tunog ang boses ng Windows",
+  "making the sample took too long": "masyadong natagalan ang paggawa ng sample",
+  "the add-on couldn't make the sample": "hindi nagawa ng add-on ang sample",
+  "the add-on couldn't start ({error})": "hindi nagsimula ang add-on ({error})",
+  "the add-on made no sound": "walang tunog ang add-on",
+  "the download didn't match its checksum, so it wasn't used": "hindi tugma ang checksum ng download, kaya hindi ito ginamit",
+  "the download isn't a translation model": "hindi translation model ang na-download"
 }

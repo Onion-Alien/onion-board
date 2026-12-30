@@ -6467,5 +6467,14 @@
   "{name}: the program failed: {error}": "{name}: chương trình bị lỗi: {error}",
   "{name}: the program took too long": "{name}: chương trình chạy quá lâu",
   "{name}: the server said {error}": "{name}: máy chủ trả lời: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: không thể đưa {text} vào script hoặc shell. Hãy đặt {text_file} trong lệnh (hoặc đọc câu từ đầu vào)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: không thể đưa {text} vào script hoặc shell. Hãy đặt {text_file} trong lệnh (hoặc đọc câu từ đầu vào).",
+  "AI voices aren't installed yet": "giọng AI chưa được cài đặt",
+  "Windows' speech voice couldn't make the sample line ({error})": "giọng đọc Windows không đọc được câu mẫu ({error})",
+  "Windows' speech voice made no sound": "giọng đọc Windows không phát ra âm thanh nào",
+  "making the sample took too long": "tạo mẫu mất quá nhiều thời gian",
+  "the add-on couldn't make the sample": "tiện ích không tạo được mẫu",
+  "the add-on couldn't start ({error})": "tiện ích không khởi động được ({error})",
+  "the add-on made no sound": "tiện ích không phát ra âm thanh nào",
+  "the download didn't match its checksum, so it wasn't used": "mã kiểm tra của tệp tải về không khớp, nên không được dùng",
+  "the download isn't a translation model": "tệp tải về không phải là mô hình dịch"
 }

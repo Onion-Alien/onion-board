@@ -315,18 +315,20 @@ class SpeechInstalls(QObject):
                      f"You downloaded the {m.language_name or m.language} translation model")
 
         def work():
+            err = why = ""
             try:
                 translation.download(m, lambda *a: get.emit(self._dl_progress, *a),
                                      get.cancelled)
-                err = ""
             except translation.Cancelled:
                 return   # (the panel moved on as it was clicked)
             except RuntimeError as e:
-                err = errors.plain(e)
+                err, why = errors.plain(e), str(e)
             except Exception as e:  # noqa: BLE001 - the UI must never stay on "Downloading…"
                 applog.report(where="translation download")
-                err = errors.plain(e)
+                err, why = errors.plain(e), str(e)
             if get.keep():
+                if err:   # (the log in English, the panel in the user's language)
+                    log.warning("translation: %s download failed: %s", m.language, why)
                 get.emit(self._dl_done, err)
 
         threading.Thread(target=addonmarks.marked(addonmarks.TRANSLATION + m.id, work),
@@ -359,9 +361,7 @@ class SpeechInstalls(QObject):
                 _("Waiting for the install to finish"))
         p._fill_langs()
         if m is not None:
-            if err and err != "cancelled":
-                log.warning("translation: %s download failed: %s", m.language, err)
-            else:
+            if not err or err == "cancelled":
                 log.info("translation: %s download %s", m.language, err or "done")
                 if not err:
                     achievements.add("languages", m.language)

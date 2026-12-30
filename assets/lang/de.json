@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: Das Programm ist fehlgeschlagen: {error}",
   "{name}: the program took too long": "{name}: Das Programm hat zu lange gebraucht",
   "{name}: the server said {error}": "{name}: Der Server hat geantwortet: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} darf nicht an ein Skript oder eine Shell gehen. Nimm im Befehl stattdessen {text_file} (oder lies den Satz aus der Eingabe)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} darf nicht an ein Skript oder eine Shell gehen. Nimm im Befehl stattdessen {text_file} (oder lies den Satz aus der Eingabe).",
+  "AI voices aren't installed yet": "KI-Stimmen sind noch nicht installiert",
+  "Windows' speech voice couldn't make the sample line ({error})": "die Windows-Stimme konnte den Satz für die Hörprobe nicht sprechen ({error})",
+  "Windows' speech voice made no sound": "die Windows-Stimme hat keinen Ton gemacht",
+  "making the sample took too long": "die Hörprobe zu erstellen hat zu lange gedauert",
+  "the add-on couldn't make the sample": "das Add-on konnte die Hörprobe nicht erstellen",
+  "the add-on couldn't start ({error})": "das Add-on konnte nicht starten ({error})",
+  "the add-on made no sound": "das Add-on hat keinen Ton gemacht",
+  "the download didn't match its checksum, so it wasn't used": "die Prüfsumme des Downloads stimmt nicht, also wurde er nicht benutzt",
+  "the download isn't a translation model": "der Download ist kein Übersetzungsmodell"
 }

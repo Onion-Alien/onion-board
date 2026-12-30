@@ -6467,5 +6467,14 @@
   "{name}: the program failed: {error}": "{name}: program gagal: {error}",
   "{name}: the program took too long": "{name}: program mengambil masa terlalu lama",
   "{name}: the server said {error}": "{name}: jawapan pelayan: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} tidak boleh dihantar kepada skrip atau shell. Letakkan {text_file} dalam arahan (atau baca baris itu daripada input)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} tidak boleh dihantar kepada skrip atau shell. Letakkan {text_file} dalam arahan (atau baca baris itu daripada input).",
+  "AI voices aren't installed yet": "suara AI belum dipasang",
+  "Windows' speech voice couldn't make the sample line ({error})": "suara Windows tidak dapat menyebut baris sampel ({error})",
+  "Windows' speech voice made no sound": "suara Windows tidak mengeluarkan bunyi",
+  "making the sample took too long": "membuat sampel mengambil masa terlalu lama",
+  "the add-on couldn't make the sample": "add-on tidak dapat membuat sampel",
+  "the add-on couldn't start ({error})": "add-on tidak dapat dimulakan ({error})",
+  "the add-on made no sound": "add-on tidak mengeluarkan bunyi",
+  "the download didn't match its checksum, so it wasn't used": "jumlah semak muat turun itu tidak sepadan, jadi ia tidak digunakan",
+  "the download isn't a translation model": "muat turun itu bukan model terjemahan"
 }
