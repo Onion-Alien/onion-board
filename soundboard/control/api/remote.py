@@ -629,11 +629,12 @@ class RemoteControl(QObject):
             srv = _Server((self.host, self.port), _handler_for(self))
             srv.per_peer = self.lan
         except (OverflowError, ValueError) as e:   # a port outside 0-65535
-            self.error = f"port {self.port} isn't a valid port — pick one from 1024 to 65535"
+            self.error = _("port {port} isn't a valid port, pick one from 1024 to 65535",
+                           port=self.port)
             log.warning("%s couldn't listen on %s:%s: %s", self.name, self.host, self.port, e)
             return False
         except OSError as e:
-            self.error = (f"port {self.port} is already in use — pick another"
+            self.error = (_("port {port} is already in use, pick another", port=self.port)
                           if getattr(e, "winerror", None) == 10048 or e.errno in (98, 10048)
                           else errors.plain(e))
             log.warning("%s couldn't listen on %s:%s: %s", self.name, self.host, self.port, e)

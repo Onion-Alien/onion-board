@@ -35,6 +35,8 @@ import logging
 
 from soundboard.control.api import remote
 from soundboard.addons.modules import REMOTE_API
+from soundboard.core.diagnostics import errors
+from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -80,7 +82,8 @@ class RemoteHost:
         srv = remote.RemoteControl(self.dispatch, self.win, actions=actions, page=page,
                                    lan=True, away=away, name=name,
                                    prepare=lambda a, p, go: remote.prepare(self.win, a, p, go))
-        srv.closed.connect(lambda why: self.warn(f"{name} is off: {why}."))
+        srv.closed.connect(lambda why: self.warn(
+            _("{name} is off: {why}.", name=name, why=errors.inside(why))))
         return srv
 
     @staticmethod
