@@ -6613,5 +6613,13 @@
   "{name} is off: {why}.": "{name} er av: {why}.",
   "{name} stopped (code {code})": "{name} stoppet (kode {code})",
   "● ON: a station is playing (only you hear it)": "● PÅ: en stasjon spilles (bare du hører den)",
-  "● ON: a station is playing, others hear it": "● PÅ: en stasjon spilles, andre hører den"
+  "● ON: a station is playing, others hear it": "● PÅ: en stasjon spilles, andre hører den",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "En treg disk eller en lydenhet som henger, holder vinduet og lydene dine mindre igjen.",
+  "Autoplay shows what's next, and fewer freezes": "Autoavspilling viser hva som kommer, og færre frys",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-mikrofoner, lydkort med mange innganger og hodetelefoner med én kanal virker nå.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Den kan vise lydene som passer mens du skriver, og du kan velge hvilken tast du holder inne.",
+  "More mics and headphones work": "Flere mikrofoner og hodetelefoner virker",
+  "Open the app with a hotkey": "Åpne appen med en hurtigtast",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Velg den i Innstillinger → Hurtigtaster. Onion Board kommer fram, også fra systemstatusfeltet.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mens Autoavspilling går, står navnet på neste lyd i avspillerlinjen. Klikk på det for å se de neste 8 og endre rekkefølgen."
 }

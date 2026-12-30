@@ -6731,5 +6731,13 @@
   "{name} is off: {why}.": "{name}: wyłączono. {why}.",
   "{name} stopped (code {code})": "{name}: zatrzymanie (kod {code})",
   "● ON: a station is playing (only you hear it)": "● WŁ.: gra stacja (słyszysz ją tylko ty)",
-  "● ON: a station is playing, others hear it": "● WŁ.: gra stacja, inni ją słyszą"
+  "● ON: a station is playing, others hear it": "● WŁ.: gra stacja, inni ją słyszą",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Wolny dysk albo zawieszone urządzenie dźwiękowe mniej wstrzymuje okno i twoje dźwięki.",
+  "Autoplay shows what's next, and fewer freezes": "Autoodtwarzanie pokazuje, co będzie dalej, i mniej zawieszeń",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Mikrofony Bluetooth, interfejsy audio z wieloma wejściami i słuchawki z jednym kanałem już działają.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Może pokazywać pasujące dźwięki podczas pisania, a ty wybierasz dowolny klawisz do przytrzymania.",
+  "More mics and headphones work": "Działa więcej mikrofonów i słuchawek",
+  "Open the app with a hotkey": "Otwórz aplikację skrótem",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Ustaw go w Ustawienia → Skróty klawiszowe. Onion Board pojawi się na wierzchu, nawet z zasobnika.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Gdy działa Autoodtwarzanie, nazwa następnego dźwięku jest na pasku odtwarzacza. Kliknij ją, aby zobaczyć kolejne 8 i zmienić ich kolejność."
 }

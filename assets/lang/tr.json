@@ -6613,5 +6613,13 @@
   "{name} is off: {why}.": "{name} kapalı: {why}.",
   "{name} stopped (code {code})": "{name} durdu (kod {code})",
   "● ON: a station is playing (only you hear it)": "● AÇIK: bir istasyon çalıyor (yalnızca siz duyuyorsunuz)",
-  "● ON: a station is playing, others hear it": "● AÇIK: bir istasyon çalıyor, başkaları da duyuyor"
+  "● ON: a station is playing, others hear it": "● AÇIK: bir istasyon çalıyor, başkaları da duyuyor",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Yavaş bir sürücü ya da takılan bir ses aygıtı pencereyi ve seslerini daha az bekletiyor.",
+  "Autoplay shows what's next, and fewer freezes": "Otomatik çalma sıradakini gösteriyor, donmalar azaldı",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth mikrofonlar, çok girişli ses kartları ve tek kanallı kulaklıklar artık çalışıyor.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Sen yazarken eşleşen sesleri gösterebilir, basılı tutacağın tuşu da kendin seçebilirsin.",
+  "More mics and headphones work": "Daha çok mikrofon ve kulaklık çalışıyor",
+  "Open the app with a hotkey": "Uygulamayı kısayol tuşuyla aç",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Ayarlar → Kısayol tuşları bölümünden ayarla. Onion Board, sistem tepsisinden bile öne gelir.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Otomatik çalma açıkken sıradaki sesin adı oynatıcı çubuğunda durur. Sonraki 8 sesi görmek ve sıralarını değiştirmek için ona tıkla."
 }

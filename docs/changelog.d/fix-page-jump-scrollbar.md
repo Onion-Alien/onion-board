@@ -1,1 +1,0 @@
-- Setup and the setup guide: the page no longer jumps sideways for a moment when its scroll bar goes.

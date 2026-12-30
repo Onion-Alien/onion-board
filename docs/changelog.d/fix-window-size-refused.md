@@ -1,1 +1,0 @@
-- Mic settings: picking a preset that needs Strong makes the pop-up taller in one step instead of two.

@@ -6495,5 +6495,13 @@
   "{name} is off: {why}.": "{name} mati: {why}.",
   "{name} stopped (code {code})": "{name} berhenti (kode {code})",
   "● ON: a station is playing (only you hear it)": "● NYALA: stasiun sedang diputar (hanya Anda yang dengar)",
-  "● ON: a station is playing, others hear it": "● NYALA: stasiun sedang diputar, orang lain mendengarnya"
+  "● ON: a station is playing, others hear it": "● NYALA: stasiun sedang diputar, orang lain mendengarnya",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Drive lambat atau perangkat suara yang macet kini lebih jarang menahan jendela dan suaramu.",
+  "Autoplay shows what's next, and fewer freezes": "Putar otomatis menampilkan yang berikutnya, dan lebih jarang macet",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Mic Bluetooth, audio interface dengan banyak input, dan headphone satu kanal kini berfungsi.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Bisa menampilkan suara yang cocok saat kamu mengetik, dan kamu bisa memilih tombol apa pun untuk ditahan.",
+  "More mics and headphones work": "Lebih banyak mic dan headphone berfungsi",
+  "Open the app with a hotkey": "Buka aplikasi dengan hotkey",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Atur di Pengaturan → Hotkey. Onion Board muncul ke depan, bahkan dari tray.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Saat Putar otomatis berjalan, nama suara berikutnya ada di bilah pemutar. Klik untuk melihat 8 berikutnya dan mengubah urutannya."
 }

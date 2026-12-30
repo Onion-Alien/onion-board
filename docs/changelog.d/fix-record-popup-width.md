@@ -1,1 +1,0 @@
-- **Record a sound** and other pop-ups keep their width in a low window and scroll inside. They stretched across the whole window when something in them got taller, and stayed that wide.

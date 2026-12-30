@@ -6613,5 +6613,13 @@
   "{name} is off: {why}.": "{name} on pois päältä: {why}.",
   "{name} stopped (code {code})": "{name} pysähtyi (koodi {code})",
   "● ON: a station is playing (only you hear it)": "● PÄÄLLÄ: asema soi (vain sinä kuulet sen)",
-  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen"
+  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Hidas levy tai jumittunut äänilaite pidättelee ikkunaa ja ääniäsi vähemmän.",
+  "Autoplay shows what's next, and fewer freezes": "Automaattitoisto näyttää, mitä seuraavaksi tulee, ja vähemmän jäätymisiä",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-mikit, monen sisääntulon äänikortit ja yksikanavaiset kuulokkeet toimivat nyt.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Se voi näyttää sopivat äänet kirjoittaessasi, ja voit valita minkä tahansa näppäimen pohjassa pidettäväksi.",
+  "More mics and headphones work": "Useammat mikit ja kuulokkeet toimivat",
+  "Open the app with a hotkey": "Avaa sovellus pikanäppäimellä",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Aseta se kohdassa Asetukset → Pikanäppäimet. Onion Board tulee eteen, myös ilmaisinalueelta.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Kun Automaattitoisto on käynnissä, seuraavan äänen nimi näkyy soitinpalkissa. Napsauta sitä, niin näet seuraavat 8 ja voit vaihtaa niiden järjestystä."
 }

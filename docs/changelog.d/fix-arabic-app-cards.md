@@ -1,1 +1,0 @@
-- **Arabic: the Apps tab's cards start on the right**, under their headings. The note in Settings > About is typed from the right too.

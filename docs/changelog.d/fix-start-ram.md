@@ -1,1 +1,0 @@
-- The Autoplay tab is only loaded when you first open it, so Onion Board starts a little lighter.

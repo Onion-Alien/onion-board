@@ -6495,5 +6495,13 @@
   "{name} is off: {why}.": "{name} 已关闭：{why}。",
   "{name} stopped (code {code})": "{name} 已停止（代码 {code}）",
   "● ON: a station is playing (only you hear it)": "● 开启：正在播放电台（只有你能听到）",
-  "● ON: a station is playing, others hear it": "● 开启：正在播放电台，别人能听到"
+  "● ON: a station is playing, others hear it": "● 开启：正在播放电台，别人能听到",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "硬盘慢或声音设备卡住时，窗口和音效受的影响更小。",
+  "Autoplay shows what's next, and fewer freezes": "自动播放会显示下一个，卡死也更少",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "蓝牙麦克风、多输入的声卡和单声道耳机现在都能用了。",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "输入时可以列出匹配的音效，按住哪个键也可以自己选。",
+  "More mics and headphones work": "支持更多麦克风和耳机",
+  "Open the app with a hotkey": "用快捷键打开应用",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "在 设置 → 快捷键 里设定。就算在托盘里，Onion Board 也会来到最前面。",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "自动播放运行时，播放栏上会显示下一个音效的名字。点一下就能看到接下来的 8 个并调整顺序。"
 }

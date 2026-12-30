@@ -1,1 +1,0 @@
-- **Arabic:** the highlight in the list of Settings pages no longer touches its scroll bar.

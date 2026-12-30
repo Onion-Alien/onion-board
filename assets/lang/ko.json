@@ -6495,5 +6495,13 @@
   "{name} is off: {why}.": "{name} 꺼짐: {why}.",
   "{name} stopped (code {code})": "{name}: 중지되었습니다(코드 {code})",
   "● ON: a station is playing (only you hear it)": "● 켜짐: 방송국 재생 중(나만 들음)",
-  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음"
+  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "느린 드라이브나 멈춘 사운드 장치 때문에 창과 사운드가 멈추는 일이 줄었어요.",
+  "Autoplay shows what's next, and fewer freezes": "자동 재생의 다음 사운드 표시, 멈춤 감소",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "블루투스 마이크, 입력이 많은 오디오 인터페이스, 1채널 헤드폰이 이제 작동해요.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "입력하는 동안 일치하는 사운드를 보여줄 수 있고, 누르고 있을 키도 마음대로 고를 수 있어요.",
+  "More mics and headphones work": "더 많은 마이크와 헤드폰 지원",
+  "Open the app with a hotkey": "단축키로 앱 열기",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "설정 → 단축키에서 지정하세요. 트레이에 있어도 Onion Board가 앞으로 나와요.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "자동 재생 중에는 다음 사운드 이름이 플레이어 바에 보여요. 클릭하면 다음 8개를 보고 순서를 바꿀 수 있어요."
 }
