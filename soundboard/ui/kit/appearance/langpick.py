@@ -17,6 +17,7 @@ from soundboard import i18n
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
+from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 
 WIDTH = 380            # the drop-down: as wide as the longest name, no wider
@@ -96,12 +97,12 @@ def paint_coin(p: QPainter, r: QRectF, mark: str, on: bool, font: QFont):
 def coin_icon(mark: str, font: QFont, size: int = 26, dpr: float = 1.0,
               gap: int = 0) -> QIcon:
     """The picked language's coin as an icon (the Settings button wears it), with `gap`
-    clear pixels on its right: room before the button's text."""
+    clear pixels beside it, on the text's side (icons.lead)."""
     pm = QPixmap(round((size + gap) * dpr), round(size * dpr))
     pm.setDevicePixelRatio(dpr)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
-    paint_coin(p, QRectF(0, 0, size, size), mark, True, font)
+    paint_coin(p, QRectF(icons.lead(gap), 0, size, size), mark, True, font)
     p.end()
     return QIcon(pm)
 
