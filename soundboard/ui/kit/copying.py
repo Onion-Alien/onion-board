@@ -23,7 +23,7 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QWidget
 from shiboken6 import isValid as qt_valid
 
-from soundboard.i18n import _
+from soundboard.i18n import _, unmarked
 
 log = logging.getLogger(__name__)
 
@@ -81,9 +81,20 @@ def copy_text(text: str, owner: QWidget | None, done: Callable[[], object] | Non
     """Copy ``text``. ``owner``: the widget that asked. Once it's gone nothing is said."""
     def make() -> QMimeData:
         md = QMimeData()
-        md.setText(text)
+        md.setText(unmarked(text))
         return md
     copy_data(make, owner, done, btn=btn, failed=failed)
+
+
+def leave_marks_out():
+    """In a right-to-left language: words picked in a message and copied by Qt itself
+    (Ctrl+C) go without the marks around names too."""
+    def copied():
+        board = QGuiApplication.clipboard()
+        if (board.ownsClipboard() or not _on_windows()) and (text := board.text()) \
+                != unmarked(text):
+            copy_text(text, None, failed=lambda: None)
+    QGuiApplication.clipboard().dataChanged.connect(copied)
 
 
 def copy_data(make: Callable[[], QMimeData], owner: QWidget | None,

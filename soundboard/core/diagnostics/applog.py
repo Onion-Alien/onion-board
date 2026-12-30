@@ -37,6 +37,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
+from soundboard.i18n import unmarked
+
 LOG_NAME = "onionboard.log"
 REPORTS_DIR = "crash-reports"
 KEEP_REPORTS = 10
@@ -141,9 +143,16 @@ class _Background(logging.handlers.QueueHandler):
         super().close()
 
 
+class Lines(logging.Formatter):
+    """A log line, without the marks a right-to-left language puts around names."""
+
+    def format(self, record):
+        return unmarked(super().format(record))
+
+
 def _handler(path: Path, keep_log: bool) -> logging.Handler:
     h = _Background(path) if keep_log else _Memory()
-    h.setFormatter(logging.Formatter(FORMAT))
+    h.setFormatter(Lines(FORMAT))
     h.setLevel(logging.INFO)   # (a debug run's DEBUG lines go to its own log)
     return h
 
@@ -456,6 +465,7 @@ def _app_use() -> str:
 def scrub(text: str) -> str:
     """Replace the user's home folder, user name and computer name, so the report
     can go in a public issue as-is."""
+    text = unmarked(text)
     home = str(Path.home())
     variants = {home, home.replace("\\", "/"), home.replace("\\", "\\\\"),
                 quote(home.replace("\\", "/"), safe="/:")}   # in a file:// URL
