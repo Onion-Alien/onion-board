@@ -33,7 +33,6 @@ from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import icon_button
-from soundboard.ui.kit.layout.layouts import widget_at
 from soundboard.ui.kit.layout.steadyscroll import sided
 
 WIDTH = 480      # the panel's width (a pop-up card); dialogs stay <= 620 (DESIGN.md)
@@ -225,40 +224,6 @@ class _CardWindow(QObject):
 ROOM_PAD = (SHADOW, SHADOW_TOP, SHADOW, SHADOW_BOTTOM)   # (fit.OWNER_ROOM: the shadow's room)
 
 
-def _least_height(lay, width: int) -> int:
-    """How short `lay` can get at `width`. Words that wrap (and a guide's step scroll)
-    can't get shorter than their height at that width."""
-    lay.activate()
-    if lay.hasHeightForWidth():
-        return max(lay.totalMinimumHeightForWidth(width), lay.totalMinimumSize().height())
-    return lay.totalMinimumSize().height()
-
-
-def _scroll(w: QWidget, height: int) -> None:
-    """Card window `w`, `height` tall at most: its card's body scrolls (the header and
-    the buttons stay), or, with no card as its face, all of it (fit.scroll_inside).
-    Squeezed instead, a card's foot was cut off."""
-    lay = w.layout()
-    if lay is None or w.property(fit.INSIDE) is not None:
-        return
-    if _least_height(lay, w.width()) <= height:
-        return
-    face = widget_at(lay, 0) if lay.count() == 1 else None
-    if isinstance(face, ModalFrame):
-        face.scroll_body()
-        w.setProperty(fit.SCROLLS, True)   # (fit: no wider, no taller than its room)
-        # its least height now, at once: the window's layout kept the card's old one
-        # (all its rows) and placed Custom modes as if it were still that tall
-        inner = face.layout()
-        if inner is not None:
-            inner.activate()
-        face.updateGeometry()
-        lay.invalidate()
-        lay.activate()
-    else:
-        fit.scroll_inside(w, lay)
-
-
 def keep_inside(w: QWidget, *, centre: bool = False) -> None:
     """Card window `w` inside the window it opens from (that window's inside, below its
     title bar) and on the screen: narrower and shorter when it can be, scrolling when it's
@@ -268,7 +233,7 @@ def keep_inside(w: QWidget, *, centre: bool = False) -> None:
     if w.width() > room.width():
         w.resize(max(w.minimumWidth(), room.width()), w.height())
     if w.height() > room.height():
-        _scroll(w, room.height())
+        fit.scroll_card(w, room.height())
         w.resize(w.width(), max(min(w.height(), room.height()), w.minimumHeight()))
     if centre:
         above = w.parentWidget()
@@ -777,7 +742,7 @@ class InfoCard(QDialog):
         if self.property(fit.SCROLLS) or need <= self.height() <= room.height():
             return
         if need > room.height():
-            _scroll(self, room.height())
+            fit.scroll_card(self, room.height())
         self.resize(self.width(), min(need, room.height()))
         self.move(self.x(), max(room.top(), min(self.y(), room.bottom() + 1 - self.height())))
 
@@ -794,7 +759,7 @@ class InfoCard(QDialog):
         self.fit_height()
         tall = self.height()
         if tall + grows > inside.height():   # too tall for the window: its words scroll
-            _scroll(self, inside.height() - grows)   # (it ran onto the task bar at 150 %)
+            fit.scroll_card(self, inside.height() - grows)   # (it ran onto the task bar at 150 %)
             self.resize(self.width(), max(min(tall, inside.height()), self.minimumHeight()))
         across = inside if inside.width() >= self.width() else room
         down = inside if inside.height() >= self.height() else room

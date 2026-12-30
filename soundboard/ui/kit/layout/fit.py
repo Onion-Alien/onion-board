@@ -10,7 +10,8 @@ tall it needs to be at the current width (heightForWidth, which accounts for
 wrapping) and grows the window to that, moving it up if it would run off the
 bottom of the screen. A dialog already as tall as the screen gets wider instead,
 so its text wraps less; still too tall (a small screen, a big display scale), what's
-in it scrolls and a last row of buttons stays in view.
+in it scrolls and a last row of buttons stays in view. A card window (OWNER_ROOM) keeps
+its width and scrolls, whether it opened too tall for its room or got so while open.
 
 It never shrinks a dialog by itself (refit() does): whatever the code sized it to is
 kept. The user can't drag a watched dialog's edges (on Windows its border is the
@@ -21,12 +22,15 @@ Message boxes and file dialogs size themselves and aren't watched.
 from __future__ import annotations
 
 import sys
+from typing import Any
 
 from PySide6.QtCore import QEvent, QMargins, QObject, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QGuiApplication, QScreen, QWindow
 from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QLayout, QScrollArea, QVBoxLayout,
                                QWidget)
 from shiboken6 import isValid as qt_valid
+
+from soundboard.ui.kit.layout.layouts import widget_at
 
 WIDEN_STEP = 80
 LIFTED = "fit_lifted"   # (how far fit() moved a window up, the y it left it at)
@@ -126,9 +130,70 @@ def needed_height(w: QWidget, width: int) -> int:
         area = lay.itemAt(0)   # (its own least height isn't more room: 60 px stayed empty)
         spare = area.minimumSize().height() if area is not None else 0
         return needed_height(inside, width) + lay.totalMinimumSize().height() - spare
+    need = lay.totalMinimumSize().height()
     if lay.hasHeightForWidth():
-        return max(lay.totalHeightForWidth(width), lay.totalMinimumSize().height())
+        need = max(lay.totalHeightForWidth(width), need)
+    return need + _scrolled_away(w, lay, width)
+
+
+def _card_face(lay: QLayout) -> Any:
+    """The card (a ModalFrame) that's all there is in a window's layout, else None."""
+    face = widget_at(lay, 0) if lay.count() == 1 else None
+    return face if hasattr(face, "scroll_body") else None
+
+
+def _scrolled_away(w: QWidget, lay: QLayout, width: int) -> int:
+    """How much taller than the room its layout gives it a scrolling card's body is, with
+    window `w` at `width` (0: it doesn't scroll)."""
+    face = _card_face(lay)
+    area = getattr(face, "body_scroll", None)
+    if face is None or area is None:
+        return 0
+    inner, page = face.layout(), area.widget().layout()
+    assert inner is not None
+    sides = lay.contentsMargins(), inner.contentsMargins(), face.contentsMargins()
+    width -= sum(m.left() + m.right() for m in sides)
+    page.activate()
+    tall = page.totalSizeHint().height()
+    if page.hasHeightForWidth():
+        tall = page.totalHeightForWidth(width)
+    given = inner.itemAt(inner.indexOf(area))
+    assert given is not None
+    return tall - given.sizeHint().height()
+
+
+def least_height(lay: QLayout, width: int) -> int:
+    """How short `lay` can get at `width`. Words that wrap (and a guide's step scroll)
+    can't get shorter than their height at that width."""
+    lay.activate()
+    if lay.hasHeightForWidth():
+        return max(lay.totalMinimumHeightForWidth(width), lay.totalMinimumSize().height())
     return lay.totalMinimumSize().height()
+
+
+def scroll_card(w: QWidget, height: int) -> None:
+    """Card window `w`, `height` tall at most: its card's body scrolls (the header and
+    the buttons stay), or, with no card as its face, all of it (scroll_inside). Squeezed
+    instead, a card's foot was cut off."""
+    lay = w.layout()
+    if lay is None or w.property(INSIDE) is not None:
+        return
+    if least_height(lay, w.width()) <= height:
+        return
+    face = _card_face(lay)
+    if face is None:
+        scroll_inside(w, lay)
+        return
+    face.scroll_body()
+    w.setProperty(SCROLLS, True)   # (no wider, no taller than its room)
+    # its least height now, at once: the window's layout kept the card's old one
+    # (all its rows) and placed Custom modes as if it were still that tall
+    inner = face.layout()
+    if inner is not None:
+        inner.activate()
+    face.updateGeometry()
+    lay.invalidate()
+    lay.activate()
 
 
 def scroll_inside(w: QWidget, lay: QLayout):
@@ -186,11 +251,16 @@ def fit(w: QWidget) -> bool:
         width = min(max(width, lay.totalMinimumSize().width()), max(max_w, width))
     need = needed_height(w, width)
     narrow, narrow_need = width, need
-    while need > max_h and width + WIDEN_STEP <= max_w:   # too tall for the screen: widen
+    card = w.isWindow() and w.property(OWNER_ROOM) is not None
+    # too tall for the screen: widen (never a card window: in a low, wide window it
+    # stretched across all of it, and stayed that wide)
+    while not card and need > max_h and width + WIDEN_STEP <= max_w:
         width += WIDEN_STEP
         need = needed_height(w, width)
     if need > max_h and w.property(SCROLLS):   # wider didn't make it fit: it scrolls,
         width, need = narrow, narrow_need       # at its own width (not stretched empty)
+    elif need > max_h and card:
+        scroll_card(w, max_h)
     elif need > max_h and w.isWindow() and lay is not None and w.property(INSIDE) is None:
         scroll_inside(w, lay)
     height = min(max(need, w.height()), max_h)
