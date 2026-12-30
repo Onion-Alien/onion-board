@@ -7018,5 +7018,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>هذا جهاز سماعات أو مكبرات عادي، فلن يسمع الأصوات غيرك.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>غير مثبّت.</b> وضع عدم الاتصال مفعّل، فلا يمكن تنزيله هنا. أوقف وضع عدم الاتصال، أو ثبّت الكابل بنفسك من vb-audio.com/Cable. ثم انقر <b>تحقّق مجددًا</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "تعذّر النسخ: برنامج آخر يستخدم الحافظة. حاول مرة أخرى بعد لحظة.",
-  "✗ Couldn't copy": "✗ تعذّر النسخ"
+  "✗ Couldn't copy": "✗ تعذّر النسخ",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>أنت وحدك ستسمع أصواتك حاليًا.</span> اضغط <b>رجوع</b> واستخدم الكابل الافتراضي، أو أنهِ الآن وافعل ذلك لاحقًا."
 }

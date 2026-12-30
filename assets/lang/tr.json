@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Bu normal bir hoparlör ya da kulaklık cihazı, yani sesleri yalnızca siz duyarsınız.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Kurulu değil.</b> Çevrimdışı mod açık, bu yüzden burada indirilemez. Çevrimdışı modu kapatın ya da kabloyu vb-audio.com/Cable adresinden kendiniz kurun. Sonra <b>Tekrar kontrol et</b> düğmesine tıklayın.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Kopyalanamadı: başka bir program panoyu kullanıyor. Birazdan tekrar dene.",
-  "✗ Couldn't copy": "✗ Kopyalanamadı"
+  "✗ Couldn't copy": "✗ Kopyalanamadı",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Şimdilik seslerinizi yalnızca siz duyacaksınız.</span> <b>Geri</b>'ye gidip sanal kabloyu kullanın ya da şimdi bitirip sonra yapın."
 }

@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Това е обикновено устройство за тонколони или слушалки, така че само ти ще чуваш звуците.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Не е инсталиран.</b> Офлайн режимът е включен, затова не може да се изтегли тук. Изключи офлайн режима или инсталирай кабела сам от vb-audio.com/Cable. После натисни <b>Провери пак</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Не можа да се копира: друга програма ползва клипборда. Опитай пак след малко.",
-  "✗ Couldn't copy": "✗ Не можа да се копира"
+  "✗ Couldn't copy": "✗ Не можа да се копира",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Засега само ти ще чуваш звуците си.</span> Върни се с <b>Назад</b> и ползвай виртуалния кабел, или приключи сега и го направи по-късно."
 }

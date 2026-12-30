@@ -6664,5 +6664,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Ăsta e un dispozitiv obișnuit de boxe/căști, deci doar tu vei auzi sunetele.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Neinstalat.</b> Modul offline este pornit, deci nu se poate descărca aici. Oprește Modul offline sau instalează singur cablul de pe vb-audio.com/Cable. Apoi apasă <b>Verifică din nou</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nu s-a putut copia: alt program folosește clipboardul. Încearcă din nou imediat.",
-  "✗ Couldn't copy": "✗ Nu s-a putut copia"
+  "✗ Couldn't copy": "✗ Nu s-a putut copia",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Deocamdată doar tu vei auzi sunetele tale.</span> Apasă <b>Înapoi</b> și folosește cablul virtual, sau termină acum și fă-o mai târziu."
 }

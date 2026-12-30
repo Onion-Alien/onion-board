@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Se on tavallinen kaiutin- tai kuulokelaite, joten vain sinä kuulet äänet.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Ei asennettu.</b> Offline-tila on päällä, joten sitä ei voi ladata täällä. Laita Offline-tila pois tai asenna kaapeli itse osoitteesta vb-audio.com/Cable. Napsauta sitten <b>Tarkista uudelleen</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Kopiointi ei onnistunut: toinen ohjelma käyttää leikepöytää. Yritä hetken päästä uudelleen.",
-  "✗ Couldn't copy": "✗ Kopiointi ei onnistunut"
+  "✗ Couldn't copy": "✗ Kopiointi ei onnistunut",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Toistaiseksi vain sinä kuulet äänesi.</span> Paina <b>Takaisin</b> ja käytä virtuaalikaapelia, tai lopeta nyt ja tee se myöhemmin."
 }

@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Det er en vanlig høyttaler-/hodetelefonenhet, så bare du hører lydene.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Ikke installert.</b> Frakoblet modus er på, så den kan ikke lastes ned her. Slå av Frakoblet modus, eller installer kabelen selv fra vb-audio.com/Cable. Klikk så på <b>Sjekk igjen</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Kunne ikke kopiere: et annet program bruker utklippstavlen. Prøv igjen om litt.",
-  "✗ Couldn't copy": "✗ Kunne ikke kopiere"
+  "✗ Couldn't copy": "✗ Kunne ikke kopiere",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Foreløpig er det bare du som hører lydene dine.</span> Gå <b>Tilbake</b> og bruk den virtuelle kabelen, eller bli ferdig nå og gjør det senere."
 }

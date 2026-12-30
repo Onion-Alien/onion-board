@@ -6664,5 +6664,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>To je obyčejné zařízení s reproduktory nebo sluchátky, takže zvuky uslyšíš jen ty.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Není nainstalováno.</b> Je zapnutý offline režim, takže se to tady nedá stáhnout. Vypni offline režim, nebo si kabel nainstaluj ručně z vb-audio.com/Cable. Pak klikni na <b>Zkontrolovat znovu</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nepodařilo se zkopírovat: schránku používá jiný program. Zkus to za chvilku znovu.",
-  "✗ Couldn't copy": "✗ Nepodařilo se zkopírovat"
+  "✗ Couldn't copy": "✗ Nepodařilo se zkopírovat",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Zatím svoje zvuky uslyšíš jen ty.</span> Klikni na <b>Zpět</b> a použij virtuální kabel, nebo teď skonči a udělej to později."
 }

@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Είναι μια κανονική συσκευή ηχείων ή ακουστικών, οπότε τους ήχους θα τους ακούς μόνο εσύ.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Δεν είναι εγκατεστημένο.</b> Η λειτουργία εκτός σύνδεσης είναι ενεργή, οπότε δεν μπορεί να γίνει λήψη εδώ. Κλείσε τη λειτουργία εκτός σύνδεσης ή εγκατέστησε το καλώδιο μόνος σου από το vb-audio.com/Cable. Μετά πάτα <b>Έλεγξε ξανά</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Δεν έγινε αντιγραφή: ένα άλλο πρόγραμμα χρησιμοποιεί το πρόχειρο. Δοκίμασε ξανά σε λίγο.",
-  "✗ Couldn't copy": "✗ Δεν έγινε αντιγραφή"
+  "✗ Couldn't copy": "✗ Δεν έγινε αντιγραφή",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Προς το παρόν μόνο εσύ θα ακούς τους ήχους σου.</span> Πήγαινε <b>Πίσω</b> και χρησιμοποίησε το εικονικό καλώδιο, ή τελείωσε τώρα και κάν' το αργότερα."
 }

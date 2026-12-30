@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Itu peranti pembesar suara/fon kepala biasa, jadi hanya anda yang akan dengar bunyi.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Belum dipasang.</b> Mod luar talian dihidupkan, jadi ia tidak boleh dimuat turun di sini. Matikan Mod luar talian, atau pasang kabel sendiri dari vb-audio.com/Cable. Kemudian klik <b>Semak lagi</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Tidak dapat menyalin: program lain sedang menggunakan papan keratan. Cuba lagi sebentar lagi.",
-  "✗ Couldn't copy": "✗ Tidak dapat menyalin"
+  "✗ Couldn't copy": "✗ Tidak dapat menyalin",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Buat masa ini hanya anda yang akan mendengar bunyi anda.</span> Tekan <b>Kembali</b> dan guna kabel maya, atau tamatkan sekarang dan buat kemudian."
 }

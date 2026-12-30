@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Đây là thiết bị loa hoặc tai nghe thông thường, nên chỉ mình bạn nghe được âm thanh.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Chưa cài.</b> Chế độ ngoại tuyến đang bật nên không tải được ở đây. Hãy tắt Chế độ ngoại tuyến hoặc tự cài cáp từ vb-audio.com/Cable. Sau đó bấm <b>Kiểm tra lại</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Không sao chép được: chương trình khác đang dùng bảng nhớ tạm. Hãy thử lại sau giây lát.",
-  "✗ Couldn't copy": "✗ Không sao chép được"
+  "✗ Couldn't copy": "✗ Không sao chép được",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Hiện giờ chỉ mình bạn nghe được âm thanh của mình.</span> Nhấn <b>Quay lại</b> rồi dùng cáp ảo, hoặc kết thúc ngay và làm sau."
 }
