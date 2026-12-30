@@ -186,7 +186,7 @@ class TrimPanel(QWidget):
         a, b = span
         menu = QMenu(self)
         menu.setToolTipsVisible(True)
-        a_restore = menu.addAction(icons.icon("back"), _("Restore"))
+        a_restore = menu.addAction(icons.icon("undo_line"), _("Restore"))
         a_restore.setToolTip(_("Put {start} to {end} back into the sound",
                                start=soundfx.fmt_s(a), end=soundfx.fmt_s(b)))
         a_restore.triggered.connect(lambda: self.wave.rejoin(g))

@@ -89,7 +89,8 @@ class _BackArrow(QPushButton):
         p = QPainter(self)
         self.style().drawControl(QStyle.ControlElement.CE_PushButton, opt, p, self)
         side = self.iconSize().height()
-        _draw_icon(p, self, "back", "text" if self.isEnabled() else "muted", side,
+        _draw_icon(p, self, icons.reading("back"),
+                   "text" if self.isEnabled() else "muted", side,
                    (self.width() - side) / 2, self.height() / 2 + self.dy)
         p.end()
 

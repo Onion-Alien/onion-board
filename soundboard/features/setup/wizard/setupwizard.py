@@ -193,7 +193,7 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
         nav.setContentsMargins(sided(self, 0, 0, _StepScroll.ROOM, 0))
         self.btn_back = QPushButton(NAV_GAP + _nav_words(_("←  Back")))
         rtl = QApplication.isRightToLeft()
-        icons.set_icon(self.btn_back, "nav_next" if rtl else "nav_back")   # painted: bolder
+        icons.set_icon(self.btn_back, "nav_back")   # painted: bolder
         self.btn_back.clicked.connect(self.back_clicked)
         mouseback.mark(self.btn_back)
         nav.addWidget(self.btn_back)
@@ -452,8 +452,6 @@ class SetupWizard(LookStep, LibraryStep, DeviceStep, CableStep, DiscordStep, Com
             self.btn_next.setObjectName("" if skip else "primary")
             self.btn_next.style().unpolish(self.btn_next)
             self.btn_next.style().polish(self.btn_next)
-        if QApplication.isRightToLeft() and icon == "nav_next":
-            icon = "nav_back"   # right to left: on is to the left
         self.btn_next.setText(_nav_words(text) + NAV_GAP)
         # (held busy it has no accent fill: the words' colour, or a white mic on a light theme)
         icons.set_icon(self.btn_next, icon, "text" if skip or installing else "on_accent")

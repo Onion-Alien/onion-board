@@ -76,7 +76,8 @@ Watch (the Triggers tab) has the same ones, with the same words for shared thing
   Add-on tabs follow the app's direction.
   A sentence that starts in Latin letters ("Onion Watch …", `{name} …`) gets its direction
   as the catalog loads (`i18n._reads_rtl`): put no invisible marks at its start yourself.
-  Check painted widgets (bars, meters, icons) in Arabic: they don't flip by themselves.
+  Check painted widgets (bars, meters) in Arabic: they don't flip by themselves. Arrow
+  icons do (`icons.MIRRORED`); one drawn with `icons.pixmap` needs `icons.reading(name)`.
 - **Fonts**: the themes name one font (Segoe UI, Consolas, Tahoma, Comic Sans MS);
   Windows falls back for letters it hasn't got. `i18n.use_fonts()` points that
   fallback at the language's own font (`i18n.FONTS`: Microsoft YaHei UI / JhengHei UI,

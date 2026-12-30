@@ -399,7 +399,7 @@ class ClipEditor(QWidget):
         QApplication.clipboard().dataChanged.connect(self._enable_actions)
         self.btn_trim = button(_("Trim"), "edit", _("Keep only the selection"),
                                self.trim)
-        self.btn_undo = button(_("Undo"), "back", _("Undo"), self.undo)
+        self.btn_undo = button(_("Undo"), "undo_line", _("Undo"), self.undo)
         self.btn_big = QPushButton()
         self.btn_big.setFixedSize(CONTROL_H, CONTROL_H)
         self.btn_big.setCheckable(True)
