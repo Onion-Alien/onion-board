@@ -161,7 +161,8 @@ def test_no_hint_in_setup_sends_an_arm_pc_to_the_driver(window, monkeypatch, sta
     assert "Driver" not in said
     assert "irtual cable" in said   # the way that works there
     if state == "cable picked, sent to speakers":
-        assert "normal speaker/headphone device" in window.setup_hint.text()
+        # (Virtual cable is picked already: no "pick it above" either)
+        assert window.setup_hint.text().endswith("only you will hear the sounds.</span>")
 
 
 def test_the_driver_card_doesnt_send_an_arm_pc_to_it(window, monkeypatch, arm):  # noqa: F811

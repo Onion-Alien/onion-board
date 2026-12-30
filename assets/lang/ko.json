@@ -6425,5 +6425,5 @@
   "<b style='color:{colour}'>Almost:</b> check your virtual cable is plugged in or installed.": "<b style='color:{colour}'>거의 다 됐어요:</b> 가상 케이블이 연결·설치돼 있는지 확인하세요.",
   "<b style='color:{colour}'>Almost:</b> that's your headphones too. Pick <b>Virtual cable</b> above.": "<b style='color:{colour}'>거의 다 됐어요:</b> 그건 내 헤드폰이기도 해요. 위에서 <b>가상 케이블</b>을 고르세요.",
   "<b>Nothing goes out as a mic</b>, so Discord and games don't hear your sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks them up there) and on the <b>stream output</b> if you set one (Settings → Audio). To send them out, pick <b>Virtual cable</b> above.": "<b>마이크로는 아무것도 나가지 않아요</b>, 그래서 Discord와 게임은 내 사운드를 못 들어요. 사운드는 헤드폰에서 재생되고(OBS의 <b>Desktop Audio</b>가 거기서 잡아요), 설정해 뒀다면 <b>방송 출력</b>으로도 나가요(설정 → 오디오). 밖으로 보내려면 위에서 <b>가상 케이블</b>을 고르세요.",
-  "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds. Pick <b>Virtual cable</b> above, unless that's on purpose.</span>": "<span style='color:{status}'>일반 스피커/헤드폰 장치라서 사운드는 나만 들어요. 일부러 그런 게 아니라면 위에서 <b>가상 케이블</b>을 고르세요.</span>"
+  "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>일반 스피커/헤드폰 장치라서 사운드는 나만 들어요.</span>"
 }

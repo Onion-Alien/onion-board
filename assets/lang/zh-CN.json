@@ -6425,5 +6425,5 @@
   "<b style='color:{colour}'>Almost:</b> check your virtual cable is plugged in or installed.": "<b style='color:{colour}'>快好了：</b>检查虚拟音频线是否已插好或已安装。",
   "<b style='color:{colour}'>Almost:</b> that's your headphones too. Pick <b>Virtual cable</b> above.": "<b style='color:{colour}'>快好了：</b>那也是你的耳机。在上面选<b>虚拟音频线</b>。",
   "<b>Nothing goes out as a mic</b>, so Discord and games don't hear your sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks them up there) and on the <b>stream output</b> if you set one (Settings → Audio). To send them out, pick <b>Virtual cable</b> above.": "<b>不会有任何内容作为麦克风发出</b>，所以 Discord 和游戏听不到你的音效。它们会在你的耳机里播放（OBS 的 <b>Desktop Audio</b> 在那里获取），如果你设置了<b>直播输出</b>，也会从那里播放（设置 → 音频）。要把它们发出去，请在上面选<b>虚拟音频线</b>。",
-  "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds. Pick <b>Virtual cable</b> above, unless that's on purpose.</span>": "<span style='color:{status}'>这是普通的扬声器或耳机设备，所以只有你能听到音效。除非是故意的，否则请在上面选<b>虚拟音频线</b>。</span>"
+  "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>这是普通的扬声器或耳机设备，所以只有你能听到音效。</span>"
 }

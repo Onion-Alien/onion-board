@@ -93,8 +93,7 @@ class StatusControl(Controller):
         elif main:
             hint = (_("<span style='color:{status}'>That's a normal "
                       "speaker/headphone device, so only you will hear the "
-                      "sounds. Pick <b>Virtual cable</b> above, unless that's on "
-                      "purpose.</span>", status=theme.status('warn'))
+                      "sounds.</span>", status=theme.status('warn'))
                     if directmic.wrong_processor() else
                     _("<span style='color:{status}'>That's a normal "
                       "speaker/headphone device, so only you will hear the "
