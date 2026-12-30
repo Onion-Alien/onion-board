@@ -6467,5 +6467,14 @@
   "{name}: the program failed: {error}": "{name}: 프로그램이 실패했습니다: {error}",
   "{name}: the program took too long": "{name}: 프로그램이 너무 오래 걸렸습니다",
   "{name}: the server said {error}": "{name}: 서버 응답: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text}는 스크립트나 셸에 넘길 수 없습니다. 대신 명령에 {text_file}을 넣으세요(또는 입력에서 대사를 읽으세요)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text}는 스크립트나 셸에 넘길 수 없습니다. 대신 명령에 {text_file}을 넣으세요(또는 입력에서 대사를 읽으세요).",
+  "AI voices aren't installed yet": "AI 음성이 아직 설치되지 않았습니다",
+  "Windows' speech voice couldn't make the sample line ({error})": "Windows 음성이 샘플 문장을 읽지 못했습니다({error})",
+  "Windows' speech voice made no sound": "Windows 음성에서 소리가 나지 않았습니다",
+  "making the sample took too long": "샘플을 만드는 데 너무 오래 걸렸습니다",
+  "the add-on couldn't make the sample": "애드온이 샘플을 만들지 못했습니다",
+  "the add-on couldn't start ({error})": "애드온을 시작하지 못했습니다({error})",
+  "the add-on made no sound": "애드온에서 소리가 나지 않았습니다",
+  "the download didn't match its checksum, so it wasn't used": "다운로드한 파일의 체크섬이 일치하지 않아 쓰지 않았습니다",
+  "the download isn't a translation model": "다운로드한 파일이 번역 모델이 아닙니다"
 }

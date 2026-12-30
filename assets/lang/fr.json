@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name} : le programme a échoué : {error}",
   "{name}: the program took too long": "{name} : le programme a mis trop de temps",
   "{name}: the server said {error}": "{name} : le serveur a répondu : {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name} : {text} ne peut pas aller à un script ou à une console. Mets plutôt {text_file} dans la commande (ou lis la phrase depuis l'entrée)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name} : {text} ne peut pas aller à un script ou à une console. Mets plutôt {text_file} dans la commande (ou lis la phrase depuis l'entrée).",
+  "AI voices aren't installed yet": "les voix IA ne sont pas encore installées",
+  "Windows' speech voice couldn't make the sample line ({error})": "la voix de Windows n'a pas pu dire la phrase de l'extrait ({error})",
+  "Windows' speech voice made no sound": "la voix de Windows n'a produit aucun son",
+  "making the sample took too long": "la création de l'extrait a pris trop de temps",
+  "the add-on couldn't make the sample": "l'extension n'a pas pu créer l'extrait",
+  "the add-on couldn't start ({error})": "l'extension n'a pas pu démarrer ({error})",
+  "the add-on made no sound": "l'extension n'a produit aucun son",
+  "the download didn't match its checksum, so it wasn't used": "la somme de contrôle du téléchargement ne correspond pas, il n'a donc pas été utilisé",
+  "the download isn't a translation model": "le téléchargement n'est pas un modèle de traduction"
 }

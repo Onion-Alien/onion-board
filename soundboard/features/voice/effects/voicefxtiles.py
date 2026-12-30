@@ -255,8 +255,6 @@ class VoiceFxTiles(_Base):
                 if critters.state(kinds) != critters.READY:
                     raise aipreview.PreviewError(_("its sounds couldn't be downloaded"))
                 busy.emit(self._sampled, aipreview.fx_sample(effects), "")
-            except aipreview.PreviewError as e:
-                busy.emit(self._sampled, None, str(e))
             except Exception as e:  # noqa: BLE001 - the button must come back
                 busy.emit(self._sampled, None, errors.plain(e))
         threading.Thread(target=work, name="voice-sample", daemon=True).start()

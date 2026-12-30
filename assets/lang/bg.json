@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: програмата не успя: {error}",
   "{name}: the program took too long": "{name}: програмата се забави твърде много",
   "{name}: the server said {error}": "{name}: сървърът отговори: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} не може да се подава на скрипт или команден ред. Вместо това сложи {text_file} в командата (или чети репликата от входа)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} не може да се подава на скрипт или команден ред. Вместо това сложи {text_file} в командата (или чети репликата от входа).",
+  "AI voices aren't installed yet": "AI гласовете още не са инсталирани",
+  "Windows' speech voice couldn't make the sample line ({error})": "гласът на Windows не можа да каже примерната реплика ({error})",
+  "Windows' speech voice made no sound": "гласът на Windows не издаде звук",
+  "making the sample took too long": "правенето на примера отне твърде много време",
+  "the add-on couldn't make the sample": "добавката не можа да направи примера",
+  "the add-on couldn't start ({error})": "добавката не можа да тръгне ({error})",
+  "the add-on made no sound": "добавката не издаде звук",
+  "the download didn't match its checksum, so it wasn't used": "контролната сума на изтегленото не съвпада, затова не се използва",
+  "the download isn't a translation model": "изтегленото не е модел за превод"
 }

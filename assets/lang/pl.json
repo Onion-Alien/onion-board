@@ -6703,5 +6703,14 @@
   "{name}: the program failed: {error}": "{name}: program zakończył się błędem: {error}",
   "{name}: the program took too long": "{name}: program działał zbyt długo",
   "{name}: the server said {error}": "{name}: serwer odpowiedział: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} nie może trafić do skryptu ani powłoki. Wpisz zamiast tego {text_file} w poleceniu (albo czytaj linijkę z wejścia)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} nie może trafić do skryptu ani powłoki. Wpisz zamiast tego {text_file} w poleceniu (albo czytaj linijkę z wejścia).",
+  "AI voices aren't installed yet": "głosy AI nie są jeszcze zainstalowane",
+  "Windows' speech voice couldn't make the sample line ({error})": "głos Windows nie mógł powiedzieć linijki próbki ({error})",
+  "Windows' speech voice made no sound": "głos Windows nie wydał żadnego dźwięku",
+  "making the sample took too long": "tworzenie próbki trwało zbyt długo",
+  "the add-on couldn't make the sample": "dodatek nie mógł utworzyć próbki",
+  "the add-on couldn't start ({error})": "dodatek nie mógł się uruchomić ({error})",
+  "the add-on made no sound": "dodatek nie wydał żadnego dźwięku",
+  "the download didn't match its checksum, so it wasn't used": "suma kontrolna pobranego pliku się nie zgadza, więc go nie użyto",
+  "the download isn't a translation model": "pobrany plik nie jest modelem tłumaczenia"
 }

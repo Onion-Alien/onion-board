@@ -6467,5 +6467,14 @@
   "{name}: the program failed: {error}": "{name}：程式發生錯誤：{error}",
   "{name}: the program took too long": "{name}：程式花太久了",
   "{name}: the server said {error}": "{name}：伺服器回應：{error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}：{text} 不能傳給指令碼或命令列。請在指令中改用 {text_file}（或從輸入讀取這句）。"
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}：{text} 不能傳給指令碼或命令列。請在指令中改用 {text_file}（或從輸入讀取這句）。",
+  "AI voices aren't installed yet": "AI 聲音還沒有安裝",
+  "Windows' speech voice couldn't make the sample line ({error})": "Windows 語音沒能說出試聽的句子（{error}）",
+  "Windows' speech voice made no sound": "Windows 語音沒有發出聲音",
+  "making the sample took too long": "製作試聽花太久了",
+  "the add-on couldn't make the sample": "附加元件沒能製作試聽",
+  "the add-on couldn't start ({error})": "附加元件無法啟動（{error}）",
+  "the add-on made no sound": "附加元件沒有發出聲音",
+  "the download didn't match its checksum, so it wasn't used": "下載的檔案總和檢查碼不符，所以沒有使用",
+  "the download isn't a translation model": "下載的檔案不是翻譯模型"
 }

@@ -38,6 +38,7 @@ from soundboard.online.network import net
 from soundboard.core.diagnostics import errors
 from soundboard.core.upkeep import updates
 from soundboard.i18n import _
+from soundboard.speech.voices.tts import told
 
 log = logging.getLogger(__name__)
 
@@ -137,9 +138,9 @@ def max_bytes(listed: int) -> int:
 def download(info, on_progress: Callable[[int, int], object] = lambda done, total: None,
              cancelled: Callable[[], bool] = lambda: False) -> None:
     """Fetch, check and unpack what a language still lacks: its model, its voice or
-    both. Blocking: call from a worker thread. Raises RuntimeError (with a message for
-    the user) or Cancelled. One at a time for a language: after a Cancel the one before
-    may still hold its files, till its connection gives up."""
+    both. Blocking: call from a worker thread. Raises RuntimeError (made by `told`:
+    errors.plain has the words for the user) or Cancelled. One at a time for a language:
+    after a Cancel the one before may still hold its files, till its connection gives up."""
     stop = _stop_if(cancelled)
     lock = _transfers.setdefault(model_dir(info), threading.Lock())
     while not lock.acquire(timeout=0.2):
@@ -175,7 +176,8 @@ def _download(info, on_progress: Callable[[int, int], object],
                 # file): say so, not "checksum"
                 raise ConnectionAbortedError("the download stopped part-way")
             if got != want.lower():
-                raise RuntimeError("the download didn't match its checksum, so it wasn't used")
+                raise told(RuntimeError, lambda: _(
+                    "the download didn't match its checksum, so it wasn't used"))
             _stop_if(cancelled)()
             if model:
                 _unpack(tmp, model_dir(info), _stop_if(cancelled))
@@ -183,11 +185,13 @@ def _download(info, on_progress: Callable[[int, int], object],
                 _replace(tmp, dest)
         except net.TooBig:
             updates.report_failure("translation", "", "download", "size-limit")
-            raise RuntimeError(_("the download is far bigger than it should be")) from None
+            raise told(RuntimeError, lambda: _(
+                "the download is far bigger than it should be")) from None
         except OSError as e:
             _stop_if(cancelled)()   # (a stuck one, cancelled before its wait ran out)
             updates.report_failure("translation", "", "download", updates.failure_reason(e))
-            raise RuntimeError(f"download failed: {errors.plain(e)}") from e
+            raise told(RuntimeError, lambda e=e: _("the download failed ({error})",
+                                                   error=errors.inside(errors.plain(e)))) from e
         finally:
             try:
                 tmp.unlink(missing_ok=True)
@@ -202,6 +206,10 @@ def _stop_if(cancelled: Callable[[], bool]) -> Callable[[], None]:
         if cancelled():
             raise Cancelled
     return check
+
+
+def not_a_model() -> RuntimeError:
+    return told(RuntimeError, lambda: _("the download isn't a translation model"))
 
 
 def _unpack(zip_path: Path, dest: Path, check: Callable[[], object] = lambda: None) -> None:
@@ -228,7 +236,7 @@ def _unpack(zip_path: Path, dest: Path, check: Callable[[], object] = lambda: No
                     shutil.copyfileobj(src, dst, CHUNK)
                 got.add(out.relative_to(tmp).as_posix())
         if not {"model/model.bin", "sentencepiece.model"} <= got:
-            raise RuntimeError("the download isn't a translation model")
+            raise not_a_model()
         # Keep a complete, usable previous generation, including the optional voice.
         voice = dest / "voice"
         if not voice.is_dir():
@@ -238,7 +246,7 @@ def _unpack(zip_path: Path, dest: Path, check: Callable[[], object] = lambda: No
         check()
         updates.swap_folder(tmp, dest)
     except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError, NotImplementedError) as e:
-        raise RuntimeError("the download isn't a translation model") from e
+        raise not_a_model() from e
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

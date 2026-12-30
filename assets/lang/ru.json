@@ -6703,5 +6703,14 @@
   "{name}: the program failed: {error}": "{name}: программа завершилась с ошибкой: {error}",
   "{name}: the program took too long": "{name}: программа работала слишком долго",
   "{name}: the server said {error}": "{name}: сервер ответил: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} нельзя передавать скрипту или командной строке. Укажи в команде {text_file} (или читай фразу из ввода)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} нельзя передавать скрипту или командной строке. Укажи в команде {text_file} (или читай фразу из ввода).",
+  "AI voices aren't installed yet": "ИИ-голоса ещё не установлены",
+  "Windows' speech voice couldn't make the sample line ({error})": "голос Windows не смог произнести фразу для примера ({error})",
+  "Windows' speech voice made no sound": "голос Windows не издал ни звука",
+  "making the sample took too long": "подготовка примера заняла слишком много времени",
+  "the add-on couldn't make the sample": "дополнение не смогло сделать пример",
+  "the add-on couldn't start ({error})": "дополнение не смогло запуститься ({error})",
+  "the add-on made no sound": "дополнение не издало ни звука",
+  "the download didn't match its checksum, so it wasn't used": "контрольная сумма скачанного файла не совпадает, поэтому он не использован",
+  "the download isn't a translation model": "скачанный файл — не модель перевода"
 }

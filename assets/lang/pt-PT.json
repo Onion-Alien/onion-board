@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: o programa falhou: {error}",
   "{name}: the program took too long": "{name}: o programa demorou demasiado",
   "{name}: the server said {error}": "{name}: o servidor respondeu: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} não pode ir para um script ou uma shell. Põe antes {text_file} no comando (ou lê a frase da entrada)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} não pode ir para um script ou uma shell. Põe antes {text_file} no comando (ou lê a frase da entrada).",
+  "AI voices aren't installed yet": "as vozes de IA ainda não estão instaladas",
+  "Windows' speech voice couldn't make the sample line ({error})": "a voz do Windows não conseguiu dizer a frase da amostra ({error})",
+  "Windows' speech voice made no sound": "a voz do Windows não emitiu nenhum som",
+  "making the sample took too long": "preparar a amostra demorou demasiado",
+  "the add-on couldn't make the sample": "o suplemento não conseguiu preparar a amostra",
+  "the add-on couldn't start ({error})": "o suplemento não conseguiu arrancar ({error})",
+  "the add-on made no sound": "o suplemento não emitiu nenhum som",
+  "the download didn't match its checksum, so it wasn't used": "o checksum da transferência não corresponde, por isso não foi usada",
+  "the download isn't a translation model": "o ficheiro transferido não é um modelo de tradução"
 }

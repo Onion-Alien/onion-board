@@ -6585,5 +6585,14 @@
   "{name}: the program failed: {error}": "{name}: το πρόγραμμα απέτυχε: {error}",
   "{name}: the program took too long": "{name}: το πρόγραμμα άργησε πολύ",
   "{name}: the server said {error}": "{name}: ο διακομιστής απάντησε: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: το {text} δεν μπορεί να πάει σε σκριπτ ή γραμμή εντολών. Βάλε στην εντολή το {text_file} (ή διάβασε την ατάκα από την είσοδο)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: το {text} δεν μπορεί να πάει σε σκριπτ ή γραμμή εντολών. Βάλε στην εντολή το {text_file} (ή διάβασε την ατάκα από την είσοδο).",
+  "AI voices aren't installed yet": "οι φωνές AI δεν είναι ακόμα εγκατεστημένες",
+  "Windows' speech voice couldn't make the sample line ({error})": "η φωνή των Windows δεν μπόρεσε να πει την ατάκα του δείγματος ({error})",
+  "Windows' speech voice made no sound": "η φωνή των Windows δεν έβγαλε ήχο",
+  "making the sample took too long": "η δημιουργία του δείγματος άργησε πολύ",
+  "the add-on couldn't make the sample": "το πρόσθετο δεν μπόρεσε να φτιάξει το δείγμα",
+  "the add-on couldn't start ({error})": "το πρόσθετο δεν μπόρεσε να ξεκινήσει ({error})",
+  "the add-on made no sound": "το πρόσθετο δεν έβγαλε ήχο",
+  "the download didn't match its checksum, so it wasn't used": "το άθροισμα ελέγχου της λήψης δεν ταιριάζει, οπότε δεν χρησιμοποιήθηκε",
+  "the download isn't a translation model": "αυτό που κατέβηκε δεν είναι μοντέλο μετάφρασης"
 }

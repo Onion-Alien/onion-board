@@ -18,6 +18,8 @@ import numpy as np
 from soundboard.core.diagnostics import errors
 from soundboard.online.network import net
 from soundboard.addons.modules import ModuleInfo
+from soundboard.i18n import _
+from soundboard.speech.voices.tts import told
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +60,8 @@ def _keep(k: str, y: np.ndarray) -> np.ndarray:
 
 
 class PreviewError(RuntimeError):
-    """str() says why, in plain words."""
+    """Why there's no sample (made by `told`): errors.plain says it in the user's language,
+    str() in English, for the log."""
 
 
 def key(voice: dict) -> str:
@@ -85,12 +88,13 @@ def sample() -> np.ndarray:
         try:
             mono, sr = tts.synth(LINE)
         except (OSError, RuntimeError) as e:
-            raise PreviewError(f"Windows' speech voice couldn't make the sample line "
-                               f"({errors.plain(e)})") from e
+            raise told(PreviewError, lambda e=e: _(
+                "Windows' speech voice couldn't make the sample line ({error})",
+                error=errors.inside(errors.plain(e)))) from e
         finally:
             tts.close()
         if not len(mono):
-            raise PreviewError("Windows' speech voice made no sound")
+            raise told(PreviewError, lambda: _("Windows' speech voice made no sound"))
         _sample = resample(np.asarray(mono, np.float32), int(sr), IN_RATE)
     return _sample
 
@@ -99,7 +103,7 @@ def render(module: ModuleInfo, voice: dict, mono16: np.ndarray) -> np.ndarray:
     """`mono16` in `voice`: float32 mono at 24 kHz. Raises PreviewError."""
     py = module.path / ".venv" / "Scripts" / "python.exe"
     if not py.is_file():
-        raise PreviewError("AI voices aren't installed yet")
+        raise told(PreviewError, lambda: _("AI voices aren't installed yet"))
     from soundboard.addons.modules import cpp_runtime
     cpp_runtime(module.path / ".venv")
     spec ={k: voice[k] for k in ("mix", "formant", "pitch_hz") if k in voice}
@@ -109,16 +113,18 @@ def render(module: ModuleInfo, voice: dict, mono16: np.ndarray) -> np.ndarray:
                            capture_output=True, timeout=TIMEOUT_S, creationflags=_NO_WINDOW,
                            env=net.child_env("voices"))
     except subprocess.TimeoutExpired as e:
-        raise PreviewError("making the sample took too long") from e
+        raise told(PreviewError, lambda: _("making the sample took too long")) from e
     except OSError as e:
-        raise PreviewError(f"the add-on couldn't start ({errors.plain(e)})") from e
+        raise told(PreviewError, lambda e=e: _("the add-on couldn't start ({error})",
+                                               error=errors.inside(errors.plain(e)))) from e
     if p.returncode != 0:
         tail = p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["?"]
         log.warning("AI voice preview failed: %s", p.stderr.decode("utf-8", "replace")[-2000:])
-        raise PreviewError(f"the add-on couldn't make the sample ({tail[0][:160]})")
+        raise told(PreviewError, lambda: _("the add-on couldn't make the sample"),
+                   english=f"the add-on couldn't make the sample ({tail[0][:160]})")
     out = np.frombuffer(p.stdout, np.float32)
     if not len(out):
-        raise PreviewError("the add-on made no sound")
+        raise told(PreviewError, lambda: _("the add-on made no sound"))
     return out
 
 

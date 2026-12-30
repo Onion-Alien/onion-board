@@ -78,8 +78,6 @@ class Previewer:
                 if effects:
                     data = aipreview.with_effects(data, effects)
                 busy.emit(done_sig, btn, data, "")
-            except aipreview.PreviewError as e:
-                busy.emit(done_sig, btn, None, str(e))
             except Exception as e:  # noqa: BLE001 - the button must come back
                 busy.emit(done_sig, btn, None, errors.plain(e))
         threading.Thread(target=work, name="ai-voice-sample", daemon=True).start()

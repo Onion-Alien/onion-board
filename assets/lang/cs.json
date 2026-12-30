@@ -6703,5 +6703,14 @@
   "{name}: the program failed: {error}": "{name}: program selhal: {error}",
   "{name}: the program took too long": "{name}: programu to trvalo příliš dlouho",
   "{name}: the server said {error}": "{name}: server odpověděl: {error}",
-  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} nejde předat skriptu ani příkazovému řádku. Dej místo něj do příkazu {text_file} (nebo čti řádek ze vstupu)."
+  "{name}: {text} can't go to a script or a shell. Put {text_file} in the command instead (or read the line from the input).": "{name}: {text} nejde předat skriptu ani příkazovému řádku. Dej místo něj do příkazu {text_file} (nebo čti řádek ze vstupu).",
+  "AI voices aren't installed yet": "AI hlasy ještě nejsou nainstalované",
+  "Windows' speech voice couldn't make the sample line ({error})": "hlas Windows nedokázal říct ukázkový řádek ({error})",
+  "Windows' speech voice made no sound": "hlas Windows nevydal žádný zvuk",
+  "making the sample took too long": "vytváření ukázky trvalo příliš dlouho",
+  "the add-on couldn't make the sample": "doplněk nedokázal vytvořit ukázku",
+  "the add-on couldn't start ({error})": "doplněk se nespustil ({error})",
+  "the add-on made no sound": "doplněk nevydal žádný zvuk",
+  "the download didn't match its checksum, so it wasn't used": "kontrolní součet staženého souboru nesedí, takže se nepoužil",
+  "the download isn't a translation model": "stažený soubor není překladový model"
 }
