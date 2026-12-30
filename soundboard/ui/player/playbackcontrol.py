@@ -24,7 +24,7 @@ from soundboard.ui.kit.appearance import theme
 from soundboard.core.community import achievements
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
-from engine.playback.engine import SR
+from engine.playback.engine import JOIN_AHEAD_S, SR
 from soundboard.i18n import _
 from soundboard.sounds.library import PRESS_MODE, lined, load_original
 from soundboard.speech.realtime.live import TTS_SID
@@ -151,11 +151,12 @@ class PlaybackControl(Controller):
         if b is not None and b.isChecked() != on:
             b.setChecked(on)
 
-    def play(self, sid, now: bool = False):
+    def play(self, sid, now: bool = False, after: tuple[str, float] | None = None):
         """Play a pad's sound as its settings say (by default one at a time: a new
         sound stops the others, PRESS_MODE): its cooldown, a Queue sound waiting
         for the ones playing, its wait before playing. now=True skips all of that (the
-        queue and a delayed start, whose press was already checked)."""
+        queue and a delayed start, whose press was already checked). `after`: it fades in
+        from that song (engine.play)."""
         mw = self.mw
         m = mw.meta(sid)
         data = mw.audio.get(sid)
@@ -202,7 +203,7 @@ class PlaybackControl(Controller):
                 self._asked.add(sid)
                 mw.toast(_("“{name}” is still loading…", name=html.escape(m.name)), "warn")
             return
-        if sid != LINK_ID and LINK_ID in mw.engine.playing() and (
+        if sid != LINK_ID and LINK_ID in mw.engine.playing() and not after and (
                 (self._takes_over(sid, m) and not m.loop)
                 or mw.searchctl._pad_for_link(mw.searchctl._link_url) == sid):
             # a sound that stops the others stops the web search's song too (the
@@ -230,8 +231,10 @@ class PlaybackControl(Controller):
                              mode=self.press_mode(m),
                              fade_in=0.0 if lined(m) else m.fade_in, fade_out=m.fade_out,
                              line=m.volume_line or None,
-                             only=("main", "obs") if m.only_them else None)
+                             only=("main", "obs") if m.only_them else None, after=after)
         mw.tickctl._wake()
+        if v is not None and after:
+            self.said_fade(after)
         if v is not None and sid != LINK_ID:   # (a toggle pad's stop isn't a play)
             if run := getattr(mw.autoplay, "run", None):
                 run.pressed(sid)
@@ -449,12 +452,64 @@ class PlaybackControl(Controller):
                 mw.engine.stop(sid)
         self._next_in_queue()
 
-    def _next_in_queue(self):
+    def fade_time(self, old: str, new: str, data=None) -> float:
+        """Seconds `old` fades into `new` for if `new` starts now; 0: not now, or not at
+        all (the setting is off). Near `old`'s end it has `new` read in, if it's asleep.
+        `data`: `new`'s audio, when it's a web search's song."""
+        mw = self.mw
+        want = mw.cfg.song_fade
+        if want <= 0:
+            return 0.0
+        left = mw.engine.time_left(old)
+        if left is None or left > want + JOIN_AHEAD_S:
+            return 0.0
+        if data is None:
+            data = mw.audio.get(new)
+            if data is None:
+                if new in mw.cachectl.sleeping:
+                    mw.cachectl.wake(new)
+                return 0.0
+            live = getattr(mw, "livesetups", None)
+            if left <= want and live is not None and not live.has(new):
+                return 0.0   # (its AI voice version is made once its turn comes)
+        return mw.engine.fade_into(old, want, data)
+
+    def said_fade(self, after: tuple[str, float]):
+        usage.used("song-fade")
+        log.info("fading into the next song over %.1f s", after[1])
+
+    def fade_into_next(self, playing) -> bool:
+        """The song Up next waits for is nearly over: its next one starts now, faded in.
+        False: not now (it starts once that one has ended, as ever)."""
+        mw = self.mw
+        if mw.cfg.song_fade <= 0 or self.starting():
+            return False
+        queue, links = self._queue, mw.linkbar.up_next()
+        if not queue and not links:
+            return False
+        waits = [s for s in playing if s == LINK_ID or self.in_the_way(s)]
+        if len(waits) != 1:   # (several at once: it waits for the last of them)
+            return False
+        old = waits[0]
+        if queue:
+            new = next((s for s in queue
+                        if mw.meta(s) is not None and mw.cachectl.playable(s)), None)
+            if new is None or not (secs := self.fade_time(old, new)):
+                return False
+            self._next_in_queue((old, secs))
+            return True
+        secs = self.fade_time(old, LINK_ID, mw.linkbar.next_audio())
+        if secs and mw.linkbar.play_next(after=(old, secs)):
+            self.said_fade((old, secs))
+            return True
+        return False
+
+    def _next_in_queue(self, after: tuple[str, float] | None = None):
         mw = self.mw
         while self._queue:
             sid = self._queue.pop(0)
             if mw.meta(sid) is not None and mw.cachectl.playable(sid):
-                self.play(sid, now=True)
+                self.play(sid, now=True, after=after)
                 self._say_queue()
                 return
 
@@ -904,11 +959,12 @@ class PlaybackControl(Controller):
         self._wanted_now.pop(sid, None)
         self._wanted_seek.discard(sid)
 
-    def play_auto(self, sid: str, ears: bool = False, volume: float = 1.0) -> str:
+    def play_auto(self, sid: str, ears: bool = False, volume: float = 1.0,
+                  after: tuple[str, float] | None = None) -> str:
         """An autoplay's sound (features/autoplay): once through, whatever its pad's loop or
         Repeat says, at `volume` of its own; `ears`: only you hear it. "playing",
         "loading" (ask again), "making" (its AI voice version plays when it's ready) or
-        "no" (it can't play)."""
+        "no" (it can't play). `after`: it fades in from that song (engine.play)."""
         mw = self.mw
         m, data = mw.meta(sid), mw.audio.get(sid)
         p = mw.pads.get(sid)
@@ -927,8 +983,11 @@ class PlaybackControl(Controller):
                            mon_gain=mw.gain_for(m, m.headphone_volume) * volume,
                            mode="restart", fade_in=0.0 if lined(m) else m.fade_in,
                            fade_out=m.fade_out, line=m.volume_line or None,
-                           only="mon" if ears else ("main", "obs") if m.only_them else None)
+                           only="mon" if ears else ("main", "obs") if m.only_them else None,
+                           after=after)
         mw.tickctl._wake()
+        if v is not None and after:
+            self.said_fade(after)
         return "no" if v is None else "playing"
 
     def drop_auto(self, sid: str):

@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} 꺼짐: {why}.",
   "{name} stopped (code {code})": "{name}: 중지되었습니다(코드 {code})",
   "● ON: a station is playing (only you hear it)": "● 켜짐: 방송국 재생 중(나만 들음)",
-  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음"
+  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음",
+  "Fade between songs": "노래 사이 페이드",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "다음 노래가 저절로 시작될 때(다음 재생 또는 연속 재생으로 설정한 자동 재생) 앞 노래가 페이드 아웃되는 동안 다음 노래가 페이드 인됩니다. 반복 중인 노래는 페이드되지 않습니다."
 }

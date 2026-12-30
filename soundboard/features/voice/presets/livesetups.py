@@ -364,6 +364,14 @@ class LiveSetups(Controller):
         k = self._key(sid)
         return "ready" if k is not None and (sid, k) in self._ready else "making"
 
+    def has(self, sid: str) -> bool:
+        """for_play would answer now: nothing has to be made first."""
+        if self._ai is None and self._lang is None:
+            return True
+        k = self._key(sid)
+        return k is None or (sid, k) in self._ready or (
+            self._lang is None and library.cache_path(sid, k).exists())
+
     def for_play(self, sid: str, data, *, auto: bool = False):
         """What PlaybackControl plays for `sid`: its audio, or the setup's version (in
         the AI voice, in its language). None: that's being made first, and it plays

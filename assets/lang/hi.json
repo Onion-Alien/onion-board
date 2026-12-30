@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} बंद है: {why}।",
   "{name} stopped (code {code})": "{name} रुक गया (कोड {code})",
   "● ON: a station is playing (only you hear it)": "● चालू: एक स्टेशन चल रहा है (सिर्फ़ आपको सुनाई देता है)",
-  "● ON: a station is playing, others hear it": "● चालू: एक स्टेशन चल रहा है, दूसरों को सुनाई देता है"
+  "● ON: a station is playing, others hear it": "● चालू: एक स्टेशन चल रहा है, दूसरों को सुनाई देता है",
+  "Fade between songs": "गानों के बीच फ़ेड",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "जब अगला गाना अपने आप शुरू होता है (अगला, या लगातार पर सेट ऑटोप्ले), तो वह धीरे-धीरे तेज़ होता है और पिछला धीमा होता जाता है। दोहराएँ पर चल रहा गाना कभी फ़ेड नहीं होता।"
 }

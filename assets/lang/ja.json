@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} はオフです: {why}。",
   "{name} stopped (code {code})": "{name} が停止しました（コード {code}）",
   "● ON: a station is playing (only you hear it)": "● オン: ラジオ局を再生中（自分だけに聞こえます）",
-  "● ON: a station is playing, others hear it": "● オン: ラジオ局を再生中、ほかの人にも聞こえます"
+  "● ON: a station is playing, others hear it": "● オン: ラジオ局を再生中、ほかの人にも聞こえます",
+  "Fade between songs": "曲と曲をフェードでつなぐ",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "次の曲が自動で始まるとき（「次に再生」、または「連続再生」の自動再生）、前の曲がフェードアウトしながら次の曲がフェードインします。リピート中の曲はフェードしません。"
 }

@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} är av: {why}.",
   "{name} stopped (code {code})": "{name} stoppades (kod {code})",
   "● ON: a station is playing (only you hear it)": "● PÅ: en station spelas (bara du hör den)",
-  "● ON: a station is playing, others hear it": "● PÅ: en station spelas, andra hör den"
+  "● ON: a station is playing, others hear it": "● PÅ: en station spelas, andra hör den",
+  "Fade between songs": "Mjuk övergång mellan låtar",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "När nästa låt startar av sig själv (Härnäst, eller Autouppspelning på Utan paus) tonas den in medan den förra tonas ut. En låt på Upprepa tonas aldrig."
 }

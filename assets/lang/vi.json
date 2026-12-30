@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} đang tắt: {why}.",
   "{name} stopped (code {code})": "{name} đã dừng (mã {code})",
   "● ON: a station is playing (only you hear it)": "● BẬT: đang phát một đài (chỉ bạn nghe thấy)",
-  "● ON: a station is playing, others hear it": "● BẬT: đang phát một đài, người khác nghe thấy"
+  "● ON: a station is playing, others hear it": "● BẬT: đang phát một đài, người khác nghe thấy",
+  "Fade between songs": "Chuyển dần giữa các bài",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Khi bài kế tiếp tự bắt đầu (Tiếp theo, hoặc Tự phát ở chế độ Liên tục), bài đó lớn dần trong khi bài trước nhỏ dần. Bài đang Lặp lại sẽ không bao giờ chuyển dần."
 }

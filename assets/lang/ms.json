@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} dimatikan: {why}.",
   "{name} stopped (code {code})": "{name} berhenti (kod {code})",
   "● ON: a station is playing (only you hear it)": "● HIDUP: stesen sedang dimainkan (hanya anda mendengarnya)",
-  "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya"
+  "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya",
+  "Fade between songs": "Fade antara lagu",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade."
 }

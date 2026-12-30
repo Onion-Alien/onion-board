@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} er slået fra: {why}.",
   "{name} stopped (code {code})": "{name} stoppede (kode {code})",
   "● ON: a station is playing (only you hear it)": "● TIL: en station spiller (kun du hører den)",
-  "● ON: a station is playing, others hear it": "● TIL: en station spiller, andre hører den"
+  "● ON: a station is playing, others hear it": "● TIL: en station spiller, andre hører den",
+  "Fade between songs": "Glidende overgang mellem sange",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Når den næste sang starter af sig selv (Næste i køen, eller Autoafspilning på Uden pause), fader den ind, mens den forrige fader ud. En sang på Gentag fader aldrig."
 }

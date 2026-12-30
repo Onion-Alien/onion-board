@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} è spento: {why}.",
   "{name} stopped (code {code})": "{name} si è fermato (codice {code})",
   "● ON: a station is playing (only you hear it)": "● ATTIVO: una stazione è in riproduzione (la senti solo tu)",
-  "● ON: a station is playing, others hear it": "● ATTIVO: una stazione è in riproduzione, gli altri la sentono"
+  "● ON: a station is playing, others hear it": "● ATTIVO: una stazione è in riproduzione, gli altri la sentono",
+  "Fade between songs": "Dissolvenza tra i brani",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando il brano successivo parte da solo (Prossimo, o Riproduzione auto su Senza pause), entra piano piano mentre quello prima sfuma. Un brano su Ripeti non sfuma mai."
 }

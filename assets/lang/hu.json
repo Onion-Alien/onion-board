@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "{name} ki van kapcsolva: {why}.",
   "{name} stopped (code {code})": "{name}: leállt (kód: {code})",
   "● ON: a station is playing (only you hear it)": "● BE: szól egy állomás (csak te hallod)",
-  "● ON: a station is playing, others hear it": "● BE: szól egy állomás, mások is hallják"
+  "● ON: a station is playing, others hear it": "● BE: szól egy állomás, mások is hallják",
+  "Fade between songs": "Átúsztatás a dalok között",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Ha a következő dal magától indul (Következik, vagy Automatikus lejátszás Szünet nélkül módban), felúszik, miközben az előző elhalkul. Az Ismétlésre állított dal sosem úszik át."
 }

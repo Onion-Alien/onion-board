@@ -6613,5 +6613,7 @@
   "{name} is off: {why}.": "Naka-off ang {name}: {why}.",
   "{name} stopped (code {code})": "tumigil ang {name} (code {code})",
   "● ON: a station is playing (only you hear it)": "● ON: may tumutugtog na station (ikaw lang ang nakakarinig)",
-  "● ON: a station is playing, others hear it": "● ON: may tumutugtog na station, naririnig ng iba"
+  "● ON: a station is playing, others hear it": "● ON: may tumutugtog na station, naririnig ng iba",
+  "Fade between songs": "Fade sa pagitan ng mga kanta",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kapag kusang nagsimula ang susunod na kanta (Susunod, o Autoplay na naka-Tuloy-tuloy), unti-unti itong lumalakas habang humihina ang nauna. Hindi kailanman nagfe-fade ang kantang naka-Ulitin."
 }

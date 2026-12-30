@@ -563,6 +563,13 @@ class Voice:
     mon_gain: float | None = None  # None shares the send gain
     nat_wait: bool = False
     nat_line: dict = field(default_factory=dict)   # out -> the volume line its lane has
+    # a fade from one song into the next (Engine.play's `after`). The one ending: the sid
+    # that took over; it plays its last seconds out, counts as stopped, and pauses and stops
+    # with that one. The one coming in: how far through its rise ends (0: none, or over),
+    # and the line it has after that
+    into: str | None = None
+    rise: float = 0.0
+    own_line: tuple | None = None
     nat_refused: dict = field(default_factory=dict)   # out -> when its lane first refused it
 
     def __post_init__(self):

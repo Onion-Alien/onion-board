@@ -6495,5 +6495,7 @@
   "{name} is off: {why}.": "{name} 已關閉：{why}。",
   "{name} stopped (code {code})": "{name} 已停止（代碼 {code}）",
   "● ON: a station is playing (only you hear it)": "● 開啟：正在播放電台（只有你聽得到）",
-  "● ON: a station is playing, others hear it": "● 開啟：正在播放電台，別人聽得到"
+  "● ON: a station is playing, others hear it": "● 開啟：正在播放電台，別人聽得到",
+  "Fade between songs": "歌曲間淡入淡出",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "下一首歌自動開始時（「下一首」，或設為「連續播放」的自動播放），它會淡入，同時上一首淡出。設為「重複」的歌曲不會淡出。"
 }

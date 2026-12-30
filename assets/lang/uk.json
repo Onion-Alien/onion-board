@@ -6731,5 +6731,7 @@
   "{name} is off: {why}.": "{name}: вимкнено. {why}.",
   "{name} stopped (code {code})": "{name}: зупинено (код {code})",
   "● ON: a station is playing (only you hear it)": "● УВІМК.: грає станція (чуєте лише ви)",
-  "● ON: a station is playing, others hear it": "● УВІМК.: грає станція, інші її чують"
+  "● ON: a station is playing, others hear it": "● УВІМК.: грає станція, інші її чують",
+  "Fade between songs": "Плавний перехід між піснями",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Коли наступна пісня починається сама («Далі» або «Автозапуск» у режимі «Без пауз»), вона плавно наростає, а попередня стихає. Пісня на «Повторі» ніколи не стихає."
 }
