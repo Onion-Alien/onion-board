@@ -139,10 +139,13 @@ def paint_limited_tag(p: QPainter, x: float, y: float, font: QFont, max_w: float
     p.setFont(f)
     p.setPen(QColor(0, 0, 0, 90))   # a soft drop shadow under the white text
     text_at = QRectF(x + pad + star + 3, y, w, h)
-    p.drawText(text_at.translated(0, 1), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-               text)
+    # the pill and sparkle are placed from the left in every language: without AlignAbsolute
+    # AlignLeft means the right-hand side in Arabic, and the text hung out of the pill
+    side = (Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter)
+    p.drawText(text_at.translated(0, 1), side, text)
     p.setPen(QColor("#ffffff"))
-    p.drawText(text_at, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
+    p.drawText(text_at, side, text)
     p.restore()
 
 

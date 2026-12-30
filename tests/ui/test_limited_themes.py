@@ -3,6 +3,9 @@ from their first day (if they have one) until their last, kept for good by whoev
 one in time, gone for everyone else after; their tag and lantern logo."""
 import datetime
 
+import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage, QPainter
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.style import palettes
@@ -117,6 +120,25 @@ def test_the_card_has_the_tag_and_says_until_when(qapp, monkeypatch):
     assert "others" in past_card.toolTip().lower() and "unlocked" in past_card.toolTip().lower()
     assert past_card.accessibleDescription() == past_card.toolTip()
     assert past_card.grab().toImage() != active_img
+
+
+@pytest.mark.parametrize("past", [False, True], ids=["limited", "unlocked"])
+@pytest.mark.parametrize("words", ["Limited edition", "إصدار محدود"], ids=["english", "arabic"])
+def test_the_tags_words_stay_in_its_pill_right_to_left(qapp, monkeypatch, words, past):
+    """In a right-to-left app (Arabic) the words hung out of the pill's right-hand end:
+    the whole tag is drawn the same whichever way the app reads."""
+    from soundboard.ui.kit.appearance import themecards
+    monkeypatch.setattr(themecards, "_", lambda text, **kw: words)
+    drawn = []
+    for way in (Qt.LayoutDirection.LeftToRight, Qt.LayoutDirection.RightToLeft):
+        img = QImage(260, 40, QImage.Format.Format_ARGB32_Premultiplied)
+        img.fill(Qt.GlobalColor.transparent)
+        p = QPainter(img)
+        p.setLayoutDirection(way)
+        themecards.paint_limited_tag(p, 10, 10, qapp.font(), 200, past=past)
+        p.end()
+        drawn.append(img)
+    assert drawn[0] == drawn[1]
 
 
 def test_halloween_carves_the_logo_into_a_lantern(qapp):
