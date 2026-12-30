@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt
-from PySide6.QtGui import QFont, QFontDatabase
+from PySide6.QtGui import QColor, QFont, QFontDatabase
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QWidget
 
 from engine.capture.appaudio import App
@@ -132,10 +133,12 @@ def _ink(note) -> tuple[int, int]:
     pen = theme.QColor(theme.tokens()["accent_link"]).rgb()
     edge = theme.QColor(theme.tokens()["accent"]).rgb()
     assert pen != edge
-    skip = round(note.alien_rect().right()) + 1   # (not the onion)
+    him = note.alien_rect()   # (not the onion)
+    across = (range(round(him.left())) if note.isRightToLeft()
+              else range(round(him.right()) + 1, img.width()))
     rows = range(0, img.height(), 2)
-    xs = [x for x in range(skip, img.width()) if any(img.pixel(x, y) == pen for y in rows)]
-    box = [x for x in range(skip, img.width()) if any(img.pixel(x, y) == edge for y in rows)]
+    xs = [x for x in across if any(img.pixel(x, y) == pen for y in rows)]
+    box = [x for x in across if any(img.pixel(x, y) == edge for y in rows)]
     assert xs and box, "nothing drawn"
     return xs[0] - box[0], box[-1] - xs[-1]
 
@@ -166,4 +169,36 @@ def test_the_about_note_is_typed_from_its_side(qapp, rtl, real_letters):
     near, far = (1, 0) if rtl else (0, 1)
     assert all(s[near] < 60 for s in spans), spans   # it starts at its own side...
     assert spans[0][far] > spans[1][far] > spans[2][far] > 60, spans   # ...and grows away
+    note.hide()
+
+
+def test_the_about_onion_stands_on_its_side(qapp, rtl):
+    from soundboard.ui.bun.brand.onionalien import SKIN
+    from soundboard.ui.kit.appearance import theme
+    note = AlienNote("Hi.")
+    note.resize(900, note.heightForWidth(900))
+    note.show()
+    note.finish()
+    img = note.grab().toImage()
+
+    def is_skin(c: QColor) -> bool:
+        return all(abs(a - b) < 40 for a, b in zip(c.getRgb()[:3], SKIN.getRgb()[:3]))
+    edge = QColor(theme.tokens()["accent"]).rgb()
+    spots = [(x, y) for x in range(img.width()) for y in range(img.height())]
+    onion = [x for x, y in spots if is_skin(img.pixelColor(x, y))]
+    him = note.alien_rect()
+    beside = [(x, y) for x, y in spots if img.pixel(x, y) == edge
+              and not him.left() <= x <= him.right()]
+    if rtl:   # as if seen in a mirror, from here on
+        onion = [img.width() - 1 - x for x in onion]
+        beside = [(img.width() - 1 - x, y) for x, y in beside]
+    assert onion and max(onion) < him.width()   # at the very start of the row
+    point = min(x for x, __ in beside)
+    assert him.width() <= point <= him.width() + note.GAP + 2   # the bubble right after him
+    ys = [y for x, y in beside if x == point]
+    assert max(ys) - min(ys) < 12   # its tail's point, not the box, is what's by him
+    for x, pokes in ((20, 1), (img.width() - 20, 1)):   # only a click on him counts
+        QTest.mouseClick(note, Qt.MouseButton.LeftButton,
+                         pos=QPointF(img.width() - 1 - x if rtl else x, 50).toPoint())
+        assert note.clicks == pokes
     note.hide()
