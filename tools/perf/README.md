@@ -42,7 +42,9 @@ Nothing it does is seen or heard:
   single-instance name; the child refuses to start if the app's data folder isn't
   in there.
 - Qt's offscreen platform: no window on any screen, no focus taken.
-- Native playback uses miniaudio's null device. The sounddevice streams use
+- Native playback uses miniaudio's null device. A run whose outputs didn't open there
+  reports a problem and exits 1 (nothing was mixed, so its numbers are too low); each
+  scenario's `outputs_open` in `report.json` says which were. The sounddevice streams use
   `tools/perf/fakeaudio.py`, which supplies a made-up mic signal and measures those
   callbacks. The timing figures describe the test streams on this PC.
 - Global hotkeys, key presses, MIDI, autostart, shortcuts, the mic effect's admin
