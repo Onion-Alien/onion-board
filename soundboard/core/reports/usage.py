@@ -1044,7 +1044,8 @@ def _post(message: dict, timeout: float) -> bool | str | None:
         log.info("usage count not sent: %s", e)
         if e.code == 503 and not message.get("run"):   # "try later": see _Sending._all
             return False
-        return None if e.code >= 500 else False if e.code == 429 else REFUSED
+        # only these two are about the message itself; any other may be over next time
+        return None if e.code >= 500 else REFUSED if e.code in (400, 413) else False
     except (urllib.error.URLError, net.ProxyError) as e:   # never connected, or switched off
         log.info("usage count not sent: %s", e)
         return False
@@ -1077,7 +1078,7 @@ class _Sending:
         self.new: list[dict] = []
         self.taken: list[dict] = []    # the counter said yes
         self.unsure = False            # the last one may have arrived
-        self.refused = False           # the last one is never wanted
+        self.refused: list[dict] = []  # never wanted: dropped, so they don't hold up the rest
         self.done = self.settled = self.cleared = False
         self.lock = Lock()   # between build()'s answer and settle()
         self.thread = threading.Thread(target=self.run, daemon=True, name="usage-count")
@@ -1096,7 +1097,7 @@ class _Sending:
                 self._all(new)
         finally:
             self.done = True
-        if self.on_done and (self.taken or self.unsure):
+        if self.on_done and (self.taken or self.refused or self.unsure):
             self.on_done(self.settle)
 
     def _all(self, messages: list[dict]) -> bool:
@@ -1109,9 +1110,11 @@ class _Sending:
             answer = _post(m, self.timeout)
             if not answer:
                 self.unsure = answer is None
-                self.refused = answer == REFUSED
                 if once and answer is not None:
                     self.taken.remove(m)
+                if answer == REFUSED:   # the ones behind it still go
+                    self.refused.append(m)
+                    continue
                 return False
             if not once:
                 self.taken.append(m)
@@ -1119,7 +1122,7 @@ class _Sending:
 
     def left(self) -> list[dict]:
         """What is worth sending again of `waiting`, as far as anyone knows by now."""
-        return [] if self.refused else _without(self.waiting, self.taken)
+        return _without(self.waiting, [*self.taken, *self.refused])
 
     def going(self) -> list[dict]:
         """What's still being sent."""
@@ -1127,9 +1130,10 @@ class _Sending:
                                      if m not in self.taken]
 
     def settle(self) -> None:
-        """Put how it went in cfg (save it after): what arrived is gone, what may have
-        arrived waits as it is, and what surely didn't stays counted as before. Again
-        later is fine: a send that was still going then is brought up to date."""
+        """Put how it went in cfg (save it after): what arrived is gone, so is one that
+        waited and is never wanted, what may have arrived waits as it is, and what surely
+        didn't stays counted as before. Again later is fine: a send that was still going
+        then is brought up to date."""
         with self.lock:
             self.settled = True
         cfg = self.cfg
@@ -1141,7 +1145,7 @@ class _Sending:
                 if self.clear is not None:
                     self.clear()
                 cfg.stats_unsent = [*_unsent(cfg), *left]
-        cfg.stats_unsent = _without(cfg.stats_unsent, taken)
+        cfg.stats_unsent = _without(cfg.stats_unsent, [*taken, *self.refused])
 
 
 _going: _Sending | None = None   # maybe_send's last one
