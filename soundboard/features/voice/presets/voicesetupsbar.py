@@ -96,7 +96,7 @@ class SetupsBar(QWidget):
                  apply: Callable[[dict], None], icon_for: Callable[[dict], QIcon],
                  describe: Callable[[dict], str],
                  parts_of: Callable[[dict], list[tuple[QIcon, str]]],
-                 copy_code: Callable[[str], bool] | None = None,
+                 copy_code: Callable[[str, Callable[[], object]], bool] | None = None,
                  import_code: Callable[[], object] | None = None):
         super().__init__()
         self.store, self.capture, self.apply = store, capture, apply
@@ -278,9 +278,11 @@ class SetupsBar(QWidget):
         m.exec(self.btn_share.mapToGlobal(self.btn_share.rect().bottomLeft()))
 
     def _copy(self, name: str):
-        if self.copy_code is not None and self.copy_code(name):
+        def done():
             usage.used("voice-code-shared")
             self._say(_("Copied “{name}” as a share code", name=name))
+        if self.copy_code is not None:
+            self.copy_code(name, done)
 
     def _rename(self, name: str):
         if name not in self.store.setups:

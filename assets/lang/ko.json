@@ -6426,5 +6426,7 @@
   "<b style='color:{colour}'>Almost:</b> that's your headphones too. Pick <b>Virtual cable</b> above.": "<b style='color:{colour}'>거의 다 됐어요:</b> 그건 내 헤드폰이기도 해요. 위에서 <b>가상 케이블</b>을 고르세요.",
   "<b>Nothing goes out as a mic</b>, so Discord and games don't hear your sounds. They play in your headphones (OBS's <b>Desktop Audio</b> picks them up there) and on the <b>stream output</b> if you set one (Settings → Audio). To send them out, pick <b>Virtual cable</b> above.": "<b>마이크로는 아무것도 나가지 않아요</b>, 그래서 Discord와 게임은 내 사운드를 못 들어요. 사운드는 헤드폰에서 재생되고(OBS의 <b>Desktop Audio</b>가 거기서 잡아요), 설정해 뒀다면 <b>방송 출력</b>으로도 나가요(설정 → 오디오). 밖으로 보내려면 위에서 <b>가상 케이블</b>을 고르세요.",
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>일반 스피커/헤드폰 장치라서 사운드는 나만 들어요.</span>",
-  "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>설치되지 않았습니다.</b> 오프라인 모드가 켜져 있어서 여기서는 내려받을 수 없습니다. 오프라인 모드를 끄거나 vb-audio.com/Cable에서 케이블을 직접 설치하세요. 그런 다음 <b>다시 확인</b>을 클릭하세요."
+  "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>설치되지 않았습니다.</b> 오프라인 모드가 켜져 있어서 여기서는 내려받을 수 없습니다. 오프라인 모드를 끄거나 vb-audio.com/Cable에서 케이블을 직접 설치하세요. 그런 다음 <b>다시 확인</b>을 클릭하세요.",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "복사하지 못했어요: 다른 프로그램이 클립보드를 사용 중이에요. 잠시 후 다시 시도하세요.",
+  "✗ Couldn't copy": "✗ 복사하지 못했어요"
 }

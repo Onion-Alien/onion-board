@@ -12,7 +12,7 @@ from shiboken6 import isValid as qt_valid
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.i18n import _
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import fold_button
@@ -509,7 +509,7 @@ class AddonsPage(Page):
     # ------------------------------------------------------------------ remote control
     def _remote_card(self):
         """The local control API (soundboard.control.api.remote): on / off, port, key."""
-        from PySide6.QtWidgets import QApplication, QLineEdit, QSpinBox
+        from PySide6.QtWidgets import QLineEdit, QSpinBox
 
         from soundboard.control.api import remote
         mw, cfg = self.mw, self.mw.cfg
@@ -661,10 +661,10 @@ class AddonsPage(Page):
             mw._save_now(saved)
 
         def copy_link(host: str = remote.HOST):
-            QApplication.clipboard().setText(
-                f"http://{host}:{cfg.api_port}/api/random?token={cfg.api_token}")
-            busy.toast(self.dlg, html.escape(_("Copied. It holds your key: only paste it into your "
-                                               "own tools.")), "ok")
+            copying.copy_text(
+                f"http://{host}:{cfg.api_port}/api/random?token={cfg.api_token}", self.dlg,
+                lambda: busy.toast(self.dlg, html.escape(_(
+                    "Copied. It holds your key: only paste it into your own tools.")), "ok"))
 
         on.toggled.connect(set_on)
         port.editingFinished.connect(set_port)
@@ -783,9 +783,10 @@ class AddonsPage(Page):
                 box.setChecked(mw.cfg.api_enabled)   # turned on there
 
         def copy_ai():
-            state.setText(copy_prompt(mw, with_key.isChecked()))
-            state.show()
-            busy.flash(ai, _("✓ Copied"))
+            def say(text: str):
+                state.setText(text)
+                state.show()
+            copy_prompt(mw, with_key.isChecked(), ai, say)
 
         guide.clicked.connect(open_guide)
         ai.clicked.connect(copy_ai)

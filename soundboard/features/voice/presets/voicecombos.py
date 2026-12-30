@@ -3,6 +3,7 @@ share code, picture and words. Mixed into VoicePanel (voicepanel.py)."""
 from __future__ import annotations
 
 import html
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtGui import QIcon
@@ -12,7 +13,7 @@ from soundboard.core import langnames
 from soundboard.core.reports import usage
 from soundboard.voices import savedvoices, voicesetups
 from engine.dsp import voicefx
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.effects.voicefxpanel import CUSTOM, on_top
@@ -83,11 +84,10 @@ class VoiceCombos(_Panel):
         self.speech.cb_lang.setCurrentIndex(max(0, i))
         self._update_heads()
 
-    def copy_setup_code(self, name: str) -> bool:
+    def copy_setup_code(self, name: str, done: Callable[[], object] | None = None) -> bool:
         """A setup as a share code, onto the clipboard (its own AI voice's blend goes
-        too, as nobody else has it). False if there's nothing in it to share."""
-        from PySide6.QtGui import QGuiApplication
-
+        too, as nobody else has it), and `done()` once it's there. False if there's nothing
+        in it to share."""
         from soundboard.online.services import storevoices
         setup = self.setups.setups.get(name)
         if setup is None:
@@ -97,16 +97,18 @@ class VoiceCombos(_Panel):
                                          self.ai.store.get(ai["id"]) if ai.get("id") else None)
         if not storevoices.can_share(payload):
             return False
-        QGuiApplication.clipboard().setText(storevoices.share_code(payload))
-        usage.used("setup-code-shared")
+
+        def copied():
+            usage.used("setup-code-shared")
+            if done is not None:
+                done()
+        copying.copy_text(storevoices.share_code(payload), self, copied)
         return True
 
     def export_code(self) -> str:
         """What's on now as a share code, onto the clipboard: a voice changer voice on
         its own as a voice code (every version reads those), more as a combo. Returns
         the code ("" when nothing's on that can be shared)."""
-        from PySide6.QtGui import QGuiApplication
-
         from soundboard.online.services import storevoices
         setup = self.current_setup()
         name = setup.pop("name", "")
@@ -122,10 +124,12 @@ class VoiceCombos(_Panel):
             busy.toast(self, html.escape(_("Turn on a voice first, then export it.")), "warn")
             return ""
         code = storevoices.share_code(payload)
-        QGuiApplication.clipboard().setText(code)
-        usage.used(kind)
-        busy.toast(self, html.escape(_("Copied “{name}” as a code: paste it to a friend",
-                                       name=name)), "ok")
+
+        def done():
+            usage.used(kind)
+            busy.toast(self, html.escape(_("Copied “{name}” as a code: paste it to a friend",
+                                           name=name)), "ok")
+        copying.copy_text(code, self, done)
         return code
 
     def take_code(self, v, notes: list[str]) -> str:

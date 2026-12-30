@@ -5,12 +5,14 @@ them through Twitch's side, the card and the few extras only the control API set
 voice for an alert, the reply texts…)."""
 from __future__ import annotations
 
+import html
+
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QDialog, QPushButton
+from PySide6.QtWidgets import QDialog, QPushButton, QWidget
 
 from soundboard.control.api import remote, streamapi
 from soundboard.i18n import _
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.features.setup.wizard.wizardkit import (
@@ -148,8 +150,13 @@ subs, or a channel point reward, with a cooldown and blocked words.
 """
 
 
-def copy_twitch_prompt(mw) -> None:
-    QApplication.clipboard().setText(twitch_prompt(mw))
+def copy_twitch_prompt(mw, owner: QWidget, btn: QPushButton) -> None:
+    """The AI prompt onto the clipboard, and what to do with it."""
+    def done():
+        busy.flash(btn, _("✓ Copied"))
+        busy.toast(owner, html.escape(_("Copied. Paste it into ChatGPT, Claude or any AI chat "
+                                        "and say what you want your stream to do.")), "ok")
+    copying.copy_text(twitch_prompt(mw), owner, done, btn=btn)
 
 
 class TwitchGuide(QDialog):
@@ -204,7 +211,4 @@ class TwitchGuide(QDialog):
         f.add_button(_("Done"), primary=True).clicked.connect(self.accept)
 
     def _copy(self):
-        copy_twitch_prompt(self.mw)
-        busy.flash(self.btn_ai, _("✓ Copied"))
-        busy.toast(self, _("Copied. Paste it into ChatGPT, Claude or any AI chat and say "
-                           "what you want your stream to do."), "ok")
+        copy_twitch_prompt(self.mw, self, self.btn_ai)

@@ -13,12 +13,13 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeySequence
-from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout, QLabel, QMenu,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QMenu,
                                QVBoxLayout, QWidget)
 
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usagelog
 from soundboard.i18n import _, ngettext
+from soundboard.ui.kit import copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import BADGE, GAP, GLYPH, ModalFrame
@@ -183,7 +184,7 @@ class _Detail(QLabel):
 
     def copy(self):
         if self.hasSelectedText():
-            QApplication.clipboard().setText(self.selectedText().replace(BREAK, ""))
+            copying.copy_text(self.selectedText().replace(BREAK, ""), self)
 
     def keyPressEvent(self, ev):  # noqa: N802 - Qt API
         if ev.matches(QKeySequence.StandardKey.Copy):
@@ -294,7 +295,9 @@ class SkippedDialog(QDialog):
         return "\n".join(out)
 
     def copy(self):
-        QApplication.clipboard().setText(self.text())
+        copying.copy_text(self.text(), self, self._copied)
+
+    def _copied(self):
         icons.set_icon(self.btn_copy, "check", "ok_text")
         self.btn_copy.setAccessibleName(_("✓ Copied"))
         QTimer.singleShot(1500, self.btn_copy, lambda: (

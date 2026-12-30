@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import itertools
+from collections.abc import Callable
 
 import numpy as np
 from PySide6.QtCore import QLineF, QMimeData, QRectF, QSize, Qt, QTimer, Signal, Slot
@@ -29,7 +30,7 @@ from engine.playback.engine import SR
 from soundboard.core.diagnostics import errors
 from soundboard.i18n import _
 from soundboard.sounds.library import level_gain
-from soundboard.ui.kit import appstate, busy, worker
+from soundboard.ui.kit import appstate, busy, copying, worker
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import CONTROL_H, Flow
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
@@ -47,22 +48,26 @@ clipboard: np.ndarray | None = None   # Ctrl+C in one card, Ctrl+V in any other
 MIME = "application/x-onionboard-clip"   # on the system clipboard while `clipboard` is the copy
 
 
-def set_clipboard(data: np.ndarray, clip: Clip | None = None):
+def set_clipboard(data: np.ndarray, clip: Clip | None = None, owner: QWidget | None = None,
+                  done: Callable[[], object] | None = None,
+                  failed: Callable[[], object] | None = None):
     """Copy audio: for any card's editor, and (marked on the system clipboard, so
     the newest copy wins over a picture) for Ctrl+V on the Sounds tab. The sound itself
     never goes on the system clipboard: other programs get the line of text. `clip`: a
     saved one `data` is (Clip.source), so it isn't copied: a long one is read from its file
-    when it's pasted (two hours in memory are 2.6 GB), and the file is kept for that."""
+    when it's pasted (two hours in memory are 2.6 GB), and the file is kept for that.
+    `owner`, `done` and `failed`: copying.copy_data's."""
     global clipboard
     clipboard = np.array(data, np.float32) if clip is None else data
     hold_copied(clip)
-    md = QMimeData()
-    md.setData(MIME, b"1")
-    md.setText(_("Onion Board clip ({length})", length=fmt(len(clipboard))))
-    try:
-        QApplication.clipboard().setMimeData(md)
-    except Exception:  # noqa: BLE001 - another program holding the clipboard
-        pass
+    words = _("Onion Board clip ({length})", length=fmt(len(clipboard)))
+
+    def make() -> QMimeData:
+        md = QMimeData()
+        md.setData(MIME, b"1")
+        md.setText(words)
+        return md
+    copying.copy_data(make, owner, done, failed=failed)
 
 
 def pasted_clip() -> np.ndarray | None:
@@ -625,17 +630,18 @@ class ClipEditor(QWidget):
         if take is None or not len(take):
             return False
         copied = take.selected()
-        set_clipboard(copied)
+        if take.has_selection:
+            said = _("Copied {length}. Ctrl+V pastes it at the cursor, in another "
+                     "program's editor, or on the Sounds tab as a new sound.",
+                     length=fmt(len(copied)))
+        else:
+            said = _("Copied all of it ({length}). Ctrl+V pastes it at the cursor, in "
+                     "another program's editor, or on the Sounds tab as a new sound.",
+                     length=fmt(len(copied)))
+        set_clipboard(copied, owner=self, done=lambda: self.say(said, "ok"),
+                      failed=lambda: self.say(copying.why_not(), "warn"))
         self._enable_actions()
         self._copied_from = (id(take.data), take.a, take.b) if take.has_selection else None
-        if take.has_selection:
-            self.say(_("Copied {length}. Ctrl+V pastes it at the cursor, in another "
-                         "program's editor, or on the Sounds tab as a new sound.",
-                         length=fmt(len(copied))), "ok")
-        else:
-            self.say(_("Copied all of it ({length}). Ctrl+V pastes it at the cursor, in "
-                         "another program's editor, or on the Sounds tab as a new sound.",
-                         length=fmt(len(copied))), "ok")
         return True
 
     def cut(self) -> bool:
