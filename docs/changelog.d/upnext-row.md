@@ -4,3 +4,4 @@
 - What a running Autoplay plays next, shuffled too, is in Up next with your queue.
 - The Up next list shows your queued sounds before songs from a link or a search, the order
   they really play in.
+- The "Up next: …" message no longer pops up while the row over the player already says it.

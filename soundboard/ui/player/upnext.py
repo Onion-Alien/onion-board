@@ -171,8 +171,8 @@ class UpNextChip(QPushButton):
                 if _width(parts) <= room:
                     return _width(parts), parts
         if self.names and (left := room - _width(self._named(1, 1)) + 1) >= NAME_LEAST:
-            parts = self._named(1, left)
-            return _width(parts), parts
+            # (all the room: a cut name is a little narrower, and at that width none fits)
+            return room, self._named(1, left)
         head = [LIST, self._text("title", _("Up next"))]
         said = [self.said] if self.waiting or not self.names else []
         count = [str(self.waiting)] if self.waiting else []
@@ -182,6 +182,10 @@ class UpNextChip(QPushButton):
                 return _width(parts), parts
         parts = [LIST, self._text("title", count[0]) if count else FOLD]
         return _width(parts), parts
+
+    def on_screen(self) -> bool:
+        """The row shows it: no message has to say what's up next as well."""
+        return self.isVisible() and self.width() > 0
 
     def one_name(self) -> int:
         """Its narrowest width that still says the next sound's name (0: there's none)."""

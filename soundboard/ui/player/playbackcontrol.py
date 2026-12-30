@@ -514,15 +514,17 @@ class PlaybackControl(Controller):
                 return
 
     def _say_queue(self):
+        """What's up next, said in a message where the row over the player isn't on screen
+        (the mini player, Settings): there it says so all the time."""
         mw = self.mw
-        if self._queue:
+        if self._queue and not mw._up_next_chip.on_screen():
             m = mw.meta(self._queue[0])
             name, n = html.escape(m.name if m else "?"), len(self._queue) - 1
             self._queue_said = (
                 _("Up next: “{name}” (+{n} more) · Stop all clears the queue", name=name, n=n)
                 if n else _("Up next: “{name}” · Stop all clears the queue", name=name))
             mw.toast(self._queue_said, key="queue")
-        elif getattr(self, "_queue_said", None):   # ran out / cleared
+        elif getattr(self, "_queue_said", None):   # ran out / cleared / the row says it
             self._queue_said = None
             mw.unsay("queue")
 
@@ -1116,6 +1118,20 @@ class PlaybackControl(Controller):
             mw.playing_row.setContentsMargins(TEXT_PAD, PILL_PAD, PILL_PAD, PILL_PAD)
             mw.playing_row.setVisible(bool(ids or preview or autos))
             mw.transctl._show_transport()   # the card round it, on every tab
+            if mw.playing_row.isVisible():
+                # laid out now, the name cut to the room that leaves: a new chip was
+                # drawn on a line of its own first
+                for i in range(mw._chips_hl.count()):
+                    if (it := mw._chips_hl.itemAt(i)) and (c := it.widget()):
+                        c.show()   # (Qt shows it later: not measured until then)
+                mw._pill_row.activate()   # (the room, the name in it, then its new size)
+                self._fit_chip_name()
+                if (wide := self._wide_chip) is not None and (box := wide.layout()):
+                    box.activate()
+                    wide.updateGeometry()   # (its old size is kept until then)
+                for row in (mw._pill_row, mw._chips_hl):
+                    row.invalidate()
+                    row.activate()
         for p in mw.editctl.players():
             p.mark_chip(mw.current)
         for sid, chip in mw._chips.items():

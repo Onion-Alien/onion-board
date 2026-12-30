@@ -151,6 +151,99 @@ def test_the_row_stands_still_once_it_is_laid_out(w):
         assert asked.n == was, width
 
 
+def test_it_draws_what_it_was_sized_for(w):
+    """A cut name came out a little narrower than its room, and at that width no name
+    fitted any more: a wide chip that only said "Up next"."""
+    chip = w._up_next_chip
+    for total, waiting in ((None, 0), (9, 9), (1, 1)):
+        chip.set_items(["Emotional damage of the year", "Oh no"][:total], waiting, total)
+        for room in range(chip.least(), 700):
+            width, parts = chip.fit(room)
+            assert width <= room and chip.fit(width) == (width, parts), (total, room)
+
+
+@pytest.mark.parametrize("rtl", [False, True])
+def test_the_list_opens_right_above_it(w, rtl, qapp, monkeypatch):
+    from PySide6.QtCore import QPoint, QRect, Qt
+    from soundboard.ui.kit.layout import fit
+    # (offscreen the screen is narrower than the window: a real one holds it)
+    monkeypatch.setattr(fit, "screen_room", lambda *_a: QRect(0, 0, 4000, 2000))
+    qapp.setLayoutDirection(Qt.LayoutDirection.RightToLeft if rtl
+                            else Qt.LayoutDirection.LeftToRight)
+    try:
+        w.on["s2"], w.playctl._queue = False, ["s3", "s4", "s5"]
+        chip = w._up_next_chip
+        for width in (1700, 1180, 900, 560):
+            w.resize(width, 760)
+            tell(w)
+            if not chip.on_screen():
+                continue   # (a wide font: the mini player)
+            chip.click()
+            pop = w._up_next_popup
+            at = QRect(w.mapFromGlobal(pop.pos()), pop.size())
+            c = QRect(chip.mapTo(w, QPoint(0, 0)), chip.size())
+            assert at.bottom() < c.top() and c.top() - at.bottom() < 10, width
+            assert 0 <= at.left() and at.right() < w.width(), width
+            # its edge is the chip's, or the window's where it would stick out
+            if rtl:
+                assert at.right() == c.right() or at.left() == 0, width
+            else:
+                assert at.left() == c.left() or at.right() >= w.width() - 2, width
+            pop.close()
+    finally:
+        qapp.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+
+
+def test_a_message_says_whats_up_next_only_where_the_row_does_not(w, monkeypatch):
+    said = []
+    monkeypatch.setattr(w, "toast", lambda text, *a, **k: said.append(text))
+    w.on["s2"] = False
+    tell(w)
+    w.playctl.queue_sound("s3")
+    w.playctl.queue_sound("s4")
+    tell(w)
+    w._up_next_chip.click()
+    w._up_next_popup._rows[1][2].on_move(0)   # dragged to the top
+    assert w.playctl._queue == ["s4", "s3"] and said == []
+    w._up_next_popup.close()
+    w.transport.hide()   # the row isn't there (the mini player)
+    w.playctl._say_queue()
+    assert len(said) == 1 and said[0].startswith("Up next: ")
+
+
+def test_an_autoplay_starting_never_wraps_the_row_for_a_moment(w):
+    """Its chip dropped to a second line for a frame or two, until the song's name
+    was cut to make room for it."""
+    from PySide6.QtCore import QEvent, QObject
+
+    from soundboard.features.autoplay.model import Autoplay
+
+    class Seen(QObject):
+        lines: set = set()
+
+        def eventFilter(self, row, e):
+            if e.type() == QEvent.Type.Paint:
+                self.lines.add(row.childrenRect().height() > 40)
+            return False
+    w.resize(1700, 760)
+    # a name as long as the row has room for: the new chip needs some of it
+    w.meta("s2").name = "a long name for a song " * 8
+    w.on["s2"] = True
+    tell(w)
+    seen = Seen()
+    w.playing_row.installEventFilter(seen)
+    a = Autoplay("Mix", everything=True, when="same", gap=4, order="shuffle")
+    w.autoplay.add(a, opened=False)
+    w.autoplay.run.start(a)
+    w.playctl._update_chips(w.engine.playing())
+    w.grab()   # (a frame drawn at once)
+    for _ in range(6):
+        QApplication.processEvents()
+        w.grab()
+    w.autoplay.run.stop(a)
+    assert seen.lines == {False}
+
+
 def test_nothing_is_done_while_nothing_changes(w, monkeypatch):
     w.playctl._queue = ["s3", "s4"]
     w.on["s2"] = False

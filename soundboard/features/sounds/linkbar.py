@@ -578,8 +578,10 @@ class LinkBar(QFrame):
             if all(u != url for *_r, u in self._up_next):
                 self._up_next.append((title or _("Link"), data, gain, url))
                 self.up_next_changed.emit(self.up_next())
-                busy.toast(self.window(), _("Up next: “{name}” · Stop all clears the queue",
-                                            name=html.escape(title or _("Link"))), "ok")
+                chip = getattr(self.window(), "_up_next_chip", None)
+                if chip is None or not chip.on_screen():   # (else the row says it)
+                    busy.toast(self.window(), _("Up next: “{name}” · Stop all clears the queue",
+                                                name=html.escape(title or _("Link"))), "ok")
             return True
         return self._start_playing(data, gain, title, url)
 
