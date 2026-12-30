@@ -1,10 +1,12 @@
 """The numbers over the list in the overlay editor's Layout tab (`Numbers`): where the piece
 picked is and how big it is, or, with none picked, how big the whole overlay is. They follow
-what's dragged on the canvas, and typing one moves or resizes it."""
+what's dragged on the canvas, and typing one moves or resizes it. The sounds' cards have a
+slider as well, for all of them at once."""
 from __future__ import annotations
 
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QSlider, QSpinBox, QVBoxLayout,
+                               QWidget)
 
 from soundboard.i18n import _
 from soundboard.ui.kit.wheelguard import no_wheel
@@ -19,8 +21,10 @@ BOXES = {"x": ("X", _("From the left")), "y": ("Y", _("From the top")),
 
 
 class Numbers(QWidget):
-    """`typed(numbers)`: one was changed, by its name in BOXES."""
+    """`typed(numbers)`: one was changed, by its name in BOXES. `slid(percent, done)`: the
+    cards' size, not `done` while the slider is held."""
     typed = Signal(dict)
+    slid = Signal(int, bool)
 
     def __init__(self):
         super().__init__()
@@ -57,6 +61,23 @@ class Numbers(QWidget):
             row.addWidget(label, 1)
             row.addWidget(box)
         self.box["scale"].setSuffix("%")
+        self.cards = QWidget()
+        self.cards.setMaximumWidth(2 * FIELD + 10)
+        both, row = QVBoxLayout(self.cards), QHBoxLayout()
+        both.setContentsMargins(0, 0, 0, 0)
+        both.setSpacing(4)
+        self.slider, self.percent = QSlider(Qt.Orientation.Horizontal), QLabel()
+        self.slider.setAccessibleName(_("Card size"))
+        no_wheel(self.slider)
+        self.slider.valueChanged.connect(
+            lambda n: self.slid.emit(n, not self.slider.isSliderDown()))
+        self.slider.sliderReleased.connect(lambda: self.slid.emit(self.slider.value(), True))
+        row.addWidget(QLabel(_("Card size")), 1)
+        row.addWidget(self.percent)
+        both.addLayout(row)   # (over the slider: a long word beside it would leave no room)
+        both.addWidget(self.slider)
+        self.cards.hide()
+        v.addWidget(self.cards)
         self._laid: tuple | None = None
         self._lay(True)
 
@@ -103,3 +124,15 @@ class Numbers(QWidget):
             box.blockSignals(False)
         for key in "wh":
             self.field[key].setEnabled(not whole or boxed)
+
+    def show_cards(self, now: tuple[int, int, int] | None):
+        """The cards' size, its smallest and its biggest; None: they aren't what's picked."""
+        self.cards.setVisible(now is not None)
+        if now is None:
+            return
+        size, low, high = now
+        self.slider.blockSignals(True)
+        self.slider.setRange(min(low, size), max(high, size))
+        self.slider.setValue(size)
+        self.slider.blockSignals(False)
+        self.percent.setText(_("{percent}%", percent=size))

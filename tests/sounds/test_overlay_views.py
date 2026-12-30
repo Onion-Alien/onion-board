@@ -1136,3 +1136,102 @@ def test_the_numbers_names_fit_in_every_language(card):
                 # (letters a test PC has no font for come out as wide boxes)
                 if all(map(fm.inFont, words[w])) and fm.horizontalAdvance(words[w]) > room]
         assert not long, (f.stem, long, room)
+
+
+def test_the_card_size_slider(card, window):  # noqa: F811
+    canvas, slider = card.canvas, card.numbers.slider
+    assert card.numbers.cards.isHidden()
+    canvas.pick("pause")
+    assert card.numbers.cards.isHidden()
+    canvas.pick("tiles")
+    assert not card.numbers.cards.isHidden() and slider.value() == 100
+    under = canvas._rects["pause"].top() - canvas._rects["tiles"].bottom()
+    # held: shown at once, all of it in sight, kept once it's let go
+    slider.setSliderDown(True)
+    for n in (150, 220, 300):
+        slider.setValue(n)
+        assert canvas.face.tile_size() == (n * 1.2, n * 1.2)
+        assert card.numbers.box["w"].value() == n * 1.2 and card.numbers.percent.text() == f"{n}%"
+        assert canvas.rect().contains(canvas.face.geometry())
+        assert window.overlay.s.layout is None
+    slider.setSliderDown(False)
+    assert window.overlay.window.tile_size() == (360, 360) and canvas.piece == "tiles"
+    assert abs(canvas._rects["pause"].top() - canvas._rects["tiles"].bottom() - under) <= 2
+    assert canvas.rect().contains(canvas.face.geometry())
+    card.back_btn.click()   # one slide, one step
+    assert window.overlay.s.layout is None and slider.value() == 100
+    # slid and put back where it was: nothing to undo
+    slider.setSliderDown(True)
+    slider.setValue(130)
+    slider.setValue(100)
+    slider.setSliderDown(False)
+    assert window.overlay.s.layout is None and not card.back_btn.isEnabled()
+    assert canvas._drag is None and canvas.rect().contains(canvas.face.geometry())
+
+
+def test_card_size_keeps_the_cards_shape(card):
+    canvas, slider = card.canvas, card.numbers.slider
+    canvas.pick("tiles")
+    card.numbers.box["h"].setValue(60)
+    assert slider.value() == 100 and slider.minimum() == 94   # no side under the smallest
+    for n in (*range(101, 141), *range(139, 99, -1)):   # a key at a time
+        slider.setValue(n)
+        assert slider.value() == n
+    assert canvas.face.tile_size() == (120, 60)
+
+
+def test_what_ends_with_the_tiles_still_does(card):
+    """"Esc close" stayed where it was: an empty strip beside smaller cards."""
+    canvas, slider = card.canvas, card.numbers.slider
+    canvas.pick("tiles")
+    off = canvas._rects["tiles"].right() - canvas._rects["close"].right()
+    for n in (90, 200):
+        slider.setValue(n)
+        r = canvas._rects
+        assert abs(r["tiles"].right() - r["close"].right() - off) <= 1
+        assert abs(canvas._inner().right() - r["tiles"].right()) <= 1
+    slider.setValue(slider.minimum())   # never over the buttons
+    r = canvas._rects
+    assert r["close"].left() >= r["stop"].right() + 7
+
+
+def test_the_categorys_name_and_the_page_keys_follow_the_tiles():
+    layout = clean_layout([{"id": "tiles", "x": 0, "y": 30, "w": 120, "h": 120, "cols": 3,
+                            "rows": 3},
+                           {"id": "page", "x": 0, "y": 0, "w": 280, "h": 24},
+                           {"id": "flip", "x": 288, "y": 0, "w": 86, "h": 24}])
+    at = shown(layout, 5, 3)
+    assert at["flip"].right() == 630 and at["page"] == QRectF(0, 0, 536, 24)
+    at = shown(layout, 1, 3)
+    assert at["page"].right() + 8 <= at["flip"].left() and at["page"].left() == 0
+
+
+def test_escape_puts_a_held_card_size_back(card, window):  # noqa: F811
+    canvas, slider = card.canvas, card.numbers.slider
+    canvas.pick("tiles")
+    was = canvas.face.geometry()
+    slider.setSliderDown(True)
+    slider.setValue(250)
+    canvas.cancel()
+    assert canvas.face.geometry() == was and window.overlay.s.layout is None
+    assert canvas.face.tile_size() == (120, 120)
+
+
+@pytest.mark.parametrize("size", [(1200, 760), (1700, 900), (460, 900)])
+def test_what_is_picked_shows_in_the_list(card, window, size):  # noqa: F811
+    window.resize(*size)
+    QTest.qWait(50)
+    rows, view = card.pieces.rows, card.pieces.area.viewport()
+
+    def seen(part):
+        at = rows[part].mapTo(view, QPoint(0, 0)).y()
+        return at >= 0 and at + rows[part].height() <= view.height()
+    card.canvas.pick("pause")
+    assert seen("pause")
+    card.canvas.pick("tiles")
+    for part in ("tiles", "names") if size[0] == 460 else ("tiles", "names", "empty"):
+        assert seen(part), part
+    card.canvas.pick("switcher")
+    assert seen("switcher")
+    card.canvas.pick("pause")
+    assert seen("pause")

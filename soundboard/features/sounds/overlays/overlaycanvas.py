@@ -7,6 +7,7 @@ held). A change is only kept once the mouse is let go (`changed`)."""
 from __future__ import annotations
 
 import logging
+import math
 
 from PySide6.QtCore import (QEasingCurve, QEvent, QPointF, QRect, QRectF, QSize, QSizeF, Qt,
                             QVariantAnimation, Signal)
@@ -114,6 +115,8 @@ class Canvas(QWidget):
         self._rects: dict[str, QRectF] = {}   # every piece, in the face's units
         self._drag: dict | None = None
         self._size_now = 0                 # the overlay's size (%) it was last fitted for
+        # a card's exact shape and the whole units it came to, from the last `size_cards`
+        self._cards: tuple[tuple[float, float], tuple[int, int]] | None = None
         self._lines: list[lay.Line] = []
         self._spaces: list[lay.Space] = []
         self.face = CanvasFace(self)
@@ -491,6 +494,8 @@ class Canvas(QWidget):
             return
         if not d["moved"] or layout is None or not keep:
             self._drag = None
+            if "shape" in d:   # (`size_cards` fitted it to the canvas on the way)
+                self.face.zoom, self._zero = d["zoom"], d["zero"]
             self.face.trying = None
             self._rects = self.face.pieces()
             if self.piece not in self._rects:
@@ -593,6 +598,56 @@ class Canvas(QWidget):
         self._try(QRectF(inner.x() + n["x"], inner.y() + n["y"], w, h))
         self._keep_corner(inner)
         self.drop()
+
+    # ---- the cards' size, on a slider
+    def _card_shape(self) -> tuple[float, float]:
+        """One card's width and height. After a slide it's the shape it had before, not the
+        whole units it came to: a step at a time would bend it."""
+        if self._drag is not None and "shape" in self._drag:
+            return self._drag["shape"]
+        w, h = self._tile_now(self._rects[TILES])
+        now = round(w), round(h)
+        return self._cards[0] if self._cards is not None and self._cards[1] == now else now
+
+    def cards(self) -> tuple[int, int, int] | None:
+        """The cards' size and the smallest and biggest it can be, % of the usual one, while
+        they're what's picked."""
+        if self.piece != TILES or TILES not in self._rects:
+            return None
+        usual, big = self.face.TILE, max(self._tile_now(self._rects[TILES]))
+        shape = self._card_shape()
+        low = lay.smallest(TILES)[0] * max(shape) / max(1.0, min(shape))
+        return (round(100 * big / usual), math.ceil(100 * low / usual),
+                math.floor(100 * lay.biggest(TILES)[0] / usual))
+
+    def size_cards(self, percent: int, done: bool = True):
+        """All the cards at `percent` of the usual size, in the shape they have. Not `done`:
+        the slider is still held, so it's only tried."""
+        if (now := self.cards()) is None or (self._drag is not None
+                                             and "shape" not in self._drag):
+            return
+        if self._drag is None:
+            if percent == now[0]:
+                return
+            self._glide.stop()
+            shape = self._card_shape()
+            self.start(QPointF(), "rb")
+            assert self._drag is not None
+            self._drag |= {"moved": True, "shape": shape, "cards": now[0]}
+        d = self._drag
+        (w, h), r = d["shape"], d["rect"]
+        by = min(max(percent, now[1]), now[2]) / 100 * self.face.TILE / max(w, h)
+        tile = round(w * by), round(h * by)
+        __, __, cols, rows = self.face._shape()
+        self._try(QRectF(r.topLeft(), _size(lay.span(cols, tile[0]), lay.span(rows, tile[1]))))
+        # it's all in sight whatever size they get (a handle has to stay under the mouse)
+        z, zero = self._best()
+        box, pad = lay.around((self.face._placed() or {}).values()), self.face._pad()
+        self.face.zoom, self._zero = z, zero - QPointF(box.x() - pad, box.y() - pad) * z
+        self._put()
+        if done:
+            self._cards = d["shape"], tile
+            self.drop(keep=percent != d["cards"])
 
     def _keep_corner(self, inner: QRectF):
         """The overlay's top left stays where it was when nothing else holds it there: it
