@@ -1,6 +1,9 @@
 """MIDI pad controllers as hotkeys (soundboard.control.hotkeys.midi): the combo format, decoding the
 messages, which devices get opened, and pads firing / releasing hotkeys. A fake
 winmm backend stands in for real devices."""
+import pytest
+from PySide6.QtWidgets import QApplication
+
 from soundboard.control.hotkeys import midi, winkeys
 from soundboard.features.settings.settings import HotkeyDialog, pretty_key
 
@@ -245,7 +248,6 @@ def test_the_hotkey_dialog_takes_bare_f12(qapp):
     watches it instead, and the picker takes it like any other key."""
     from PySide6.QtCore import QEvent, Qt
     from PySide6.QtGui import QKeyEvent
-    from PySide6.QtWidgets import QApplication
     hk = winkeys.Hotkeys(midi.MidiIn(FakeWinMM([])))
     try:
         d = HotkeyDialog(hk, pads=False)
@@ -301,6 +303,69 @@ def test_the_hotkey_dialog_says_when_a_pad_wont_open(qapp):
         assert "can't open LPD8 &lt;b&gt;" in text and "hit a pad" not in text
         d.reject()
     finally:
+        hk.stop()
+
+
+@pytest.mark.parametrize("lang", ["en", "de"])
+def test_the_hotkey_dialog_gets_each_new_height_in_one_go(qapp, lang):
+    """Its words change while it's open (a pad turns busy, won't open, is unplugged; a key
+    that needs a warning). Qt's layout gave it a height without what wrapped words need, then
+    it got the right one (Windows: "Unable to set geometry"), and it never got shorter."""
+    from PySide6.QtCore import QEvent, QObject, Qt
+    from PySide6.QtGui import QKeyEvent
+    from soundboard import i18n
+    was = i18n.current()
+    i18n.set_language(lang)
+    long = ["Akai Professional MPD218 Port A Studio", "Novation Launchkey Mini MK3 MIDI 2"]
+    fake = WontOpen()
+    fake.error = 0
+    hk = winkeys.Hotkeys(midi.MidiIn(fake))
+    heights = []
+
+    class Heights(QObject):
+        def eventFilter(self, obj, ev):
+            if ev.type() == QEvent.Type.Resize:
+                heights.append(ev.size().height())
+            return False
+    watch = Heights()
+
+    def settle():
+        for _ in range(10):
+            qapp.processEvents()
+
+    def right(d):
+        """At most one resize, to what its words need."""
+        settle()
+        assert d.height() == d.layout().totalHeightForWidth(d.width())
+        assert heights in ([], [d.height()])
+        heights.clear()
+        return d.height()
+    try:
+        d = HotkeyDialog(hk)
+        d.show()
+        opened = right(d)
+        d.installEventFilter(watch)
+        fake.names, fake.busy = long, set(long)
+        hk.midi.sync()
+        assert right(d) > opened
+        fake.busy, fake.error = set(), 1       # in one go: not busy any more...
+        hk.midi.sync()
+        right(d)
+        _again(hk.midi)                        # ...and they won't open
+        assert right(d) > opened
+        fake.names, fake.error = ["LPD8"], 0
+        fake.busy = {"LPD8"}                   # busy, and nothing that won't open: both lists
+        hk.midi.sync()
+        assert right(d) > opened
+        fake.names = []
+        hk.midi.sync()
+        assert right(d) == opened              # shorter again
+        QApplication.sendEvent(d, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_F,
+                                            Qt.KeyboardModifier.NoModifier, 0, 0x46, 0))
+        assert "<b>F</b>" in d.hint.text() and right(d) > opened
+        d.reject()
+    finally:
+        i18n.set_language(was)
         hk.stop()
 
 
