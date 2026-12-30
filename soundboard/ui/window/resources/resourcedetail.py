@@ -1,6 +1,7 @@
-"""A debug run's extra part of the resource monitor (debugrun.ON only): what uses the
-CPU (every thread, by name), what the RAM holds (sounds, device copies, pictures,
-DLLs, the rest), the helper programs the app started, disk use and handle counts.
+"""A debug run's extra part of the resource monitor (debugrun.ON only, behind its
+Details button): what uses the CPU (every thread, by name), what the RAM holds (sounds,
+device copies, pictures, DLLs, the rest), the helper programs the app started, disk use
+and handle counts.
 
 Developer detail, like the debug log: English only, never in a normal run."""
 from __future__ import annotations

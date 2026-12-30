@@ -26,7 +26,8 @@ from soundboard.ui.kit import busy, worker
 from soundboard.ui.kit.dialogs import reportdialog
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit.panels.panel import card, hint_label, section_label, steady_number
+from soundboard.ui.kit.panels.panel import (card, fold_button, hint_label, icon_button,
+                                            section_label, steady_number)
 from soundboard.ui.kit.wheelguard import DROP_GAP, no_wheel, snug_combo
 from soundboard.ui.kit.visuals import art
 from soundboard.ui.rail import tabinfo
@@ -375,6 +376,7 @@ class ResourceMonitor(QWidget):
         self.setAccessibleName(_("Resource monitor"))
         self._control = control
         self._anchor: QWidget | None = None
+        self._above = False
         self._previous = None
         self._sampling = False
         self._sample_again = False
@@ -385,9 +387,12 @@ class ResourceMonitor(QWidget):
         self._library_bytes: int | None = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        panel, body = card(_("Resource monitor"), icon="wave")
+        self._close = icon_button("close", _("Close"), size=16, hover=False)
+        self._close.clicked.connect(self.close)
+        panel, body = card(_("Resource monitor"), icon="wave", end=(self._close,))
         panel.setProperty("popup", True)
         outer.addWidget(panel)
+        self._layouts = body, outer   # inner first (_fit)
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(7)
@@ -421,7 +426,9 @@ class ResourceMonitor(QWidget):
         if debugrun.ON:   # a debug run: what uses it all, part by part (resourcedetail)
             from soundboard.ui.window.resources.resourcedetail import Details
             self._details = Details()
-            body.addSpacing(4)
+            self._more = fold_button(_("Details"), self._details)   # closed at every opening
+            self._more.toggled.connect(self._details_toggled)
+            body.addWidget(self._more, 0, Qt.AlignmentFlag.AlignLeading)
             body.addWidget(self._details)
             self.detailed.connect(self._show_details)
 
@@ -534,19 +541,43 @@ class ResourceMonitor(QWidget):
 
     def popup(self, anchor: QWidget, *, above: bool):
         self._sync_tabs()
-        self._anchor = anchor
+        self._anchor, self._above = anchor, above
+        if self._details is not None:
+            self._more.setChecked(False)
+        self._fit()
+        self.show()
+        self._fit()
+        self.setFocus(Qt.FocusReason.PopupFocusReason)
+
+    def _fit(self):
+        """The size for what's shown now, next to the button that opened it."""
+        anchor = self._anchor
+        if anchor is None:
+            return
         screen = fit.screen_room(anchor)   # (none for a moment: every monitor off)
         room = self._control.mw.geometry().intersected(screen)
         self.ensurePolished()
+        for layout in self._layouts:   # the details just shown or hidden count at once
+            layout.activate()
         if room.width() < self.minimumSizeHint().width():
             room = screen
-        widest = 340 if self._details is None else 620
+        widest = 620 if self._open_details() is not None else 340
         self.setFixedWidth(max(self.minimumSizeHint().width(), min(widest, room.width())))
         self.resize(self.width(), self.heightForWidth(self.width()))
-        self._place(anchor, room, above)
-        self.show()
-        self._place(anchor, room, above)
-        self.setFocus(Qt.FocusReason.PopupFocusReason)
+        self._place(anchor, room, self._above)
+
+    def _open_details(self):
+        """The details while they're open, else None."""
+        return self._details if self._details is not None and self._more.isChecked() else None
+
+    def _details_toggled(self, on: bool):
+        if not self.isVisible():
+            return
+        self._fit()
+        if on:
+            self._sample()
+        elif self._details is not None:
+            self._details.clear()
 
     def _place(self, anchor: QWidget, room: QRect, above: bool):
         edge = anchor.mapToGlobal(QPoint(0, 0))
@@ -611,7 +642,7 @@ class ResourceMonitor(QWidget):
                     _sounds_in_ram(spans, cache_bytes))
 
         worker.start(run, self.sampled, "resource-sample", error=(None, None, None), owner=self)
-        if self._details is not None and not self._detailing:
+        if self._open_details() is not None and not self._detailing:
             from soundboard.ui.window.resources import resourcedetail
             self._detailing = True
             self._parts = parts = resourcedetail.parts(mw)
@@ -620,9 +651,10 @@ class ResourceMonitor(QWidget):
 
     def _show_details(self, snap, private, sizes):
         self._detailing = False
-        if (snap is not None and self.isVisible() and self._details is not None
+        details = self._open_details()
+        if (snap is not None and self.isVisible() and details is not None
                 and self._parts is not None):
-            self._details.show_measure(snap, private, sizes, self._parts)
+            details.show_measure(snap, private, sizes, self._parts)
 
     def _show_sample(self, times, app_ram, sound_ram=None):
         self._sampling = False
@@ -668,8 +700,9 @@ class ResourceMonitor(QWidget):
             lines.append(f"- Sounds in RAM: {self._sound_bytes / 2**20:.1f} MiB")
         if self._library_bytes is not None:
             lines.append(f"- Sounds folder: {self._library_bytes / 2**20:.1f} MiB")
-        if self._details is not None:
-            lines += self._details.report_lines()
+        details = self._open_details()
+        if details is not None:
+            lines += details.report_lines()
         self.close()
         mw = self._control.mw
         self.report_box = reportdialog.ask(

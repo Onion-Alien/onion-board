@@ -363,11 +363,22 @@ def test_debug_run_shows_what_uses_cpu_and_ram(window, qapp, monkeypatch):  # no
     window.resourcectl.show_monitor(window.btn_about, above=True)
     monitor = window.resourcectl._monitor
     details = monitor._details
-    assert details is not None and monitor.width() > 340
+    small = monitor.size()
+    assert details is not None and not details.isVisible()
+    QTest.mouseClick(monitor._more, Qt.MouseButton.LeftButton)
+    assert details.isVisible()
+    assert monitor.width() > small.width() and monitor.height() > small.height()
     assert wait_for(qapp, lambda: details.ram.lines and details.threads.lines, timeout=4.0)
     assert details.threads.lines[0][0].endswith("threads")
     assert len(details.threads.lines) > 1
     assert details.ram.lines[0][0] == "Total (Task Manager)"
+    QTest.mouseClick(monitor._more, Qt.MouseButton.LeftButton)   # small again
+    assert not details.isVisible() and monitor.size() == small
+    QTest.mouseClick(monitor._more, Qt.MouseButton.LeftButton)
+    monitor.close()
+    window.resourcectl.show_monitor(window.btn_about, above=True)   # always opens small
+    assert not details.isVisible() and monitor.size() == small
+    QTest.mouseClick(monitor._more, Qt.MouseButton.LeftButton)
     reports = []
     monkeypatch.setattr(resourcemonitor.reportdialog, "ask",
                         lambda cfg, parent, extra: reports.append(extra))
@@ -380,5 +391,7 @@ def test_normal_run_has_no_details(window):  # noqa: F811
     window.resourcectl._monitor = None
     window.show()
     window.resourcectl.show_monitor(window.btn_about, above=True)
-    assert window.resourcectl._monitor._details is None
-    window.resourcectl._monitor.close()
+    monitor = window.resourcectl._monitor
+    assert monitor._details is None
+    QTest.mouseClick(monitor._close, Qt.MouseButton.LeftButton)   # its ✕
+    assert not monitor.isVisible() and not monitor._timer.isActive()
