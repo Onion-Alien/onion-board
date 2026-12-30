@@ -50,7 +50,7 @@ def setup(app_dir: Path) -> Path | None:
     stop()
     path = Path(app_dir) / LOG_NAME
     h = applog._Background(path, max_bytes=MAX_BYTES, backups=BACKUPS)
-    h.setFormatter(logging.Formatter(applog.FORMAT))
+    h.setFormatter(applog.Lines(applog.FORMAT))
     h.setLevel(logging.DEBUG)
     h.debug_run = True   # pyright: ignore[reportAttributeAccessIssue]  # applog.keep skips it
     logging.getLogger().addHandler(h)

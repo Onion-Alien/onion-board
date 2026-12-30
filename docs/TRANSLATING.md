@@ -76,6 +76,9 @@ Watch (the Triggers tab) has the same ones, with the same words for shared thing
   Add-on tabs follow the app's direction.
   A sentence that starts in Latin letters ("Onion Watch …", `{name} …`) gets its direction
   as the catalog loads (`i18n._reads_rtl`): put no invisible marks at its start yourself.
+  A `{placeholder}` that holds a name (`i18n.NAMES`) gets marks around it there too, so the
+  name is read its own way; `i18n.unmarked()` takes them out of text that's copied or logged.
+  A text whose result is saved goes in `i18n.SAVED_NAMES`: it gets none.
   Check painted widgets (bars, meters) in Arabic: they don't flip by themselves. Arrow
   icons do (`icons.MIRRORED`); one drawn with `icons.pixmap` needs `icons.reading(name)`.
 - **Fonts**: the themes name one font (Segoe UI, Consolas, Tahoma, Comic Sans MS);
