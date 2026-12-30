@@ -127,6 +127,12 @@ class UpNextChip(QPushButton):
         self.updateGeometry()
         self.update()
 
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        # a full row leaves it no room (0 px): Tab doesn't stop on what can't be seen
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus if self.width() > 0
+                            else Qt.FocusPolicy.NoFocus)
+
     def changeEvent(self, e):
         self._fits.clear()   # (another font, theme or language)
         super().changeEvent(e)
