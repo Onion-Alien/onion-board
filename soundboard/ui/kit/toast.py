@@ -411,8 +411,11 @@ class _Toast(QWidget):
     def copy(self):
         copying.copy_text(_strip_tags(self._text), self,
                           lambda: self._copy_said("check", "ok_text", _("✓ Copied")),
-                          failed=lambda: self._copy_said("warn", "warn_text",
-                                                         copying.why_not()))
+                          failed=self._copy_failed)
+
+    def _copy_failed(self):
+        self._copy_said("warn", "warn_text", copying.why_not())
+        copying.say_failed(self)
 
     def _copy_said(self, icon: str, colour: str, name: str):
         """How the copy went, on its button for a moment."""

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # Run on its own, in a window station of its own: that has a clipboard of its own, so the
 # one of whoever runs the tests is never touched. A thread holds it as another program does.
 HELD = r'''
-import ctypes, json, sys, threading, time
+import ctypes, json, os, sys, threading, time
 from ctypes import c_void_p, wintypes
 u = ctypes.WinDLL("user32", use_last_error=True)
 u.CreateWindowStationW.restype = u.CreateDesktopW.restype = u.CreateWindowExW.restype = c_void_p
@@ -27,7 +27,9 @@ u.SetProcessWindowStation.argtypes = u.SetThreadDesktop.argtypes = (c_void_p,)
 u.CreateDesktopW.argtypes = (wintypes.LPCWSTR, c_void_p, c_void_p, wintypes.DWORD,
                              wintypes.DWORD, c_void_p)
 u.OpenClipboard.argtypes = (c_void_p,)
-station = u.CreateWindowStationW(None, 0, 0x10000000, None)
+# (a name of its own takes an admin; without one Windows names it after the log-on)
+station = (u.CreateWindowStationW("ob-copy-%d" % os.getpid(), 0, 0x10000000, None)
+           or u.CreateWindowStationW(None, 0, 0x10000000, None))
 if not station or not u.SetProcessWindowStation(station):
     print(json.dumps({"skip": "no window station: %d" % ctypes.get_last_error()})); sys.exit()
 desk = u.CreateDesktopW("t", None, None, 0, 0x10000000, None)
@@ -133,6 +135,14 @@ def test_it_copies_once_the_clipboard_is_free(qapp, page, held):
     held["on"] = False
     assert process_events(qapp, lambda: btn.text() == "✓ Copied")
     assert QApplication.clipboard().text() == "x" and not toast.shown(w)
+
+
+def test_a_notices_own_copy_button_says_so_too(qapp, page, held):
+    w, _btn = page
+    t = toast.show(w, "Couldn't open x.wav", "error")
+    t.copy()
+    assert process_events(qapp, lambda: len(toast.shown(w)) == 2)
+    assert toast.shown(w)[1].words() == copying.why_not() == t.card.btn_copy.accessibleName()
 
 
 def test_the_newest_copy_wins(qapp, page, held):

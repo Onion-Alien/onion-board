@@ -68,7 +68,8 @@ def why_not() -> str:
     return _("Couldn't copy: another program is using the clipboard. Try again in a moment.")
 
 
-def _say_failed(owner: QWidget | None, btn):
+def say_failed(owner: QWidget | None, btn=None):
+    """A card that says why, and "✗ Couldn't copy" on `btn` for a moment."""
     from soundboard.ui.kit import busy   # (its toasts copy their words with this)
     if btn is not None and qt_valid(btn):
         busy.flash(btn, _("✗ Couldn't copy"))
@@ -109,5 +110,5 @@ def copy_data(make: Callable[[], QMimeData], owner: QWidget | None,
         elif failed is not None:
             failed()
         else:
-            _say_failed(owner, btn)
+            say_failed(owner, btn)
     attempt(TRIES)
