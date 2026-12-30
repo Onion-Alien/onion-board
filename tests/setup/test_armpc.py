@@ -12,6 +12,7 @@ from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from engine.mic import directmic as dm
 from engine.mic import micring, processor
+from engine.playback import engine as eng
 from soundboard.core.reports import usage
 from soundboard.features.setup.devices import cableconfirm
 from soundboard.features.setup.wizard.setupwizard import SetupWizard
@@ -19,6 +20,7 @@ from soundboard.online.services import micreport
 from soundboard.sounds.config import Config
 
 GUID = "{0f0f0f0f-0000-4000-8000-000000000001}"
+CABLE_IN = "CABLE Input (VB-Audio Virtual Cable)"
 
 
 @pytest.fixture
@@ -100,6 +102,12 @@ def _on_the_mic_route(w, monkeypatch, status="missing"):
     w.statusctl._update_status()
 
 
+def _plugged_in(monkeypatch, *cables):
+    """The virtual cables this PC has: the list the whole app asks, so a real one on the
+    PC the tests run on doesn't count."""
+    monkeypatch.setattr(eng, "virtual_outputs", lambda: list(cables))
+
+
 def test_the_card_says_so_and_offers_only_the_cable(window, monkeypatch, arm, used):  # noqa: F811
     w = window
     _on_the_mic_route(w, monkeypatch)
@@ -117,12 +125,12 @@ def test_the_card_says_so_and_offers_only_the_cable(window, monkeypatch, arm, us
 def test_the_cables_card_never_sends_them_to_the_driver(window, monkeypatch, arm):  # noqa: F811
     w = window
     _on_the_mic_route(w, monkeypatch)
-    monkeypatch.setattr(w.devctl, "cables", lambda: [])
+    _plugged_in(monkeypatch)
     w.routectl.use_cable()
     w.statusctl._update_status()
-    if w.statusctl.setup_state == "missing":
-        assert "ARM processor" in w.mic_reason.text()
-        assert "nothing to install" not in w.mic_reason.text()
+    assert w.statusctl.setup_state == "missing"
+    assert "ARM processor" in w.mic_reason.text()
+    assert "nothing to install" not in w.mic_reason.text()
 
 
 @pytest.mark.parametrize("auto", [False, True])
@@ -148,7 +156,7 @@ def test_a_click_that_would_set_it_up_only_says_why(window, monkeypatch, arm, au
 def test_the_guide_goes_straight_to_the_cable(window, monkeypatch, arm):  # noqa: F811
     w = window
     _on_the_mic_route(w, monkeypatch)
-    monkeypatch.setattr(w.devctl, "cables", lambda: [])
+    _plugged_in(monkeypatch)
     wiz = SetupWizard(w)
     try:
         wiz.go(wiz.send_index)
@@ -158,6 +166,26 @@ def test_the_guide_goes_straight_to_the_cable(window, monkeypatch, arm):  # noqa
         assert not wiz._mic_action()   # (Next isn't "Install driver")
         assert not wiz.btn_cable.isHidden()
         assert "ARM processor" in wiz.cable_status.text()
+    finally:
+        wiz.timer.stop()
+        wiz.discord_timer.stop()
+        wiz.deleteLater()
+
+
+def test_the_guide_has_nothing_to_install_where_the_cable_is(window, monkeypatch, arm):  # noqa: F811
+    w = window
+    _on_the_mic_route(w, monkeypatch)
+    _plugged_in(monkeypatch, CABLE_IN)
+    wiz = SetupWizard(w)
+    try:
+        monkeypatch.setattr(wiz, "_open_cable", lambda: None)
+        wiz.go(wiz.send_index)
+        wiz.recheck_cable(rescan=False)
+        assert w.cfg.route == "cable" and w.cfg.main_device == CABLE_IN
+        assert wiz.route_ok()
+        assert wiz.btn_cable.isHidden()
+        assert wiz.btn_attach.isHidden() and wiz.btn_mic_instead.isHidden()
+        assert "Installed and connected" in wiz.cable_status.text()
     finally:
         wiz.timer.stop()
         wiz.discord_timer.stop()
