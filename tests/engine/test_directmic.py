@@ -650,6 +650,42 @@ def test_lost_notes_never_leave_the_effect_behind(fake_reg):
     assert not _all_ours(fake_reg)
 
 
+DEAD = "{99999999-8888-7777-6666-555555555555}"
+
+
+@pytest.mark.parametrize("again", [False, True])   # True: the app repaired the mic in between
+@pytest.mark.parametrize("left, stays", [
+    ({dm.FX % 15: ([dm.CLSID, DEAD], MULTI)}, {dm.FX % 15: ([DEAD], MULTI)}),
+    ({dm.FX % 15: ([dm.CLSID.lower()], MULTI)}, {}),
+    ({dm.FX % 7: (dm.CLSID, SZ), dm.FX % 6: ("{M}", SZ)}, {dm.FX % 6: ("{M}", SZ)})])
+def test_an_uninstall_takes_the_effect_out_of_every_slot(fake_reg, left, stays, again):
+    """The mic's effects written over by another program, with this effect in a slot the
+    notes don't name: taking it off only looked at the noted slot, said it was done and
+    removed the effect's file, so the mic still named an effect that wasn't there."""
+    _mic(fake_reg, None)
+    dm._install_endpoint(GUID, "sfx")
+    fake_reg.keys[FXKEY.lower()] = dict(left)
+    if again:
+        dm._uninstall_endpoint(GUID)
+        dm._install_endpoint(GUID, "sfx")
+        assert len(_all_ours(fake_reg)) == 1   # (in one slot, not in both)
+    dm._uninstall_endpoint(GUID)
+    assert not _all_ours(fake_reg) and not fake_reg.installed_on()
+    assert fake_reg.mics().get(FXKEY.lower(), {}) == stays
+
+
+def test_a_set_up_with_lost_notes_leaves_the_effect_in_one_slot(fake_reg):
+    """The notes gone while the effect is in the stream slot, and the new set-up picks the
+    endpoint slot: it isn't left in the first one as well."""
+    _mic(fake_reg, None)
+    dm._install_endpoint(GUID, "sfx")
+    fake_reg.keys.pop(dm.ENDPOINTS_KEY.lower() + "\\" + GUID.lower())
+    dm._install_endpoint(GUID, "efx")
+    assert _all_ours(fake_reg) == [dm.FX % dm.EFX]
+    dm._uninstall_endpoint(GUID)
+    assert not _all_ours(fake_reg)
+
+
 PROPS = rf"{dm.CAPTURE_KEY}\{GUID}\Properties".lower()
 IN_USE = bytes.fromhex("4100000001000000b2628c34770b6d46a7dbe2ab84498212010000000200000001000000")
 OWN_IN_USE = bytes.fromhex(
