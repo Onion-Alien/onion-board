@@ -544,8 +544,8 @@ class RadioTab(RadioMap, RadioSearch, RadioInfo, QWidget):
 
     def live_tip(self) -> str:
         """The "● ON" line for the Radio tab's tooltip while a station plays."""
-        return ("● ON: a station is playing, others hear it" if self.engine.radio_live
-                else "● ON: a station is playing (only you hear it)")
+        return (_("● ON: a station is playing, others hear it") if self.engine.radio_live
+                else _("● ON: a station is playing (only you hear it)"))
 
     def _report_active(self):
         on = self.is_active()

@@ -33,6 +33,7 @@ from typing import Any
 
 import numpy as np
 
+from soundboard.i18n import _
 from soundboard.sounds import library
 from engine.dsp import soundfx
 from engine.dsp import voicefx
@@ -299,9 +300,9 @@ def hear_lines(lang: Lang, mono: np.ndarray, rate: int,
             except queue.Empty:
                 continue
             if ev.get("type") in ("error", "stopped"):
-                raise RuntimeError(str(ev.get("text") or "speech recognition stopped"))
+                raise RuntimeError(str(ev.get("text") or _("speech recognition stopped")))
             return ev
-        raise RuntimeError("speech recognition didn't answer")
+        raise RuntimeError(_("speech recognition didn't answer"))
     lines: list[tuple[float, str]] = []
     try:
         while next_event(READY_S).get("type") != "ready":

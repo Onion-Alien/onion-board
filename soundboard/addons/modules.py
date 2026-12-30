@@ -313,7 +313,8 @@ def _read(folder: Path) -> ModuleInfo | None:
     except (OSError, ValueError, KeyError, TypeError) as e:
         log.warning("bad module.json in %s: %s", folder, e)
         return ModuleInfo(id=folder.name, name=folder.name, version="?", description="",
-                          kind="?", path=folder, error=f"bad module.json: {errors.plain(e)}")
+                          kind="?", path=folder,
+                          error=_("bad module.json: {error}", error=errors.plain(e)))
     if info.kind not in KINDS:
         info.error = f"unknown kind {info.kind!r}"
     elif info.kind == "effects" and not (folder / info.entry).is_file():
@@ -340,7 +341,7 @@ def _package_error(info: ModuleInfo) -> str:
     """Why a "triggers" / "remote" module can't be loaded ("" if it can be tried)."""
     pkg, entry = info.package, info.entry
     if not (_NAME.fullmatch(pkg) and (info.path / pkg / "__init__.py").is_file()):
-        return f"package {pkg!r} not found"
+        return _("package {name} not found", name=repr(pkg))
     if not (entry == pkg or entry.startswith(pkg + ".")) or not all(
             _NAME.fullmatch(p) for p in entry.split(".")):
         return f"entry {entry!r} isn't a module of {pkg!r}"
@@ -389,7 +390,8 @@ def discover(dirs: list[Path] | None = None) -> list[ModuleInfo]:
                 log.warning("can't read the add-on in %s: %s", sub, e)
                 info = ModuleInfo(id=sub.name, name=sub.name, version="?", description="",
                                   kind="?", path=sub,
-                                  error=f"can't read its folder: {errors.plain(e)}")
+                                  error=_("can't read its folder: {error}",
+                                          error=errors.plain(e)))
             if info is not None and info.id not in found:
                 found[info.id] = info
     return list(found.values())

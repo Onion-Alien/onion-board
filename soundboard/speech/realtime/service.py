@@ -36,6 +36,7 @@ import soxr
 
 from soundboard.speech.realtime import protocol
 from soundboard.core.diagnostics import errors
+from soundboard.i18n import _, keep_english
 
 log = logging.getLogger(__name__)
 
@@ -115,7 +116,7 @@ class ServiceHost:
         try:
             self._launch()
         except RuntimeError as e:
-            self._emit_stopped(str(e))
+            self._emit_stopped(e.args[0])
 
     def _launch(self):
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -142,7 +143,7 @@ class ServiceHost:
         except OSError as e:
             srv.close()
             self._count(f"err-{getattr(e, 'winerror', None) or e.errno or 0}")
-            raise RuntimeError(f"couldn't start {self.name}: {errors.plain(e)}") from e
+            raise RuntimeError(_cant_start(self.name, e)) from e
         finally:
             if not isinstance(out, int):   # (DEVNULL is an int)
                 out.close()      # the child has its own handle
@@ -266,25 +267,20 @@ class ServiceHost:
                     if late is not None:
                         conn, hello = late
                         break
-                    if code is None:
-                        reason = ""
-                    elif rejected:
-                        reason = f"{self.name} failed the handshake (exited, code {code})"
-                    else:
-                        reason = f"{self.name} exited before connecting (code {code})"
-                    if reason:      # what it printed as it died (a traceback's last line)
-                        reason += self._log_tail()
-                        self._count(_exit_word(code))
-                    self._emit_stopped(reason)
+                    reason = tail = ""
+                    if code is not None:
+                        reason = _never_connected(self.name, bool(rejected), code)
+                        tail = self._log_tail()   # what it printed as it died (a
+                        self._count(_exit_word(code))   # traceback's last line)
+                    self._emit_stopped(reason, tail)
                     return
                 if time.monotonic() > deadline:
                     self._count("no-call")
-                    self._emit_stopped(f"{self.name} failed the handshake" if rejected
-                                       else f"{self.name} didn't connect")
+                    self._emit_stopped(_never_connected(self.name, bool(rejected)))
                     self.stop()
                     return
                 try:
-                    c, _ = srv.accept()
+                    c, _addr = srv.accept()
                 except TimeoutError:
                     continue
                 hello = _handshake(c, token, max(0.5, min(HELLO_TIMEOUT_S,
@@ -307,7 +303,7 @@ class ServiceHost:
         self.on_event(hello)
         threading.Thread(target=self._send_audio, args=(conn,), name=f"{self.name}-sender",
                          daemon=True).start()
-        reason, dropped, said_why = "", "", False
+        reason, tail, dropped, said_why = "", "", "", False
         try:
             while not self._stop.is_set():
                 msg = protocol.recv(conn)
@@ -340,10 +336,13 @@ class ServiceHost:
             if not said_why:
                 self._count(_exit_word(code))
             if not reason and not said_why:
-                reason = (f"{self.name} stopped (code {code})" + self._log_tail() if code
-                          else dropped)
+                reason = dropped
+                if code:
+                    reason = keep_english(lambda: _("{name} stopped (code {code})",
+                                                    name=self.name, code=code))
+                    tail = self._log_tail()
             self.stop()         # make sure the process goes too
-        self._emit_stopped(reason)
+        self._emit_stopped(reason, tail)
 
     def _log_tail(self) -> str:
         """": <the last line this run wrote to its log>", or "" (no log, nothing new, or it
@@ -373,10 +372,11 @@ class ServiceHost:
         tag = usage.addon_tag(self.name)
         usage.failed("helper", tag, self._stage, why if tag != "other" else "other")
 
-    def _emit_stopped(self, reason: str):
+    def _emit_stopped(self, reason: str, tail: str = ""):
+        """`reason` is shown (the log gets its English); `tail`: _log_tail's, as it is."""
         if reason:
-            log.warning("%s: %s", self.name, reason)
-        self.on_event({"type": "stopped", "text": reason})
+            log.warning("%s: %s%s", self.name, getattr(reason, "english", reason), tail)
+        self.on_event({"type": "stopped", "text": reason + tail})
 
     def _send_audio(self, conn: socket.socket):
         rs: Any = None
@@ -455,6 +455,22 @@ def _exact_by(conn: socket.socket, n: int, end: float) -> bytes | None:
     return bytes(buf)
 
 
+def _cant_start(name: str, e: OSError) -> str:
+    return keep_english(lambda: _("couldn't start {name}: {error}", name=name,
+                                  error=errors.plain(e)))
+
+
+def _never_connected(name: str, rejected: bool, code: int | None = None) -> str:
+    """Why a helper never got as far as talking to us; `code`: its exit code, if it quit."""
+    if code is None:
+        return keep_english(lambda: _("{name} failed the handshake", name=name) if rejected
+                            else _("{name} didn't connect", name=name))
+    return keep_english(lambda: _("{name} failed the handshake (exited, code {code})",
+                                  name=name, code=code) if rejected
+                        else _("{name} exited before connecting (code {code})",
+                               name=name, code=code))
+
+
 def _exit_code(p: subprocess.Popen | None, wait: float) -> int | None:
     """Its exit code once it has quit (waiting up to `wait` s), else None."""
     if p is None:
@@ -475,7 +491,7 @@ def _late_call(srv: socket.socket, token: str) -> tuple[socket.socket, dict] | N
     """A connection the module made before it exited, still waiting to be accepted
     (its hello and last messages are buffered in it), or None."""
     srv.settimeout(0)
-    for _ in range(16):          # the backlog is small; strangers are dropped
+    for _i in range(16):         # the backlog is small; strangers are dropped
         try:
             c, _addr = srv.accept()
         except OSError:          # nobody left waiting
