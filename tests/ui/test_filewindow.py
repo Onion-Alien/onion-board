@@ -151,7 +151,7 @@ def test_another_programs_file_window_is_waited_for(qapp, win, monkeypatch):
     keep = own_window(qapp, lambda d: d.reject(), seen)
     assert filewindow.open_file(None, "Add") == "C:/sounds/a.mp3"
     assert not seen and not win.counted
-    del keep
+    keep.stop()   # (never needed: left running, it took the next test's window)
 
 
 @pytest.mark.parametrize("replaced,in_front", [(True, False), (False, True)])
