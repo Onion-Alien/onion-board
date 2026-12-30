@@ -21,18 +21,21 @@ class Counter:
 
     def __init__(self):
         self.got: list[dict] = []
+        self.refused: list[dict] = []
         self.answers = True
+        self.status = 200   # what it says; from 400 on it kept nothing
         self._go = threading.Event()
         counter = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = self.rfile.read(int(self.headers["Content-Length"]))
-                counter.got.append(json.loads(body))
+                (counter.got if counter.status < 400 else counter.refused).append(
+                    json.loads(body))
                 if not counter.answers:
                     counter._go.wait(10)
                 try:
-                    self.send_response(200)
+                    self.send_response(counter.status)
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                 except OSError:   # it didn't wait
@@ -76,8 +79,9 @@ def counter(app_dir, monkeypatch):
     monkeypatch.delenv("ONIONBOARD_NO_STATS", raising=False)
     monkeypatch.setattr(usage, "_memory_full", lambda: False)
     monkeypatch.setattr(usage, "QUIT_WAIT_S", 0.3)
-    for name, empty in (("_used", set()), ("_use_counts", {}), ("_pending", [])):
-        monkeypatch.setattr(usage, name, empty)
+    for name, empty in (("_used", set()), ("_use_counts", {}), ("_pending", []),
+                        ("_ones", [])):
+        monkeypatch.setattr(usage, name, empty, raising=False)
     monkeypatch.setattr(usage, "_open_mark", None)
     monkeypatch.setattr(usage, "_going", None, raising=False)
     net.configure_features()
@@ -116,7 +120,8 @@ def next_start(cfg, counter):
     counter.answers = True
     counter.let_go()
     usage.maybe_send(cfg)
-    usage._going.thread.join(5)
+    if usage._going is not None:   # (nothing waited)
+        usage._going.thread.join(5)
 
 
 @pytest.mark.parametrize("why", ["late", "killed"])
@@ -190,5 +195,145 @@ def test_what_waits_stays_small_and_goes_when_switched_off(counter, monkeypatch)
     assert len(cfg.stats_unsent) == usage.MAX_UNSENT
     assert cfg.stats_use_counts["youtube"] == 5 * 8   # the rest is still counted
     net.configure_features(off=["usage_stats"])
+    usage.remember(cfg)
+    assert cfg.stats_unsent == []
+
+
+def ended(name: str = "usage-count"):
+    """Every send on its way is done."""
+    for t in threading.enumerate():
+        if t.name == name:
+            t.join(5)
+
+
+ONE_OFFS = {
+    "update": lambda cfg: usage.maybe_send(cfg, one=usage.update_event("9.9.9")),
+    "step": lambda cfg: usage.step(cfg, "played-sound"),
+    "thumb": lambda cfg: usage.survey("abc", "positive", "love it"),
+    "picks": lambda cfg: usage.improve(cfg, ["sounds"]),
+    "installed": lambda cfg: usage.installed(cfg),
+}
+
+
+def new_board() -> Config:
+    return Config(stats_problems_seen=1.0, stats_started=1.0)
+
+
+@pytest.mark.parametrize("status", [503, 429, None])
+@pytest.mark.parametrize("what", ONE_OFFS)
+def test_a_one_off_the_counter_couldnt_take_goes_once_later(counter, monkeypatch, what, status):
+    """`status` None: nothing answers at that address at all."""
+    cfg = new_board()
+    with monkeypatch.context() as m:
+        if status is None:
+            m.setattr(usage, "ENDPOINT", f"http://127.0.0.1:{closed_port()}/")
+        else:
+            counter.status = status
+        ONE_OFFS[what](cfg)
+        ended()
+        cfg.stats_sent = 1e18   # (no daily count in this test)
+        cfg = quit_app(cfg)     # still down: it's in the settings
+    assert counter.got == [] and len(cfg.stats_unsent) == 1
+    [kept] = cfg.stats_unsent
+    counter.status = 200
+    next_start(cfg, counter)
+    assert counter.got == [kept] and cfg.stats_unsent == []
+    usage._going = None
+    usage.maybe_send(cfg)
+    quit_app(cfg)
+    ended()
+    assert counter.got == [kept]
+
+
+def test_a_one_off_nobody_answered_goes_again_as_it_was(counter, monkeypatch):
+    monkeypatch.setattr(usage, "TIMEOUT_S", 0.2)
+    counter.answers = False
+    cfg = board()
+    ONE_OFFS["update"](cfg)
+    ended()
+    next_start(cfg, counter)
+    assert len(counter.got) == 2 and counter.got[0] == counter.got[1]
+
+
+@pytest.mark.parametrize("what", ["thumb", "picks"])
+def test_feedback_nobody_answered_isnt_sent_twice(counter, monkeypatch, what):
+    """It has no run ID, so a second one couldn't be told from a new answer."""
+    monkeypatch.setattr(usage, "TIMEOUT_S", 0.2)
+    counter.answers = False
+    cfg = board()
+    ONE_OFFS[what](cfg)
+    ended()
+    next_start(cfg, counter)
+    assert len(counter.got) == 1 and cfg.stats_unsent == []
+
+
+def test_a_one_off_the_counter_will_never_take_isnt_kept(counter):
+    counter.status = 400
+    cfg = board()
+    ONE_OFFS["update"](cfg)
+    ended()
+    counter.status = 200
+    next_start(cfg, counter)
+    assert counter.got == [] and cfg.stats_unsent == []
+
+
+@pytest.mark.parametrize("arrives", [True, False])
+def test_closing_while_a_one_off_is_on_its_way(counter, monkeypatch, arrives):
+    monkeypatch.setattr(usage, "QUIT_WAIT_S", 2.0)
+    counter.answers = False
+    counter.status = 200 if arrives else 503
+    cfg = board()
+    cfg.stats_tabs = []   # nothing else to send
+    ONE_OFFS["update"](cfg)
+    counter_has = counter.got if arrives else counter.refused
+    end = time.monotonic() + 5
+    while not counter_has and time.monotonic() < end:
+        time.sleep(0.01)
+    threading.Timer(0.3, counter.let_go).start()   # answered while the app closes
+    cfg = quit_app(cfg)
+    assert len(cfg.stats_unsent) == (0 if arrives else 1)
+    assert len(counter_has) == 1   # not sent a second time meanwhile
+    counter.status = 200
+    next_start(cfg, counter)
+    assert count_of(counter.got[0]["events"], "update_now") == 1 and len(counter.got) == 1
+
+
+def test_no_one_off_goes_after_an_opt_out(counter):
+    """Not one that waits in the settings, nor one that hadn't been looked at yet, not even
+    once the count is on again. The opt-out itself isn't kept either."""
+    counter.status = 503
+    cfg = board()
+    ONE_OFFS["update"](cfg)
+    ended()
+    usage.remember(cfg)
+    assert len(cfg.stats_unsent) == 1
+    ONE_OFFS["thumb"](cfg)
+    ended()
+    cfg.net_off = [usage.FEATURE]
+    assert not usage.opt_out("settings")
+    net.configure_features(cfg.net_off)
+    counter.status = 200
+    usage.remember(cfg)   # (Settings does, as the switch goes back on)
+    cfg.net_off = []
+    net.configure_features()
+    usage.maybe_send(cfg)
+    ended()
+    assert counter.got == [] and cfg.stats_unsent == []
+
+
+def test_only_a_few_one_offs_wait(counter):
+    counter.status = 503
+    cfg = board()
+    for _ in range(usage.MAX_UNSENT + 5):
+        ONE_OFFS["thumb"](cfg)
+    ended()
+    usage.remember(cfg)
+    assert len(cfg.stats_unsent) == usage.MAX_UNSENT
+
+
+def test_an_uninstall_isnt_kept(counter):
+    counter.status = 503
+    cfg = board()
+    assert not usage.send_now(cfg, usage.uninstall_event())
     usage.remember(cfg)
     assert cfg.stats_unsent == []

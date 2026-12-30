@@ -411,10 +411,12 @@ def remember(cfg) -> None:
         _used.clear()
         _use_counts.clear()
         del _pending[:]
+        _ones.clear()
         cfg.stats_used, cfg.stats_pending, cfg.stats_tabs = [], [], []
         cfg.stats_events, cfg.stats_use_counts, cfg.stats_unsent = [], {}, []
         cfg.stats_problems_seen = max(cfg.stats_problems_seen or 0, time.time())
         return
+    _keep_ones(cfg)
     have = cfg.stats_used if isinstance(cfg.stats_used, list) else []
     new = [k for k in FEATURES if k in _used and k not in have]
     _used.clear()
@@ -961,6 +963,7 @@ def opt_out(where: str) -> bool:
     if (where not in OPT_OUT_WHERE or not enabled() or not net.allowed(FEATURE)
             or net.mode() == net.TOR):
         return False
+    _ones.clear()   # one that didn't arrive isn't kept: this is the last
     netlog.cause(FEATURE, f"Anonymous usage count (opt-out {where}, the last one)")
     return send([event("opt_out", where=where)], timeout=OPT_OUT_TIMEOUT_S)
 
@@ -973,15 +976,20 @@ def installed(cfg) -> bool:
     on`): one `installed` event with this PC's tag, the same one its first start sends, so
     a download that was installed but never started can be told from one never installed.
     Only for a copy never counted before (an update or a reinstall over an old config
-    sends nothing) and only once, sent or not; never in Tor mode. Waits for the answer.
-    Call it after the count's switch is set, and save cfg after: it makes the ID."""
+    sends nothing) and only once; never in Tor mode. Waits for the answer. One that didn't
+    arrive goes with the first start's count. Call it after the count's switch is set, and
+    save cfg after: it makes the ID."""
     if (cfg.stats_sent or cfg.stats_first_sent or cfg.stats_installed or not enabled()
             or _off(cfg) or net.mode() == net.TOR):
         return False
     install_id(cfg)
     cfg.stats_installed = time.time()
     netlog.cause(FEATURE, "Anonymous usage count (installed)")
-    return send([event("installed")], timeout=INSTALLED_TIMEOUT_S, **_tagged(cfg))
+    one = _Sending(None, _messages([event("installed")], **_tagged(cfg)), INSTALLED_TIMEOUT_S)
+    one.run()
+    _ones.append(one)
+    _keep_ones(cfg)
+    return bool(one.taken)
 
 
 def update_event(to: str) -> dict:
@@ -1019,9 +1027,13 @@ def send(events: list[dict], timeout: float = TIMEOUT_S, install: str = "", run:
     return all(_post(m, timeout) for m in _messages(events, install, run))
 
 
-def _post(message: dict, timeout: float) -> bool | None:
-    """One request. True: the counter took it. False: it didn't. None: nobody knows, as it
-    may have arrived with only the answer late or lost."""
+REFUSED = ""   # _post's answer for a "no" that asking again won't change (falsy, like False)
+
+
+def _post(message: dict, timeout: float) -> bool | str | None:
+    """One request. True: the counter took it. False: it didn't. REFUSED: nor would it the
+    next time. None: nobody knows, as it may have arrived with only the answer late or
+    lost."""
     req = urllib.request.Request(ENDPOINT, data=json.dumps(message).encode("utf-8"),
                                  method="POST", headers={"Content-Type": "application/json",
                                                          "User-Agent": "OnionBoard"})
@@ -1030,7 +1042,9 @@ def _post(message: dict, timeout: float) -> bool | None:
             return 200 <= r.status < 300
     except urllib.error.HTTPError as e:
         log.info("usage count not sent: %s", e)
-        return None if e.code >= 500 else False
+        if e.code == 503 and not message.get("run"):   # "try later": see _Sending._all
+            return False
+        return None if e.code >= 500 else False if e.code == 429 else REFUSED
     except (urllib.error.URLError, net.ProxyError) as e:   # never connected, or switched off
         log.info("usage count not sent: %s", e)
         return False
@@ -1039,7 +1053,7 @@ def _post(message: dict, timeout: float) -> bool | None:
         return None
 
 
-MAX_UNSENT = 6   # messages waiting in cfg.stats_unsent, from which a quit adds no more
+MAX_UNSENT = 6   # messages waiting in cfg.stats_unsent, from which no more are added
 
 
 def _unsent(cfg) -> list[dict]:
@@ -1063,14 +1077,15 @@ class _Sending:
         self.new: list[dict] = []
         self.taken: list[dict] = []    # the counter said yes
         self.unsure = False            # the last one may have arrived
+        self.refused = False           # the last one is never wanted
         self.done = self.settled = self.cleared = False
         self.lock = Lock()   # between build()'s answer and settle()
-        self.thread = threading.Thread(target=self._run, daemon=True, name="usage-count")
+        self.thread = threading.Thread(target=self.run, daemon=True, name="usage-count")
 
     def start(self) -> None:
         self.thread.start()
 
-    def _run(self) -> None:
+    def run(self) -> None:
         try:
             if self._all(self.waiting) and self.build:
                 new = self.build()
@@ -1086,12 +1101,25 @@ class _Sending:
 
     def _all(self, messages: list[dict]) -> bool:
         for m in messages:
+            # without a run ID (feedback) one that came again couldn't be told from a new
+            # one: it's gone from when it's sent, unless it surely didn't arrive
+            once = not m.get("run")
+            if once:
+                self.taken.append(m)
             answer = _post(m, self.timeout)
             if not answer:
                 self.unsure = answer is None
+                self.refused = answer == REFUSED
+                if once and answer is not None:
+                    self.taken.remove(m)
                 return False
-            self.taken.append(m)
+            if not once:
+                self.taken.append(m)
         return True
+
+    def left(self) -> list[dict]:
+        """What is worth sending again of `waiting`, as far as anyone knows by now."""
+        return [] if self.refused else _without(self.waiting, self.taken)
 
     def going(self) -> list[dict]:
         """What's still being sent."""
@@ -1117,6 +1145,32 @@ class _Sending:
 
 
 _going: _Sending | None = None   # maybe_send's last one
+_ones: list[_Sending] = []   # one-off events sent at once: on their way, or done and not looked at
+
+
+def _send_one(events: list[dict], install: str = "", run: str = "") -> None:
+    """Send one-off `events` now, on a thread. One that doesn't arrive is kept for the next
+    count: remember() puts it in cfg, on the thread that owns it."""
+    one = _Sending(None, _messages(events, install, run), TIMEOUT_S)
+    _ones.append(one)
+    one.start()
+
+
+def _keep_ones(cfg, quitting: bool = False) -> list[_Sending]:
+    """Move the one-off messages that didn't arrive to cfg.stats_unsent, MAX_UNSENT there at
+    most. `quitting`: those still on their way too, and returned (_AtQuit looks again)."""
+    going = [s for s in _ones[:] if not s.done]
+    for s in _ones[:]:
+        if s in going and not quitting:
+            continue
+        _ones.remove(s)
+        _add_unsent(cfg, s.left())
+    return going
+
+
+def _add_unsent(cfg, messages: list[dict]) -> None:
+    have = _unsent(cfg)
+    cfg.stats_unsent = [*have, *messages[:max(0, MAX_UNSENT - len(have))]]
 
 
 def _tagged(cfg) -> dict:
@@ -1181,8 +1235,7 @@ def maybe_send(cfg, on_sent=None, one: dict | None = None, app_dir: Path | None 
                                                      else " (problems)"))
     tag = _tagged(cfg)
     if one:
-        threading.Thread(target=lambda: send(base, **tag), daemon=True,
-                         name="usage-count").start()
+        _send_one(base, **tag)
         return
 
     def clear():   # on the thread that owns cfg: only what this count took
@@ -1302,33 +1355,43 @@ def at_quit(cfg, app_dir: Path | None = None):
         cfg.stats_events = _without(cfg.stats_events, taken)
         cfg.stats_problems_seen = max(cfg.stats_problems_seen, newest)
         cfg.stats_first_sent = cfg.stats_first_sent or bool(first)
-    out = _without(_unsent(cfg), before.going() if before is not None else [])
-    if not out and (before is None or before.done):
+    # (feedback has no run ID: ended half way, it'd go twice, so it waits for the next start)
+    out = _without([m for m in _unsent(cfg) if m.get("run")],
+                   before.going() if before is not None else [])
+    ones = _keep_ones(cfg, quitting=True)   # still on their way: kept, not sent again now
+    if not out and not ones and (before is None or before.done):
         return None
     netlog.cause(FEATURE, "Anonymous usage count (at quit)")
-    return _AtQuit(cfg, out, before)
+    return _AtQuit(cfg, out, before, ones)
 
 
 class _AtQuit(_Sending):
-    """at_quit's send. `before`: a count that was still on its way when the app closed."""
+    """at_quit's send. `before`: a count that was still on its way when the app closed.
+    `ones`: one-off events that were."""
 
-    def __init__(self, cfg, out: list[dict], before: _Sending | None):
+    def __init__(self, cfg, out: list[dict], before: _Sending | None,
+                 ones: list[_Sending]):
         super().__init__(cfg, out, QUIT_WAIT_S)
-        self.before, self.end = before, 0.0
+        self.before, self.ones, self.end = before, ones, 0.0
 
     def start(self) -> None:
         self.end = time.monotonic() + QUIT_WAIT_S
         super().start()
 
     def finish(self) -> bool:
-        """Wait what's left of QUIT_WAIT_S. True when something arrived: it's out of cfg,
-        save it."""
-        self.thread.join(quitclock.left(max(0.0, self.end - time.monotonic())))
-        had = len(self.cfg.stats_unsent)
+        """Wait what's left of QUIT_WAIT_S. True when what waits in cfg changed (something
+        arrived): save it."""
+        for s in (self, *self.ones):
+            s.thread.join(quitclock.left(max(0.0, self.end - time.monotonic())))
+        had = self.cfg.stats_unsent
         if self.before is not None:
             self.before.settle()
         self.settle()
-        return len(self.cfg.stats_unsent) < had
+        for s in self.ones:
+            left = s.left()
+            self.cfg.stats_unsent = _without(self.cfg.stats_unsent, _without(s.waiting, left))
+            _add_unsent(self.cfg, _without(left, self.cfg.stats_unsent))
+        return self.cfg.stats_unsent != had
 
 
 def step(cfg, name: str, on_sent=None) -> None:
@@ -1365,8 +1428,7 @@ def improve(cfg, picks, other: str = "", bugs: str = "") -> bool:
         return False
     tag = user_tag(uuid.uuid4().hex)   # never install_id(cfg): the box says it is not linked
     netlog.cause(FEATURE, "Anonymous usage count (feedback picks)")
-    threading.Thread(target=send, args=(events,), kwargs={"install": tag}, daemon=True,
-                     name="usage-count").start()
+    _send_one(events, install=tag)
     return True
 
 
@@ -1383,8 +1445,7 @@ def survey(sid: str, what: str, said: str = "") -> bool:
         return False
     tag = other_tag(said) if what in ("positive", "negative") else ""
     netlog.cause(FEATURE, "Anonymous usage count (feedback)")
-    threading.Thread(target=send, args=([event("feedback", what=what, said=tag)],),
-                     kwargs={"install": user_tag(sid)}, daemon=True, name="usage-count").start()
+    _send_one([event("feedback", what=what, said=tag)], install=user_tag(sid))
     return True
 
 

@@ -969,6 +969,9 @@ def test_switching_count_me_in_off_sends_one_opt_out_first(window, qapp, monkeyp
         assert calls == [("settings", True)] and "usage_stats" in window.cfg.net_off
         d.net_boxes["radio"].setChecked(False)   # other switches never send it
         assert calls == [("settings", True)]
+        window.cfg.stats_unsent = [{"events": []}]
+        box.setChecked(True)   # on again: what waited from before it was off never goes
+        assert window.cfg.stats_unsent == [] and net.allowed("usage_stats")
     finally:
         d.close()
         net.configure_features()
