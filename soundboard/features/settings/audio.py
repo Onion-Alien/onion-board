@@ -252,8 +252,14 @@ class AudioPage(Page):
             if not mw.tabctl.tab_on("voice"):
                 return
             self.dlg.accept()
-            mw.tabs.setCurrentWidget(require_voice(mw))
-            require_voice(mw).speech.show_custom_voices()
+            mw.tabs.setCurrentWidget(mw.voice)   # (not made yet: its circle, then the tab)
+
+            def there():   # still on it: not another tab or Settings opened meanwhile
+                if (mw.tabctl.loaded("voice") and mw.tabs.currentWidget() is mw.voice
+                        and not mw.setctl.settings_up()):
+                    mw.voice.speech.show_custom_voices()
+            if not mw.tabctl.when_made("voice", there):
+                there()
         show.clicked.connect(go)
         row.addWidget(show)
         cv.addLayout(row)
