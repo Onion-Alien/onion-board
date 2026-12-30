@@ -117,8 +117,7 @@
     .then(function (r) {
       if (!r || !/^[\w.\-]+$/.test(r.version || "")) return;
       var p = $("#watch-meta");
-      p.textContent = "Version " + r.version + " · Windows 10 / 11 · free, no account, no internet needed";
-      p.appendChild(document.createElement("br"));
+      p.textContent = "Version " + r.version + " · ";
       if (/^[0-9a-f]{64}$/.test(r.vt_sha256 || "") && r.vt_total) {
         var vt = document.createElement("a");
         vt.href = "https://www.virustotal.com/gui/file/" + r.vt_sha256;
@@ -708,23 +707,13 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  // Fade sections up as they come into view; count the stats up.
-  function countUp(b) {
-    var n = +b.dataset.count, t0 = performance.now();
-    (function step() {
-      var p = Math.min(1, (performance.now() - t0) / 900);
-      b.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(step);
-    })();
-  }
+  // Fade sections up as they come into view.
   var rv = $$(".rv");
   if ("IntersectionObserver" in window && !still) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.classList.add("in");
-        var c = $("[data-count]", e.target);
-        if (c) countUp(c);
         io.unobserve(e.target);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });

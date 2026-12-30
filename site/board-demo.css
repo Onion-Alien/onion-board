@@ -511,7 +511,6 @@
 .ob-subtabs { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ------------------------------------------------------------------ the frame around it */
-.ob-chrome { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 
 /* ------------------------------------------------------------------ narrow windows */
 @container ob (max-width: 1000px) {

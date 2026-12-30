@@ -77,6 +77,7 @@ table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 20px 
         box-shadow: var(--glass-hi), var(--lift); }
 th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--edge); vertical-align: top; }
 tr:last-child > td { border-bottom: 0; }
+td:first-child > b:only-child { white-space: nowrap; }
 th { color: var(--muted); font-weight: 650; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
      background: color-mix(in srgb, var(--a1) 9%, transparent); }
 tbody tr:hover > td { background: color-mix(in srgb, var(--text) 3%, transparent); }
