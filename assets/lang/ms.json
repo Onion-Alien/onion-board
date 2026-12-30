@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control Windows menghentikan persediaan Onion Board (ralat {code}). Cuba lagi dalam seminit. Jika ia terus berlaku, gunakan kabel maya: anda pilihnya sebagai mikrofon dalam permainan dan sembang suara.",
   "It asks because adding a driver to your mic needs your OK.": "Windows bertanya kerana menambah pemacu pada mikrofon anda memerlukan kebenaran anda.",
   "Without the driver, your sounds won't go through to Discord or games.": "Tanpa pemacu, bunyi anda tidak akan sampai ke Discord atau permainan.",
-  "Next: {name}": "Seterusnya: {name}",
   "See what plays next": "Lihat apa yang dimainkan seterusnya",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} bermula. Peranti bunyi anda yang lain berfungsi sementara itu.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Membawa Onion Board ke hadapan dari mana-mana sahaja, walaupun ia diminimumkan atau tetingkapnya ditutup.",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● HIDUP: stesen sedang dimainkan (hanya anda mendengarnya)",
   "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya",
   "Fade between songs": "Fade antara lagu",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade.",
+  "+{n} more": "+{n} lagi",
+  "Nothing waiting": "Tiada yang menunggu",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan."
 }

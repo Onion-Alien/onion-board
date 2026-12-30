@@ -46,6 +46,7 @@ from soundboard.ui.kit.panels.panellayouts import CHIPS_GAP
 from soundboard.ui.kit.controls.playbutton import PlayButton
 from soundboard.features.sounds.overlays import overlaymenu
 from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD, LiveDock, PillRow
+from soundboard.ui.player.upnext import UpNextChip
 from soundboard.ui.kit.controls.volpresets import VolumePresetsButton
 from soundboard.ui.kit.widgets import (
     DropdownMenu,
@@ -440,14 +441,16 @@ class SoundsPageBuild:
         mw.playing_row = QWidget()
         # the playing chips wrap onto more lines: one line of four overlapping sounds'
         # chips (~900 px) turned a narrower window into the mini player, and every
-        # playing sound must stay reachable, so none are left out. Up next is one chip
-        # after them, its list a pop-up (upnext.py)
+        # playing sound must stay reachable, so none are left out
         mw._chips_hl = Flow(mw.playing_row, gap=CHIPS_GAP)
         mw._chips = {}
         mw._chip_ids = ()
-        mw._up_next_chip = None     # the row's Up next chip, when anything waits
+        # Up next, right of them in the room they leave, on every tab (upnext.py)
+        mw._up_next_chip = UpNextChip()
+        mw._up_next_chip.clicked.connect(mw.playctl.open_up_next)
         mw._up_next_popup = None    # its list, made the first time it's opened
         _Moved(mw.playing_row, mw.playctl._fit_up_next)
+        _Moved(mw._up_next_chip, mw.playctl._fit_up_next)
         mw.playing_row.hide()   # (placed over the player bar, on every tab: _build)
 
 
@@ -603,9 +606,10 @@ class SoundsPageBuild:
         cv.setContentsMargins(0, 2, 0, 0)
         cv.setSpacing(0)
         # the card's top line: two pills side by side, Live controls (Sounds tab only)
-        # and Now playing beside it, or under it in a narrow window (livedock.PillRow)
+        # and Now playing beside it, or under it in a narrow window, and Up next in the
+        # room that's left (livedock.PillRow)
         top = QWidget()
-        PillRow(top, mw.live_dock, mw.playing_row)
+        mw._pill_row = PillRow(top, mw.live_dock, mw.playing_row, mw._up_next_chip)
         # (Flow keeps no margins of its own)
         mw.playing_row.setContentsMargins(TEXT_PAD, PILL_PAD, PILL_PAD, PILL_PAD)
         cv.addWidget(top)

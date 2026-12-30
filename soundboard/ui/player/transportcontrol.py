@@ -68,8 +68,9 @@ class TransportControl(Controller):
             if playing is None:
                 playing = mw.engine.playing()
             want = any(sid in mw._meta or sid == LINK_ID for sid in playing)
-            # Now playing is in the card: its chips (Up next too) bring the card with them
-            want = want or not mw.playing_row.isHidden()
+            # Now playing and Up next are in the card: a chip, or a sound that waits,
+            # brings the card with it
+            want = want or not mw.playing_row.isHidden() or bool(mw._up_next_chip.names)
         if mw.transport.isHidden() == want:
             mw.transport.setVisible(want)
             # fitted again with the bar: on another tab the window gave its room back,

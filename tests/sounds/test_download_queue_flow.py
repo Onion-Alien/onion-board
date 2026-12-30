@@ -261,11 +261,11 @@ def test_up_next_chips_play_now_or_come_out_and_stop_all_clears_them(net):
     assert net.played() == [480]
     assert net.w.linkbar.up_next() == ["Random", "Third", "Fourth"]
     shown = tuple(net.w.linkbar.up_next())
-    assert not net.w.playing_row.isHidden() and net.w._chip_ids[2] == shown
+    assert not net.w.playing_row.isHidden()
     row, flow = net.w.playing_row, net.w._chips_hl
     assert flow.itemAt(0).widget().text() == "Now playing"     # first, then Up next
     chip = net.w._up_next_chip                       # one chip: how many wait
-    assert chip.count.text() == "3 waiting"
+    assert chip.said == "3 waiting" and chip.names == shown
     row.resize(330, row.height())                     # narrow: it stays, the row wraps
     assert not chip.isHidden()
     net.w.linkbar.drop_up_next(0, shown)              # Random's ✕
@@ -469,7 +469,7 @@ def test_now_playing_and_up_next_show_on_every_tab(net):
     net.click(B, play=True)
     net.land(B)
     w.playctl._update_chips(w.engine.playing())
-    assert w.playing_row.isVisible() and w._up_next_chip is not None
+    assert w.playing_row.isVisible() and w._up_next_chip.isVisible() and w._up_next_chip.names
     assert not w.sounds_page.isAncestorOf(w.playing_row)
 
 

@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control i Windows stoppade Onion Boards installation (fel {code}). Försök igen om en minut. Händer det hela tiden, använd den virtuella kabeln: du väljer den som mikrofon i dina spel och din röstchatt.",
   "It asks because adding a driver to your mic needs your OK.": "Windows frågar eftersom det krävs ditt godkännande för att lägga till en drivrutin på din mikrofon.",
   "Without the driver, your sounds won't go through to Discord or games.": "Utan drivrutinen når dina ljud inte fram till Discord eller spel.",
-  "Next: {name}": "Nästa: {name}",
   "See what plays next": "Se vad som spelas härnäst",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Väntar fortfarande på att {devices} ska starta. Dina andra ljudenheter fungerar under tiden.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tar fram Onion Board var du än är, även när det är minimerat eller fönstret är stängt.",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● PÅ: en station spelas (bara du hör den)",
   "● ON: a station is playing, others hear it": "● PÅ: en station spelas, andra hör den",
   "Fade between songs": "Mjuk övergång mellan låtar",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "När nästa låt startar av sig själv (Härnäst, eller Autouppspelning på Utan paus) tonas den in medan den förra tonas ut. En låt på Upprepa tonas aldrig."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "När nästa låt startar av sig själv (Härnäst, eller Autouppspelning på Utan paus) tonas den in medan den förra tonas ut. En låt på Upprepa tonas aldrig.",
+  "+{n} more": "+{n} till",
+  "Nothing waiting": "Inget väntar",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Högerklicka på ett ljud och välj Spela härnäst, eller starta Autouppspelning. Det som spelas härnäst visas här i ordning."
 }

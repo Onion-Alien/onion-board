@@ -34,8 +34,8 @@ from soundboard.ui.kit import worker
 from soundboard.ui.rail import sidebar
 from soundboard.ui.window.controller import Controller
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
-from soundboard.features.sounds.livedock import PILL_PAD, TEXT_PAD
-from soundboard.ui.player.upnext import UpNextChip, UpNextPopup, Waiting
+from soundboard.features.sounds.livedock import CHIP_LEAST_W, CHIP_NAME_W, PILL_PAD, TEXT_PAD
+from soundboard.ui.player.upnext import NAMES, UpNextPopup, Waiting
 from soundboard.ui.kit.widgets import fmt_pos
 
 if TYPE_CHECKING:
@@ -51,7 +51,6 @@ PREVIEW_S = 30
 # each one wrote its whole render to the disk, though most previews are never saved
 # (and one this short is quick to render again when it is)
 PREVIEW_MEM_S = 60
-CHIP_NAME_W = 150     # a chip's name is cut to this, unless the row has room (_fit_chip_name)
 CHIPS_ROW_H = 30      # the now-playing row: a chip's 24 px ■ button, its margins and border
 WANTED_S = 10.0       # a sound pressed while it loads still plays once loaded within this
 
@@ -92,6 +91,7 @@ class PlaybackControl(Controller):
         self._preview_info: tuple | None = None   # (gen, preview_of entry, start) of a render
         self._seeking = False
         self._chip_groups: tuple = ()   # the Now playing row's, for a new Edit sound player
+        self._next_key: tuple | None = None   # what Up next shows (_update_up_next)
         self._wide_chip: QFrame | None = None   # the row's first chip: its whole name if it fits
         self._zero_vol_said = False   # the "Sounds volume is at 0%" toast, once per time
         self._muted_said = False      # the "you're muted" one, once per mute
@@ -514,15 +514,17 @@ class PlaybackControl(Controller):
                 return
 
     def _say_queue(self):
+        """What's up next, said in a message where the row over the player isn't on screen
+        (the mini player, Settings): there it says so all the time."""
         mw = self.mw
-        if self._queue:
+        if self._queue and not mw._up_next_chip.on_screen():
             m = mw.meta(self._queue[0])
             name, n = html.escape(m.name if m else "?"), len(self._queue) - 1
             self._queue_said = (
                 _("Up next: “{name}” (+{n} more) · Stop all clears the queue", name=name, n=n)
                 if n else _("Up next: “{name}” · Stop all clears the queue", name=name))
             mw.toast(self._queue_said, key="queue")
-        elif getattr(self, "_queue_said", None):   # ran out / cleared
+        elif getattr(self, "_queue_said", None):   # ran out / cleared / the row says it
             self._queue_said = None
             mw.unsay("queue")
 
@@ -1034,17 +1036,15 @@ class PlaybackControl(Controller):
         self._repeat_sid, self._repeat_seen = None, False
 
     def _update_chips(self, playing, force: bool = False):
-        """The row above the pads: every sound playing, each with its own ■, then Up
-        next, one chip with how many wait that opens them all in a list (upnext.py). A
+        """The row over the player: every sound playing, each with its own ■, then Up
+        next (_update_up_next). A
         web search / link's Play once counts too: it isn't a pad, but it plays over
         them and needs its own ■. One rule, whatever
         played before: a sound has a chip while it plays. (The row used to show only
         for two or more, so stopping one of two hid the other's chip too and it looked
-        like ■ had stopped both.) `force`: remade even when nothing changed (a dragged
-        Up next row put back)."""
+        like ■ had stopped both.) `force`: Up next's list remade even when nothing changed (a
+        dragged row put back)."""
         mw = self.mw
-        if force:
-            mw._chip_ids = ("remake",)   # never equal to a real (ids, queue, ..., link)
         if len(playing) <= 1:   # quiet or one sound: no need to visit every pad each tick
             ids = tuple(s for s in playing if s in mw.pads)
         else:   # overlapping sounds: keep their chips in board order
@@ -1054,8 +1054,6 @@ class PlaybackControl(Controller):
         # a paused one is under Paused, not Now playing: a song paused before a
         # Community sound played said it was still playing
         paused = tuple(s for s in ids if playing[s][1])
-        queue = tuple(self._queue)
-        links = tuple(mw.linkbar.up_next())   # web search / link Plays waiting their turn
         # the link's chip says its name: another link (or Community sound) played over
         # it is the same voice, so its name is part of what's compared
         link = m.name if LINK_ID in ids and (m := mw.meta(LINK_ID)) is not None else ""
@@ -1065,7 +1063,8 @@ class PlaybackControl(Controller):
         auto = getattr(mw, "autoplay", None)
         run = getattr(auto, "run", None)
         autos = tuple(a.id for a in run.running()) if run is not None else ()
-        key = (ids, queue, links, paused, link, preview, autos)
+        key = (ids, paused, link, preview, autos)
+        self._update_up_next(force)
         if key != mw._chip_ids:
             mw._chip_ids = key
             while mw._chips_hl.count():
@@ -1092,6 +1091,7 @@ class PlaybackControl(Controller):
                     mw._chips[sid] = chip
                     if self._wide_chip is None:
                         self._wide_chip = chip
+                        chip.setProperty("grows", True)   # (PillRow)
             if preview is not None:
                 lbl = QLabel(_("Private preview"))
                 lbl.setObjectName("muted")
@@ -1107,37 +1107,31 @@ class PlaybackControl(Controller):
                 lbl.setObjectName("muted")
                 mw._chips_hl.addWidget(lbl)
                 c, self._auto_put = auto_chip(
-                    auto.run, lambda: mw.tabs.setCurrentIndex(mw.tabs.indexOf(auto)), auto.coming)
+                    auto.run, lambda: mw.tabs.setCurrentIndex(mw.tabs.indexOf(auto)))
                 mw._chips_hl.addWidget(c)
-            # Up next: one chip, "Up next" and how many wait, that opens the whole list
-            mw._up_next_chip = None
-            waiting = len(queue) + len(links)
-            if waiting:
-                chip = UpNextChip(waiting)
-                chip.clicked.connect(self.open_up_next)
-                mw._chips_hl.addWidget(chip)
-                mw._up_next_chip = chip
-            pop = mw._up_next_popup
-            if pop is not None and pop.isVisible():
-                if waiting:
-                    pop._anchor = mw._up_next_chip
-                    pop.show_items(self._up_next_items())
-                else:
-                    pop.close()
-            self._fit_up_next()
             self._fit_chip_name()
             # at least a line high, taller when the chips wrap (the Flow's height for
             # its width); a row that shrank and grew back with every overlapping
             # sound resized and repainted the whole board under it
             mw.playing_row.setMinimumHeight(CHIPS_ROW_H + 2 * PILL_PAD)   # (+ its pill's room)
-            # its pill's left end: words ("Now playing") get a text's room, a chip
-            # (only Up next waiting) the same PILL_PAD as at the other end
-            first = mw._chips_hl.itemAt(0)
-            words = first is not None and isinstance(first.widget(), QLabel)
-            lead = TEXT_PAD if words else PILL_PAD
-            mw.playing_row.setContentsMargins(lead, PILL_PAD, PILL_PAD, PILL_PAD)
-            mw.playing_row.setVisible(bool(ids or queue or links or preview or autos))
+            # (its left end: words, "Now playing", get a text's room)
+            mw.playing_row.setContentsMargins(TEXT_PAD, PILL_PAD, PILL_PAD, PILL_PAD)
+            mw.playing_row.setVisible(bool(ids or preview or autos))
             mw.transctl._show_transport()   # the card round it, on every tab
+            if mw.playing_row.isVisible():
+                # laid out now, the name cut to the room that leaves: a new chip was
+                # drawn on a line of its own first
+                for i in range(mw._chips_hl.count()):
+                    if (it := mw._chips_hl.itemAt(i)) and (c := it.widget()):
+                        c.show()   # (Qt shows it later: not measured until then)
+                mw._pill_row.activate()   # (the room, the name in it, then its new size)
+                self._fit_chip_name()
+                if (wide := self._wide_chip) is not None and (box := wide.layout()):
+                    box.activate()
+                    wide.updateGeometry()   # (its old size is kept until then)
+                for row in (mw._pill_row, mw._chips_hl):
+                    row.invalidate()
+                    row.activate()
         for p in mw.editctl.players():
             p.mark_chip(mw.current)
         for sid, chip in mw._chips.items():
@@ -1146,6 +1140,43 @@ class PlaybackControl(Controller):
                 chip.setProperty("sel", sel)
                 chip.style().unpolish(chip)
                 chip.style().polish(chip)
+
+    def _autos_next(self) -> list:
+        run = getattr(getattr(self.mw, "autoplay", None), "run", None)   # (its tab made)
+        return run.up_next() if run is not None else []
+
+    def _whose(self) -> str:
+        """Beside the list's heading when autoplays are in it (their sounds never end):
+        how many wait in the queue, and their names. "": just the list's own count."""
+        autos = [a.name for a, *_x in self._autos_next()]
+        n = len(self._queue) + len(self.mw.linkbar.up_next())
+        return " · ".join([str(n)] * bool(n) + autos) if autos else ""
+
+    def _update_up_next(self, force: bool = False):
+        """Up next beside them: the next sounds' names in the order they play, and its
+        list, when it's open. Nothing is touched while they stay the same."""
+        mw = self.mw
+        queue, links = tuple(self._queue), tuple(mw.linkbar.up_next())
+        autos = self._autos_next()
+        names = [m.name for s in queue[:NAMES] if (m := mw.meta(s)) is not None]
+        names += links[:NAMES]
+        names += [m.name for _a, ids, _last in autos for s in ids
+                  if (m := mw.meta(s)) is not None]
+        key = (names, queue, links, [(a.id, ids, last) for a, ids, last in autos])
+        if key == self._next_key and not force:
+            return
+        self._next_key = key
+        waiting = len(queue) + len(links)
+        more = sum(len(ids) for _a, ids, _last in autos)
+        mw._up_next_chip.set_items(names[:NAMES], waiting, waiting + more if all(
+            last for *_x, last in autos) else None)
+        pop = mw._up_next_popup
+        if pop is not None and pop.isVisible():
+            if names:
+                pop.show_items(self._up_next_items(), self._whose())
+            else:
+                pop.close()
+        mw.transctl._show_transport()   # (on another tab the card comes with what waits)
 
     def _chip(self, sid: str, *, private=False) -> QFrame:
         """One sound's chip: its name (into the player) and its own ■."""
@@ -1182,18 +1213,13 @@ class PlaybackControl(Controller):
         return chip
 
     def _up_next_items(self) -> list[Waiting]:
-        """Everything waiting to play, in order: web search / link songs, then the
-        board's queued sounds; each with what clicking its name and its ✕ do."""
+        """Everything waiting to play, in order: the board's queued sounds, web search /
+        link songs, which wait for them (TickControl), then what a running autoplay plays;
+        each with what clicking its name and its ✕ do."""
         mw = self.mw
         links = tuple(mw.linkbar.up_next())
         queue = tuple(self._queue)
-        waiting: list[Waiting] = [
-            Waiting(title,   # its name plays it now, as its ▶ does: never over a sound
-                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
-                    lambda __=False, i=i, q=links: mw.linkbar.drop_up_next(i, q),
-                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
-                    lambda to, i=i, q=links: self._move_link(i, to, q), "links")
-            for i, title in enumerate(links)]
+        waiting: list[Waiting] = []
         for i, sid in enumerate(queue):
             m = mw.meta(sid)
             waiting.append(Waiting(
@@ -1202,6 +1228,17 @@ class PlaybackControl(Controller):
                 lambda __=False, i=i, q=queue: self._unqueue(i, q),
                 lambda __=False, i=i, q=queue: self._play_queued_now(i, q),
                 lambda to, i=i, q=queue: self._move_queued(i, to, q), "board"))
+        waiting += [
+            Waiting(title,   # its name plays it now, as its ▶ does: never over a sound
+                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
+                    lambda __=False, i=i, q=links: mw.linkbar.drop_up_next(i, q),
+                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
+                    lambda to, i=i, q=links: self._move_link(i, to, q), "links")
+            for i, title in enumerate(links)]
+        for a, ids, _last in self._autos_next():
+            from soundboard.features.autoplay.coming import coming_items
+            waiting += coming_items(mw.autoplay.run, a, ids,
+                                    lambda: self._update_up_next(force=True), f"auto{a.id}")
         return waiting
 
     def _make_way(self):
@@ -1262,13 +1299,14 @@ class PlaybackControl(Controller):
     def open_up_next(self):
         """The Up next chip: the whole list in a pop-up card above it."""
         mw = self.mw
-        chip = mw._up_next_chip
-        if chip is None or not qt_valid(chip):
-            return
         usage.used("upnext-opened")
+        if not mw._up_next_chip.names:
+            usage.used("upnext-opened-empty")
+        elif self._autos_next():   # (it lists an autoplay's next sounds)
+            usage.used("autoplay-upnext-opened")
         if mw._up_next_popup is None:
             mw._up_next_popup = UpNextPopup(mw, self.clear_up_next)
-        mw._up_next_popup.open_at(chip, self._up_next_items())
+        mw._up_next_popup.open_at(mw._up_next_chip, self._up_next_items(), self._whose())
 
     def clear_up_next(self):
         """The list's Clear: nothing waits any more; what plays keeps playing."""
@@ -1283,15 +1321,14 @@ class PlaybackControl(Controller):
         pop = self.mw._up_next_popup
         if pop is not None and pop.isVisible():
             pop._place()
-        coming = getattr(getattr(self.mw, "autoplay", None), "coming", None)
-        if coming is not None:   # (an autoplay's list hangs on this row too)
-            coming.place()
         self._fit_chip_name()
 
     def _fit_chip_name(self):
         """The first playing sound's chip says its whole name when the row has room
         for it on one line (a wide window left most of the row empty beside a cut
-        name); a narrow one cuts it at CHIP_NAME_W as before, and the chips wrap."""
+        name); a narrow one cuts it at CHIP_NAME_W, and the chips wrap. Up next is at its
+        smallest before this name is cut at all; where the row would only just need a
+        line more for it, the name gives it the last few px (down to CHIP_LEAST_W)."""
         mw = self.mw
         chip = self._wide_chip
         if chip is None or not qt_valid(chip):
@@ -1316,10 +1353,11 @@ class PlaybackControl(Controller):
         # raised the window's, and a window made narrower became the mini player
         pad = name.sizeHint().width() - fm.horizontalAdvance(shown)
         name.setMinimumWidth(pad + fm.horizontalAdvance(
-            fm.elidedText(full, Qt.TextElideMode.ElideRight, CHIP_NAME_W)))
+            fm.elidedText(full, Qt.TextElideMode.ElideRight, CHIP_LEAST_W)))
         # the room inside the pill: counting its padding too left the name that much too
         # long, and its chip dropped to a line of its own under "Now playing"
-        width = max(CHIP_NAME_W, mw.playing_row.contentsRect().width() - others - extra)
+        room = mw.playing_row.contentsRect().width() - others - extra
+        width = max(CHIP_LEAST_W if mw._pill_row.beside else CHIP_NAME_W, room)
         text = fm.elidedText(full, Qt.TextElideMode.ElideRight, width)
         if text != shown:
             chip.setProperty("shown_name", text)

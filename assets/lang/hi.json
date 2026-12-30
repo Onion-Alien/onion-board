@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows के Smart App Control ने Onion Board का सेटअप रोक दिया (एरर {code})। एक मिनट बाद फिर कोशिश करें। अगर ऐसा बार-बार हो, तो वर्चुअल केबल इस्तेमाल करें: आप इसे अपने गेम और वॉइस चैट में माइक के रूप में चुनते हैं।",
   "It asks because adding a driver to your mic needs your OK.": "Windows इसलिए पूछता है क्योंकि आपके माइक में ड्राइवर जोड़ने के लिए आपकी अनुमति चाहिए।",
   "Without the driver, your sounds won't go through to Discord or games.": "ड्राइवर के बिना आपके साउंड Discord या गेम तक नहीं पहुँचेंगे।",
-  "Next: {name}": "अगला: {name}",
   "See what plays next": "देखें कि आगे क्या बजेगा",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} के शुरू होने का अभी भी इंतज़ार है। तब तक आपके दूसरे साउंड डिवाइस काम करते हैं।",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Onion Board को कहीं से भी सामने लाता है, चाहे वह मिनिमाइज़ हो या उसकी विंडो बंद हो।",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● चालू: एक स्टेशन चल रहा है (सिर्फ़ आपको सुनाई देता है)",
   "● ON: a station is playing, others hear it": "● चालू: एक स्टेशन चल रहा है, दूसरों को सुनाई देता है",
   "Fade between songs": "गानों के बीच फ़ेड",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "जब अगला गाना अपने आप शुरू होता है (अगला, या लगातार पर सेट ऑटोप्ले), तो वह धीरे-धीरे तेज़ होता है और पिछला धीमा होता जाता है। दोहराएँ पर चल रहा गाना कभी फ़ेड नहीं होता।"
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "जब अगला गाना अपने आप शुरू होता है (अगला, या लगातार पर सेट ऑटोप्ले), तो वह धीरे-धीरे तेज़ होता है और पिछला धीमा होता जाता है। दोहराएँ पर चल रहा गाना कभी फ़ेड नहीं होता।",
+  "+{n} more": "+{n} और",
+  "Nothing waiting": "कुछ भी इंतज़ार में नहीं",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "किसी साउंड पर राइट-क्लिक करके “इसके बाद चलाएँ” चुनें, या ऑटोप्ले शुरू करें। आगे जो बजेगा, वह यहाँ क्रम से दिखेगा।"
 }

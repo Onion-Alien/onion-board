@@ -167,14 +167,20 @@ class Runner(QObject):
         return max(0, min(COMING, a.rules.get("count", COMING + a.played) - a.played)
                    if a.running else 0)
 
-    def next_name(self, a: Autoplay) -> str:
-        """Its next sound's name, cheap enough for every tick ("" when nothing follows)."""
-        if not self._to_come(a):
-            return ""
-        m = self.mw.meta(a.coming[0]) if a.coming else None
-        if m is None:   # (not picked yet, or deleted since)
-            m = self.mw.meta(ids[0]) if (ids := self.coming(a)) else None
-        return m.name if m is not None else ""
+    def up_next(self) -> list[tuple[Autoplay, tuple[str, ...], bool]]:
+        """Each running autoplay, the sounds it plays next as picked by coming(), and
+        whether they're its last ones (its sound limit): cheap enough for every tick.
+        Several take turns, so there it's the next one of each, the soonest first."""
+        live = sorted(self.running(),
+                      key=lambda a: (bool(a.now), a.when == "event", a.left))
+        out = []
+        for a in live:
+            n = self._to_come(a)
+            ids = tuple(s for s in a.coming[:n if len(live) == 1 else min(n, 1)]
+                        if self.mw.meta(s) is not None)
+            if ids:
+                out.append((a, ids, len(live) == 1 and len(ids) == n < COMING))
+        return out
 
     def coming(self, a: Autoplay) -> list[str]:
         """The sounds it plays next, the first one first ([] when nothing follows)."""

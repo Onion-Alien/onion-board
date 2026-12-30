@@ -6638,7 +6638,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control din Windows a oprit configurarea Onion Board (eroare {code}). Încearcă din nou peste un minut. Dacă se tot întâmplă, folosește cablul virtual: îl alegi ca microfon în jocuri și în chatul vocal.",
   "It asks because adding a driver to your mic needs your OK.": "Windows întreabă pentru că adăugarea unui driver la microfonul tău are nevoie de acordul tău.",
   "Without the driver, your sounds won't go through to Discord or games.": "Fără driver, sunetele tale nu ajung în Discord sau în jocuri.",
-  "Next: {name}": "Urmează: {name}",
   "See what plays next": "Vezi ce se redă în continuare",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Încă așteptăm să pornească {devices}. Celelalte dispozitive de sunet funcționează între timp.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Aduce Onion Board în față de oriunde, chiar și când e minimizat sau are fereastra închisă.",
@@ -6733,5 +6732,8 @@
   "● ON: a station is playing (only you hear it)": "● PORNIT: se aude un post (doar tu îl auzi)",
   "● ON: a station is playing, others hear it": "● PORNIT: se aude un post, îl aud și ceilalți",
   "Fade between songs": "Fade între melodii",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Când melodia următoare pornește singură (Urmează sau Redare automată pe Fără pauză), intră treptat în timp ce ultima se stinge. O melodie pe Repetă nu are niciodată fade."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Când melodia următoare pornește singură (Urmează sau Redare automată pe Fără pauză), intră treptat în timp ce ultima se stinge. O melodie pe Repetă nu are niciodată fade.",
+  "+{n} more": "+încă {n}",
+  "Nothing waiting": "Nimic în așteptare",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Dă clic dreapta pe un sunet și alege Redă următorul sau pornește o Redare automată. Ce urmează apare aici, în ordine."
 }

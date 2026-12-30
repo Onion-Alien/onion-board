@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Le Contrôle intelligent des applications (Smart App Control) de Windows a arrêté la configuration d'Onion Board (erreur {code}). Réessaie dans une minute. Si ça continue, utilise le câble virtuel : tu le choisis comme micro dans tes jeux et ton chat vocal.",
   "It asks because adding a driver to your mic needs your OK.": "Windows demande parce qu'ajouter un pilote à ton micro nécessite ton accord.",
   "Without the driver, your sounds won't go through to Discord or games.": "Sans le pilote, tes sons n'arriveront pas dans Discord ni dans les jeux.",
-  "Next: {name}": "Ensuite : {name}",
   "See what plays next": "Voir ce qui passe ensuite",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "On attend encore que {devices} démarre. Tes autres appareils audio marchent en attendant.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Met Onion Board au premier plan où que tu sois, même s'il est réduit ou si sa fenêtre est fermée.",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● ACTIF : une station joue (toi seul l'entends)",
   "● ON: a station is playing, others hear it": "● ACTIF : une station joue, les autres l'entendent",
   "Fade between songs": "Fondu entre les morceaux",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quand le morceau suivant démarre tout seul (À suivre, ou Lecture auto sur En continu), il monte doucement pendant que le précédent s'efface. Un morceau sur Répéter n'est jamais fondu."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quand le morceau suivant démarre tout seul (À suivre, ou Lecture auto sur En continu), il monte doucement pendant que le précédent s'efface. Un morceau sur Répéter n'est jamais fondu.",
+  "+{n} more": "+{n} de plus",
+  "Nothing waiting": "Rien en attente",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Fais un clic droit sur un son et choisis « Jouer ensuite », ou lance une Lecture auto. Ce qui passe ensuite s'affiche ici, dans l'ordre."
 }

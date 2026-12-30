@@ -228,7 +228,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/features/autoplay/model.py` | Autoplay settings, presets, sound selection and saved data |
 | `soundboard/features/autoplay/schedule.py` | Clock parsing, next scheduled time and allowed hours |
 | `soundboard/features/autoplay/runner.py` | Timer, events, playback and stop rules for running autoplays |
-| `soundboard/features/autoplay/coming.py` | the list of an autoplay's next sounds (Up next's pop-up), opened from its card or its chip |
+| `soundboard/features/autoplay/coming.py` | the list of an autoplay's next sounds (Up next's pop-up), opened from its card, and their rows in Up next itself |
 | `soundboard/features/autoplay/picture.py` | An autoplay's own picture: the tile on its card, its menu (a file, a link, remove) and the files it's kept in |
 | `soundboard/features/autoplay/soundpick.py` | Autoplay sound and category picker dialogs |
 | `soundboard/features/autoplay/card.py` | one autoplay's card: it opens in place with When, What and Rules, shows the countdown, and has Start / Stop and its menu |
@@ -660,7 +660,7 @@ problem reports can identify each source file without including its parent path.
 | `soundboard/ui/player/transportcontrol.py` | the main window's transport and what plays behind it (`MainWindow.transctl`): the play / pause / stop / seek row, the playing sound's picture as the board's background, a sound's video |
 | `soundboard/ui/player/playerbuild.py` | building the mini player and the mixer strip (`PlayerBuild`, a mixin `WindowBuilder` inherits) |
 | `soundboard/ui/player/playbackcontrol.py` | playing sounds in the main window (`MainWindow.playctl`): a pad played, queued or waiting its turn, the now-playing chips and Up next, Space, play / pause, stop, skip, seek, play the last one again, a random sound, the cue beep, the effects preview |
-| `soundboard/ui/player/upnext.py` | Up next above the pads: one chip with how many sounds wait, and its pop-up list (every name, a ✕ on each, Clear) |
+| `soundboard/ui/player/upnext.py` | Up next over the player, right of what's playing: the next sounds' names, as many as fit, and its pop-up list (every name, a ✕ on each, Clear) |
 
 ### Shared widgets
 

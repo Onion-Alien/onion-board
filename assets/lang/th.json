@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control ของ Windows หยุดการตั้งค่า Onion Board (ข้อผิดพลาด {code}) ลองอีกครั้งในอีกหนึ่งนาที ถ้ายังเกิดขึ้นอีก ให้ใช้สายเสมือน: เลือกมันเป็นไมค์ในเกมและแชตเสียงของคุณ",
   "It asks because adding a driver to your mic needs your OK.": "Windows ถามเพราะการเพิ่มไดรเวอร์ให้ไมค์ต้องได้รับอนุญาตจากคุณ",
   "Without the driver, your sounds won't go through to Discord or games.": "ถ้าไม่มีไดรเวอร์ เสียงของคุณจะไม่ไปถึง Discord หรือเกม",
-  "Next: {name}": "ถัดไป: {name}",
   "See what plays next": "ดูว่าจะเล่นอะไรต่อไป",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ยังรอให้ {devices} เริ่มทำงาน ระหว่างนี้อุปกรณ์เสียงอื่นของคุณยังใช้ได้",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "เรียก Onion Board ขึ้นมาด้านหน้าได้จากทุกที่ แม้จะย่อหน้าต่างไว้หรือปิดหน้าต่างไปแล้ว",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● เปิด: กำลังเล่นสถานี (คุณได้ยินคนเดียว)",
   "● ON: a station is playing, others hear it": "● เปิด: กำลังเล่นสถานี คนอื่นได้ยิน",
   "Fade between songs": "เฟดระหว่างเพลง",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "เมื่อเพลงถัดไปเริ่มเอง (ถัดไป หรือเล่นอัตโนมัติแบบเล่นต่อเนื่อง) เพลงนั้นจะค่อย ๆ ดังขึ้นขณะที่เพลงก่อนหน้าค่อย ๆ เบาลง เพลงที่เล่นซ้ำอยู่จะไม่เฟด"
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "เมื่อเพลงถัดไปเริ่มเอง (ถัดไป หรือเล่นอัตโนมัติแบบเล่นต่อเนื่อง) เพลงนั้นจะค่อย ๆ ดังขึ้นขณะที่เพลงก่อนหน้าค่อย ๆ เบาลง เพลงที่เล่นซ้ำอยู่จะไม่เฟด",
+  "+{n} more": "+อีก {n}",
+  "Nothing waiting": "ไม่มีเสียงที่รออยู่",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "คลิกขวาที่เสียงแล้วเลือก “เล่นถัดไป” หรือเริ่มเล่นอัตโนมัติ เสียงที่จะเล่นต่อไปจะแสดงที่นี่ตามลำดับ"
 }
