@@ -167,6 +167,52 @@ def test_an_mp3_is_indexed_once_it_plays_so_a_seek_far_in_is_instant(tmp_path, m
     assert not core._play.indexed
 
 
+def test_a_playing_song_is_read_in_big_blocks_ahead(tmp_path, monkeypatch):
+    """On a drive kept busy by other programs every read waits its turn. An MP3 read frame
+    by frame took ~80 reads for a second of song, and playing it cut out."""
+    from soundboard.sounds.decode import sfread
+    monkeypatch.setattr(stream._decoder, "wake", lambda: None)   # (decoded here)
+    p = song(tmp_path / "s.mp3", 60.0, fmt="MP3")
+    monkeypatch.setattr(sfread, "BLOCK", p.stat().st_size // 5)
+    core = stream.open_stream(meta_of(p))._core
+    core.decode(0)
+    f = core._play._f
+    assert f._blocks is not None   # not libsndfile's own small reads
+    reads = []
+    real = sfread.BlockFile._block
+
+    def counted(self, k):
+        if k not in self._blocks:
+            reads.append(k)
+        return real(self, k)
+    monkeypatch.setattr(sfread.BlockFile, "_block", counted)
+    for k in range(1, core.count):
+        core.ahead()       # the decoder does this whenever it's ahead...
+        n = len(reads)
+        core.decode(k)
+        assert len(reads) == n, k   # ...so no second waits for the drive
+    assert len(reads) <= 5          # the whole song: one read a block
+    core.close()
+    p.unlink()
+
+
+def test_the_decoder_reads_on_ahead_by_itself(tmp_path, monkeypatch):
+    from soundboard.sounds.decode import sfread
+    p = song(tmp_path / "s.mp3", 60.0, fmt="MP3")
+    monkeypatch.setattr(sfread, "BLOCK", p.stat().st_size // 10)
+    ahead = []
+    real = sfread.BlockFile.ahead
+    monkeypatch.setattr(sfread.BlockFile, "ahead", lambda self: (real(self), ahead.append(1)))
+    s = stream.open_stream(meta_of(p))
+    s.warm(0)
+    s.want("v", 0)
+    end = time.monotonic() + 10
+    while not ahead and time.monotonic() < end:
+        time.sleep(0.01)
+    assert ahead
+    s.close()
+
+
 def test_a_song_keeps_being_decoded_while_its_mp3_is_indexed(tmp_path, monkeypatch):
     """On a busy drive the index took longer than the seconds decoded ahead lasted, and
     the song went silent: what has to be decoded by now comes first, after each step."""

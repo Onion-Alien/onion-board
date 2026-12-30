@@ -223,8 +223,9 @@ class _Reader:
     else libsndfile reads every frame on the way: 0.1-0.25 s to the middle of a 30-minute
     MP3, seconds on a PC short of memory)."""
 
-    def __init__(self, plan: _Plan):
+    def __init__(self, plan: _Plan, playing: bool = False):
         self.plan = plan
+        self.playing = playing   # read in big blocks, ahead (sfread.BlockFile)
         self._f: SoundReader | None = None
         self.indexed = False   # (index: its MP3 read through once)
         self._index_at = 0     # ...so far, in the file's frames
@@ -242,7 +243,8 @@ class _Reader:
         if self.shut:
             raise OSError(errno.EBUSY, "its file is being changed", self.plan.path)
         if self._f is None:
-            self._f = SoundReader(self.plan.path)
+            open_ = SoundReader.in_blocks if self.playing else SoundReader
+            self._f = open_(self.plan.path)
         return self._f
 
     def index(self) -> None:
@@ -429,7 +431,7 @@ class _Core:
         self.underruns = 0
         self.said_under = 0   # underruns already logged
         self._failed = False
-        self._play = _Reader(plan)
+        self._play = _Reader(plan, playing=True)
         self._play_it: Generator[tuple[int, np.ndarray], None, None] | None = None
         self._play_next = -1
         self._play_lock = threading.Lock()
@@ -618,6 +620,14 @@ class _Core:
         with self._read_lock:
             self._end_read()
 
+    def ahead(self) -> None:
+        """Nothing to decode for now: the next of the playing file read in, while the
+        seconds decoded ahead still last."""
+        with self._play_lock:
+            f = self._play._f
+            if f is not None:
+                f.ahead()
+
     def index(self) -> None:
         """Nothing to decode for now: a step of the playing file's seek index
         (_Reader.index)."""
@@ -755,7 +765,10 @@ class _Decoder:
                     job = c.next_job()
                     if job is not None and (best is None or job[0] < best[0]):
                         best = (job[0], c, job[1])
-                if best is None:   # every stream is ahead: time to index their files
+                if best is None:   # every stream is ahead: time to read on in their files,
+                    for c in cores:   # and to index them
+                        if c.want or c.read_at >= 0:
+                            c.ahead()
                     todo = [c for c in cores if (c.want or c.read_at >= 0) and c.to_index]
                     for c in todo[:1]:
                         c.index()
