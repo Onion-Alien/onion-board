@@ -6,7 +6,7 @@ from contextlib import nullcontext
 
 import pytest
 
-from soundboard.online.youtube import ytdl, ytworker
+from soundboard.online.youtube import ytdl, ytfetch, ytworker
 
 
 @pytest.fixture
@@ -103,6 +103,50 @@ def test_no_helper_means_it_runs_here(monkeypatch):
     import test_ytdl
     test_ytdl.fake_yt_dlp(monkeypatch, {"title": "Here", "duration": 2})
     assert ytdl.probe("https://youtu.be/x") == ("Here", 2.0)
+
+
+def _downloads_in(monkeypatch, folder, run):
+    """Downloads go through `run`, the helper's; `folder` is their temp folder."""
+    monkeypatch.setattr(ytworker, "enabled", True)
+    monkeypatch.setattr(ytworker, "run", run)
+    monkeypatch.setattr(ytfetch, "temp_folder", lambda: folder)
+    folder.mkdir()
+
+
+def test_a_download_by_the_helper_never_loads_yt_dlp_in_the_app(monkeypatch, tmp_path):
+    folder = tmp_path / "dl"
+
+    def run(op, url, opts, *a, **kw):
+        assert op == "download"
+        assert ytfetch._lock._users == 1   # an update can't swap yt-dlp meanwhile
+        (folder / "x.m4a").write_bytes(b"sound")
+        return {"id": "x", "title": "Boom", "duration": 4}, str(folder / "x.m4a")
+    _downloads_in(monkeypatch, folder, run)
+    monkeypatch.setattr(ytfetch, "_ydl", lambda: pytest.fail("yt-dlp loaded in the app"))
+    path, title = ytdl._download("https://youtu.be/x", None, None)
+    assert (path, title) == (folder / "x.m4a", "Boom")
+    assert ytfetch._lock._users == 0
+
+
+def test_a_download_with_no_helper_is_done_in_the_app(monkeypatch, tmp_path):
+    folder, asked = tmp_path / "dl", []
+
+    def run(*a, **kw):
+        asked.append(a)
+        raise ytworker.Unavailable("no helper")
+    _downloads_in(monkeypatch, folder, run)
+    here = object()
+    monkeypatch.setattr(ytfetch, "_ydl", lambda: nullcontext(here))
+    real = ytfetch._run
+
+    def in_app(yt_dlp, url, dest, *a):
+        if yt_dlp is None:
+            return real(yt_dlp, url, dest, *a)
+        assert yt_dlp is here and not folder.exists()   # the helper's try left nothing
+        return dest / "x.m4a", "Here"
+    monkeypatch.setattr(ytfetch, "_run", in_app)
+    assert ytdl._download("https://youtu.be/x", None, None) == (folder / "x.m4a", "Here")
+    assert len(asked) == 1
 
 
 class _Conn:
