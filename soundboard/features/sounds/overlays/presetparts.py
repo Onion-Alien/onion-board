@@ -28,14 +28,15 @@ if TYPE_CHECKING:
 
 def _swatch(colour: str, ticked: bool = False, gap: int = 0) -> QIcon:
     """A round dot of `colour`, with an edge (black on a dark button, white on a light one
-    didn't show); `ticked`: a check mark on it; `gap`: room after it, before a button's
-    words."""
+    didn't show); `ticked`: a check mark on it; `gap`: room between it and a
+    button's words."""
     icon = QIcon()
     pm = QPixmap(32 + 2 * gap, 32)
     pm.setDevicePixelRatio(2)
     pm.fill(Qt.GlobalColor.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.translate(icons.lead(gap), 0)
     p.setPen(QPen(QColor(theme.T["muted"]), 1))
     p.setBrush(QColor(colour))
     p.drawEllipse(QRectF(1.5, 1.5, 13, 13))
