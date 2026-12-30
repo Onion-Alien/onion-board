@@ -96,6 +96,9 @@ _WHITE_DIM, _WHITE_MUTED = QColor(255, 255, 255, 170), QColor(255, 255, 255, 200
 
 
 _ERROR_ON_PIC = QColor("#ff6b6b")
+# a pad's words keep to their side, in Arabic too (Qt would swap the two)
+_LEFT, _RIGHT = (side | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
+                 for side in (Qt.AlignmentFlag.AlignLeft, Qt.AlignmentFlag.AlignRight))
 
 
 SIDE = 10            # a card's words start and end this far in from its sides...
@@ -626,8 +629,15 @@ class Pad(QAbstractButton):
         finally:
             p.end()
 
+    def _names_own_way(self, p: QPainter):
+        """In Arabic a pad keeps its arrangement (name on the left, length on the right), but
+        its words are read the way their own letters are: "Boo!", not "!Boo"."""
+        if self.isRightToLeft():
+            p.setLayoutDirection(Qt.LayoutDirection.LayoutDirectionAuto)
+
     def _paint_card(self, p: QPainter):
         snap_to_pixels(p)
+        self._names_own_way(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = QRectF(self.rect()).adjusted(padlook.EDGE, padlook.EDGE, -padlook.EDGE,
                                          -padlook.EDGE)
@@ -848,6 +858,7 @@ class Pad(QAbstractButton):
             p.end()
 
     def _paint_slim_body(self, p: QPainter):
+        self._names_own_way(p)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         C = pad_colours()
@@ -926,11 +937,10 @@ class Pad(QAbstractButton):
                                rc, None)
             p.setPen(rc)
             p.drawText(QRectF(r.left(), r.top(), text_end - r.left(), r.height()),
-                       Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, right)
+                       _RIGHT, right)
         else:
             p.setPen(rc)
-            p.drawText(r.adjusted(0, 0, -9, 0), Qt.AlignmentFlag.AlignRight
-                       | Qt.AlignmentFlag.AlignVCenter, right)
+            p.drawText(r.adjusted(0, 0, -9, 0), _RIGHT, right)
             if right == "":
                 _paint_pause(p, r.right() - 9, r.center().y(), fm.capHeight(), rc)
         hk = _badge_text(self.meta.hotkey)
@@ -950,13 +960,13 @@ class Pad(QAbstractButton):
             w = max(fm.horizontalAdvance(num), fm.horizontalAdvance("#000"))
             p.setPen(C["muted"])
             p.drawText(QRectF(r.left() + words, r.top(), w, r.height()),
-                       Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, num)
+                       _LEFT, num)
             words += w + 6
         f.setWeight(QFont.Weight.DemiBold)
         p.setFont(f)
         text_r = r.adjusted(words, 0, -14 - rw, 0)
         p.setPen(C["text_hi"] if self.look == "ready" else C["muted"])
-        p.drawText(text_r, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+        p.drawText(text_r, _LEFT,
                    p.fontMetrics().elidedText(self.meta.name, Qt.TextElideMode.ElideRight,
                                               int(text_r.width())))
 

@@ -11,6 +11,13 @@ from __future__ import annotations
 import html
 
 
+def isolated(text: str) -> str:
+    """Text in another script kept apart from the words around it, and read its own way:
+    in a right-to-left line "Boo!" came out as "!Boo", and an Arabic name turned a whole
+    left-to-right line around."""
+    return f"\u2068{text}\u2069"
+
+
 def plain_tip(text: str) -> str:
     """`text` as rich text that says exactly `text` (a tooltip or QMessageBox.question
     has no plain-text switch): escaped, in a paragraph, its line breaks kept."""

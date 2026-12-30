@@ -7,6 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QStyle, QStyleOptionComboBox, QStylePainter
 
 from engine.playback.devicelist import copy_of
+from soundboard.ui.kit.plaintext import isolated
 
 LIST_MAX = 480   # the open list grows to whole names, up to this wide
 
@@ -36,23 +37,32 @@ class CutCombo(QComboBox):
         super().showPopup()
 
     def paintEvent(self, e):
-        p = QStylePainter(self)
-        opt = QStyleOptionComboBox()
-        self.initStyleOption(opt)
-        p.drawComplexControl(QStyle.ComplexControl.CC_ComboBox, opt)
         if self._whole:
             # here, not on a signal: device lists are filled with the signals blocked
             tip = self.currentText() or self.placeholderText()
             if self.toolTip() != tip:
                 self.setToolTip(tip)
-        if self.currentIndex() < 0 and self.placeholderText():
-            # (what QComboBox does: the hint in the placeholder colour)
-            opt.palette.setBrush(QPalette.ColorRole.ButtonText,
-                                 opt.palette.brush(QPalette.ColorRole.PlaceholderText))
-            opt.currentText = self.placeholderText()
-        room = self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
-                                           QStyle.SubControl.SC_ComboBoxEditField, self).width()
+        paint_box(self, self._cut)
+
+
+def paint_box(box: QComboBox, cut=None) -> None:
+    """What QComboBox paints, its choice cut by `cut(text, room)`. In a right-to-left app the
+    choice, often a name somebody typed, is still read its own way ("Boo!", not "!Boo")."""
+    p = QStylePainter(box)
+    opt = QStyleOptionComboBox()
+    box.initStyleOption(opt)
+    p.drawComplexControl(QStyle.ComplexControl.CC_ComboBox, opt)
+    if box.currentIndex() < 0 and box.placeholderText():
+        # (what QComboBox does: the hint in the placeholder colour)
+        opt.palette.setBrush(QPalette.ColorRole.ButtonText,
+                             opt.palette.brush(QPalette.ColorRole.PlaceholderText))
+        opt.currentText = box.placeholderText()
+    if cut is not None:
+        room = box.style().subControlRect(QStyle.ComplexControl.CC_ComboBox, opt,
+                                          QStyle.SubControl.SC_ComboBoxEditField, box).width()
         if not opt.currentIcon.isNull():
             room -= opt.iconSize.width() + 4   # (the style's gap after the icon)
-        opt.currentText = self._cut(opt.currentText, room)
-        p.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, opt)
+        opt.currentText = cut(opt.currentText, room)
+    if box.isRightToLeft():
+        opt.currentText = isolated(opt.currentText)
+    p.drawControl(QStyle.ControlElement.CE_ComboBoxLabel, opt)
