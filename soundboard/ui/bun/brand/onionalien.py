@@ -299,7 +299,8 @@ class AlienNote(QWidget):
 
     def mousePressEvent(self, ev):
         self.finish()
-        if ev.position().x() <= self._alien_w():
+        him = self.alien_rect()
+        if him.left() <= ev.position().x() <= him.right():
             self.poke()
 
     # -- the easter egg
@@ -345,7 +346,10 @@ class AlienNote(QWidget):
         self.set_tear_ms(float(self._tear_clock.elapsed()))
 
     def alien_rect(self) -> QRectF:
-        return QRectF(0, (self.height() - self.ALIEN_H) / 2, self._alien_w(), self.ALIEN_H)
+        """His spot: the side the app is read from (Arabic: the right)."""
+        aw = self._alien_w()
+        x = self.width() - aw if self.isRightToLeft() else 0
+        return QRectF(x, (self.height() - self.ALIEN_H) / 2, aw, self.ALIEN_H)
 
     def eat_window(self) -> OnionGulp | None:
         win = self.window()
@@ -452,12 +456,11 @@ class AlienNote(QWidget):
         t = theme.tokens()
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        aw = self._alien_w()
-        ay = (self.height() - self.ALIEN_H) / 2
+        him = self.alien_rect()
         # his mouth flaps open and shut as each letter comes out
         talk = 1.0 if not self.typing else (0.0 if self.shown % 4 < 2 else 0.85)
         if not self.hidden_alien:
-            draw_alien(p, QRectF(0, ay, aw, self.ALIEN_H), talk, self.tears())
+            draw_alien(p, him, talk, self.tears())
 
         tw = self._text_w(self.width())
         bw, bh = tw + 2 * (self.PAD_S + self.EDGE_S), self._box_h(tw)
@@ -465,23 +468,25 @@ class AlienNote(QWidget):
         img.fill(Qt.GlobalColor.transparent)
         q = QPainter(img)
         edge, fill = QColor(t["accent"]), QColor(t["field"])
-        e, x0 = self.EDGE_S, self.TAIL_S
+        rtl = self.isRightToLeft()   # (he's on the right, so the tail is too)
+        e, x0 = self.EDGE_S, 0 if rtl else self.TAIL_S
         # the box: a thick border with the corners stepped in, the fill inside it
         q.fillRect(x0 + e, 0, bw - 2 * e, bh, edge)
         q.fillRect(x0, e, bw, bh - 2 * e, edge)
         q.fillRect(x0 + e // 2, e // 2, bw - e, bh - e, edge)
         q.fillRect(x0 + e + 1, e, bw - 2 * e - 2, bh - 2 * e, fill)
         q.fillRect(x0 + e, e + 1, bw - 2 * e, bh - 2 * e - 2, fill)
-        # the tail: a solid stepped point out of the left side, at his mouth's
+        # the tail: a solid stepped point out of the side he's on, at his mouth's
         # height, opening into the box (its border cut away where they meet)
-        mouth = (ay + self.ALIEN_H * 87 / H - (self.height() - bh * self.PIX) / 2) / self.PIX
+        mouth = (him.top() + self.ALIEN_H * 87 / H - (self.height() - bh * self.PIX) / 2) / self.PIX
         my = int(max(e + 6, min(bh - e - 7, mouth)))
         for i in range(self.TAIL_S):
-            x = x0 - 1 - i
+            x = bw + i if rtl else x0 - 1 - i
             half = (self.TAIL_S - i) // 2   # narrower towards the point
             q.fillRect(x, my - half - e, 1, 2 * half + 2 * e, edge)
             q.fillRect(x, my - half, 1, 2 * half, fill)
-        q.fillRect(x0, my - self.TAIL_S // 2, e + 1, 2 * (self.TAIL_S // 2), fill)
+        q.fillRect(bw - e - 1 if rtl else x0, my - self.TAIL_S // 2, e + 1,
+                   2 * (self.TAIL_S // 2), fill)
         # the letters typed so far, in the theme's highlight colour; the line being
         # typed is cut off where it's got to
         q.setPen(QColor(t["accent_link"]))
@@ -508,7 +513,8 @@ class AlienNote(QWidget):
         q.end()
         # blown up with no smoothing: every small pixel a PIX x PIX block
         p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
-        left = aw + self.GAP
+        left = (him.left() - self.GAP - img.width() * self.PIX if rtl
+                else him.right() + self.GAP)
         top = (self.height() - bh * self.PIX) / 2
         p.drawImage(QRectF(left, round(top), img.width() * self.PIX, bh * self.PIX), img)
         p.end()
