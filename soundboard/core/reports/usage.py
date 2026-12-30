@@ -97,9 +97,9 @@ from threading import Lock
 from soundboard import __version__, i18n
 from soundboard.core.community import achievements, enjoy
 from soundboard.core.reports import usageevents
-from soundboard.core.reports.usageevents import (DAILY, event, FEATURE_ON, FEATURE_USED, merged,  # noqa: F401  (usage.X keeps working)
-                                                 older, place, RUN, RUN_READY, set_context, TAB,
-                                                 TIMING)
+from soundboard.core.reports.usageevents import (CLOSING, DAILY, event, FEATURE_ON,  # noqa: F401  (usage.X keeps working)
+                                                 FEATURE_USED, merged, older, place, RUN, RUN_READY,
+                                                 set_context, TAB, TIMING)
 from soundboard.core.runtime import quitclock
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagereports import (ALL_HELD_MARK, BUSY, GC_SWEEP_MARK,  # noqa: F401  (usage.X keeps working)
@@ -414,6 +414,7 @@ def remember(cfg) -> None:
         _ones.clear()
         cfg.stats_used, cfg.stats_pending, cfg.stats_tabs = [], [], []
         cfg.stats_events, cfg.stats_use_counts, cfg.stats_unsent = [], {}, []
+        cfg.stats_on_said = []
         cfg.stats_problems_seen = max(cfg.stats_problems_seen or 0, time.time())
         return
     _keep_ones(cfg)
@@ -1250,6 +1251,7 @@ def maybe_send(cfg, on_sent=None, one: dict | None = None, app_dir: Path | None 
     daily = bool(base) and base[0]["name"] == DAILY
     tabs = [e["attrs"]["tab"] for e in base if e["name"] == TAB]
     uses = {e["attrs"]["feature"]: e.get("count", 1) for e in base if e["name"] == FEATURE_USED}
+    on = [e["attrs"]["feature"] for e in base if e["name"] == FEATURE_ON]
     plays = total_plays(cfg)
     opened = cfg.stats_open_s or 0
     launches = cfg.stats_launches or 0
@@ -1267,6 +1269,7 @@ def maybe_send(cfg, on_sent=None, one: dict | None = None, app_dir: Path | None 
             cfg.stats_sent = now
             cfg.stats_tabs = [t for t in cfg.stats_tabs if t not in tabs]
             _forget_uses(cfg, uses)
+            cfg.stats_on_said = on
             cfg.stats_plays = plays
             cfg.stats_open_s = max(0.0, (cfg.stats_open_s or 0) - opened)   # since then
             cfg.stats_launches = max(0, (cfg.stats_launches or 0) - launches)
@@ -1339,11 +1342,15 @@ QUIT_WAIT_S = 2.0   # the longest a quit waits for at_quit's send (it runs while
 def at_quit(cfg, app_dir: Path | None = None):
     """At a real quit: what's waiting for the next count, sent now, so the last day
     someone used the app isn't lost when they never start it again (or closed it
-    within a minute of starting). Only the events the next count would carry anyway:
-    the features used (not features_now, which the daily count adds), the tabs opened and
-    the one-off and problem events waiting, and the first-start event when the app is
-    closed before its first daily count. Never the daily count
-    itself or its buckets, and nothing when nothing waits.
+    within a minute of starting): the features used, the tabs opened, the one-off and
+    problem events waiting, and the first-start event when the app is closed before its
+    first daily count. Nothing when nothing waits, and never the daily count itself.
+
+    With those, a `closing` event: the daily event's picture (about()) as it is now, and
+    the features set up since that one (cfg.stats_on_said: said already). The daily count
+    goes a minute into the day's first start, so for someone new it says no sounds and
+    nothing set up, and many never send another. Its `played`, `open`, `downloads` and
+    `launches` are since the last daily count, and the next one has them again.
 
     What goes moves from cfg's counts to cfg.stats_unsent here, as the message it will be
     sent as. Returns None when nothing goes, else the send: save cfg, then start() it, and
@@ -1373,6 +1380,12 @@ def at_quit(cfg, app_dir: Path | None = None):
                *(event(FEATURE_USED, at=now, count=n, feature=k) for k, n in uses.items()),
                *(event(TAB, at=now, tab=t) for t in tabs), *extra]
     if payload and len(_unsent(cfg)) < MAX_UNSENT:   # else they stay counted for later
+        attrs, on = about(cfg, now)
+        said = cfg.stats_on_said if isinstance(cfg.stats_on_said, list) else []
+        new = [k for k in FEATURES if k in on and k not in uses and k not in said]
+        payload += [event(CLOSING, at=now, **attrs),
+                    *(event(FEATURE_ON, at=now, feature=k) for k in new)]
+        cfg.stats_on_said = [*said, *new]
         cfg.stats_unsent = [*_unsent(cfg), *_messages(payload, **_tagged(cfg))]
         _forget_uses(cfg, uses)
         cfg.stats_tabs = [k for k in cfg.stats_tabs if k not in tabs]
