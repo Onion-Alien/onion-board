@@ -1601,6 +1601,8 @@ def _chinese_downloaded(sp):
     (d / "voice" / translation.VOICE_FILE).write_bytes(b"x")
     (d / "voice" / (translation.VOICE_FILE + ".json")).write_text('{"dataset": "huayan"}')
     assert zh.installed
+    sp._ready.clear()                                 # (as a finished download does)
+    sp._rest.clear()
     sp.voices_need = ""                                # and the AI voices add-on reads it
 
 
