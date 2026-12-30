@@ -62,8 +62,8 @@ def test_why_remote_control_is_off_is_said_in_the_apps_language(qapp, german):
     (True, "● AN: ein Sender läuft, andere hören ihn"),
     (False, "● AN: ein Sender läuft (nur du hörst ihn)")])
 def test_the_radio_tabs_tip_is_in_the_apps_language(german, sent, said):
-    from soundboard.features.radio.radiopanel import 
-    assert .live_tip(SimpleNamespace(engine=SimpleNamespace(radio_live=sent))) == said
+    from soundboard.features.radio.radiopanel import RadioTab
+    assert RadioTab.live_tip(SimpleNamespace(engine=SimpleNamespace(radio_live=sent))) == said
 
 
 def test_a_helper_that_ended_is_said_in_the_apps_language_and_logged_in_english(german, caplog):
