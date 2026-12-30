@@ -2372,3 +2372,37 @@ def test_resume_command_finds_source_entry_point(monkeypatch):
     assert cablestep.launch_command().endswith(f' "{entry}"')
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert cablestep.launch_command() == f'"{sys.executable}"'
+
+
+@pytest.mark.parametrize("processor_name", ["arm64", "x64"])
+def test_offline_mode_with_no_cable_says_what_works_on_this_pc(wizard, devices, monkeypatch,
+                                                               processor_name):
+    """Offline mode can't download the cable. The driver is the way out, except on an ARM PC,
+    where it can't work: there it's Offline mode off, or the cable installed by hand."""
+    from engine.mic import directmic, micring, processor
+    from soundboard.online.network import net
+    w, wiz = wizard
+    monkeypatch.setattr(processor, "native", lambda: processor_name)
+    monkeypatch.setattr(micring, "effect_ever_ran", lambda path=None: False)
+    monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
+    devices["cable"] = False
+    w.cfg.route, w.cfg.main_device = "cable", None
+    wiz.go(wiz.send_index)
+    net.configure_features([], True)
+    wiz.recheck_cable(rescan=False)
+    said = wiz.cable_status.text()
+    assert "Offline mode is on" in said
+    assert wiz.btn_cable.isHidden() and not wiz.btn_recheck.isHidden()
+    if processor_name == "x64":
+        assert "Install the driver on your mic instead" in said
+        return
+    assert "driver" not in said.lower()
+    assert "Switch Offline mode off" in said and "vb-audio.com/Cable" in said
+    assert "Check again" in said and "Check again" in wiz.btn_recheck.text()
+    net.configure_features([], False)      # the first way: the install button is back
+    wiz.recheck_cable(rescan=False)
+    assert not wiz.btn_cable.isHidden() and wiz.btn_cable.isEnabled()
+    net.configure_features([], True)       # the second: installed by hand, still offline
+    devices["cable"] = True
+    wiz.recheck_cable(rescan=False)
+    assert wiz.cable_ok() and "connected" in wiz.cable_status.text()

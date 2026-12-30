@@ -6420,5 +6420,6 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Ulanzi 上的按鍵。</b>同一個外掛檔案也能在 <a href='{url}'>Taurilanzi</a> 裡使用，這是一款適用於 Ulanzi D200 和 D200X 的免費應用程式（不是我們做的）。在那裡點選 <b>Install plugin → Install by hand → Install from a file</b> 並選擇該檔案。然後點選一個空按鍵，選擇 <b>Onion Board → Play sound</b>。Ulanzi 自家的應用程式 Ulanzi Studio 無法開啟它。",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "用的是 Ulanzi？同一個檔案也能在免費應用程式 <a href='{url}'>Taurilanzi</a> 裡使用。在那裡點選 <b>Install plugin → Install by hand → Install from a file</b>。",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} 目前很忙。請過幾分鐘再試，或在上方選擇其他 AI 服務。",
-  "{name} is busy. Still trying…": "{name} 忙碌中，仍在嘗試…"
+  "{name} is busy. Still trying…": "{name} 忙碌中，仍在嘗試…",
+  "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>尚未安裝。</b>離線模式已開啟，所以這裡無法下載。請關閉離線模式，或自己從 vb-audio.com/Cable 安裝音源線。然後點擊<b>再檢查一次</b>。"
 }

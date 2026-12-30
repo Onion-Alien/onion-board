@@ -683,10 +683,15 @@ class CableStep(WizardStep):
             self.btn_recheck.show()   # for after installing it by hand
             if net.offline():   # Offline mode: no dead button, and the way that works
                 self.btn_cable.hide()
-                self.cable_status.setText(_(
-                    "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it "
-                    "can't be downloaded here. Install the driver on your mic instead: it "
-                    "needs no download.", colour=_bad()))
+                self.cable_status.setText(
+                    _("<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it "
+                      "can't be downloaded here. Switch Offline mode off, or install the cable "
+                      "yourself from vb-audio.com/Cable. Then click <b>Check again</b>.",
+                      colour=_bad())
+                    if no_driver else
+                    _("<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it "
+                      "can't be downloaded here. Install the driver on your mic instead: it "
+                      "needs no download.", colour=_bad()))
         self._update_next()
         QTimer.singleShot(SETTLE_MS, self, self._settle_size)   # a shorter state: no band
 
