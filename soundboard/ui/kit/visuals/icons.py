@@ -59,14 +59,16 @@ class SharpEngine(QIconEngine):
     which blurs thin lines. This draws each size the first time it's needed, once.
     `draw(px, mode, state)` returns a `px`-pixel square QPixmap. `pad`: empty pixels
     after it, so a button's words sit TEXT_GAP from its icon (Qt's own gap is 4 px).
+    `rtl`: the words are on its left (Arabic), so the empty pixels go there.
     `uniform`: the picture looks the same in every mode and state (a photo), so it's
     drawn and kept once per size, not once per size, mode and state."""
 
-    def __init__(self, draw, pad: int = 0, uniform: bool = False):
+    def __init__(self, draw, pad: int = 0, uniform: bool = False, rtl: bool = False):
         super().__init__()
         self._draw = draw
         self._pad = pad
         self._uniform = uniform
+        self._rtl = rtl
         self._made: dict[tuple, QPixmap] = {}
         self._padded: dict[tuple, QPixmap] = {}   # _made's key + (side, scale): with the pad
 
@@ -95,7 +97,7 @@ class SharpEngine(QIconEngine):
             wide = QPixmap(round((side + self._pad) * scale), pm.height())
             wide.fill(Qt.GlobalColor.transparent)
             p = QPainter(wide)
-            p.drawPixmap(0, 0, pm)
+            p.drawPixmap(wide.width() - pm.width() if self._rtl else 0, 0, pm)
             p.end()
             wide.setDevicePixelRatio(scale)
             self._padded[key] = wide
@@ -119,7 +121,7 @@ class SharpEngine(QIconEngine):
         # a copy (QIcon detaching, e.g. on addPixmap, which this engine ignores): Qt
         # deletes it, but PySide drops the Python side as soon as this returns, so
         # keep it here (rare: the app never adds pixmaps to these icons)
-        c = SharpEngine(self._draw, self._pad, self._uniform)
+        c = SharpEngine(self._draw, self._pad, self._uniform, self._rtl)
         _clones.append(c)
         return c
 
@@ -165,7 +167,7 @@ def reading(name: str) -> str:
 
 
 def icon(name: str, color: str | None = None, checked_color: str | None = None,
-         selected: str = "accent", pad: int = 0) -> QIcon:
+         selected: str = "accent", pad: int = 0, rtl: bool = False) -> QIcon:
     """`color`/`checked_color` are theme token names (e.g. "text", "on_accent") or
     literal colours ("#ff4d4f"). `selected` colours the current tab / a highlighted
     list item (accent, not Qt's washed-out tint). An arrow points the way the app reads
@@ -175,7 +177,7 @@ def icon(name: str, color: str | None = None, checked_color: str | None = None,
     on = resolve(checked_color or "on_accent")
     sel = resolve(selected)
     muted = resolve("muted")
-    key = (name, normal, on, sel, pad)
+    key = (name, normal, on, sel, pad, rtl)
     if key not in _cache:
         def draw(px, mode, state):
             if mode == QIcon.Mode.Disabled:
@@ -187,7 +189,7 @@ def icon(name: str, color: str | None = None, checked_color: str | None = None,
             else:
                 col = normal
             return pixmap(name, px, col)
-        _cache[key] = QIcon(SharpEngine(draw, pad))
+        _cache[key] = QIcon(SharpEngine(draw, pad, rtl=rtl))
     return _cache[key]
 
 
@@ -207,6 +209,16 @@ _applied: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()   # -> (name, 
 
 # icon to words on a button, the same everywhere (DESIGN.md: 6-8 px); Qt puts 4 px
 TEXT_GAP = 8
+
+
+def lead(gap: int) -> int:
+    """How far in from the left a button's picture starts when `gap` empty pixels are
+    drawn with it as room for the words: 0, or in a right-to-left app (Arabic) `gap`, as
+    the words are on its left. The app's side, not the button's own: one turned round (the
+    set-up guide's Next) is then its left-to-right self in a mirror too."""
+    return gap if QGuiApplication.isRightToLeft() else 0
+
+
 _tabs: list[tuple[weakref.ref, int, str, str | None, bool]] = []
 
 
@@ -233,7 +245,8 @@ def redraw(widget) -> bool:
     if (e := _applied.get(widget)) is None:
         return False
     name, color, checked, pad = e
-    widget.setIcon(icon(name, "muted" if widget.property("busy") else color, checked, pad=pad))
+    widget.setIcon(icon(name, "muted" if widget.property("busy") else color, checked, pad=pad,
+                        rtl=lead(pad) > 0))
     return True
 
 
