@@ -155,8 +155,9 @@ def isolate(conf: dict):
     # Exercise the same engine on its null device, as the playback tests do.
     real_open = nativeengine.NativeEngine.open
 
-    def open_null(engine, lane, name, null=False):
-        return real_open(engine, lane, name, null=True)
+    # (`which`: whatever else the engine says about the device, e.g. its Windows id)
+    def open_null(engine, lane, name, null=False, **which):
+        return real_open(engine, lane, name, null=True, **which)
 
     nativeengine.NativeEngine.open = open_null
     # the device rescan: nothing to do. _terminate still clears the count, or
@@ -251,6 +252,27 @@ def isolate(conf: dict):
                 stand_in_screen(module)
         sys.meta_path.insert(0, _PatchOnImport("screenwatch", screen))
     return state
+
+
+OUTPUTS = ("main", "mon")   # the outputs write_config picks a device for
+
+
+def open_outputs(engine) -> list[str]:
+    """The outputs whose native lane is open and playing (on the null device)."""
+    from engine.playback.nativeengine import LANES
+    nat = engine.native
+    return [] if nat is None else [k for k, lane in LANES.items()
+                                   if nat.is_open(lane) and nat.alive(lane)]
+
+
+def closed_problem(engine) -> str | None:
+    """What to report when an output the run needs isn't open: with one closed the app
+    mixes nothing for it, and every number after that is too low."""
+    shut = [k for k in OUTPUTS if k not in open_outputs(engine)]
+    if not shut:
+        return None
+    return (f"outputs not open: {', '.join(shut)} ({dict(engine.errors) or 'no reason given'}); "
+            "the numbers of this run don't count")
 
 
 def write_config(conf: dict):
@@ -539,6 +561,8 @@ class Child:
             eng = getattr(self.w, "engine", None)
             if eng is not None and hasattr(eng, "xruns"):
                 d["engine_xruns"] = sum(eng.xruns.values())
+            if eng is not None:
+                d["outputs_open"] = open_outputs(eng)
             d["qobjects"] = len(self.w.findChildren(QObject))
             d["active_timers"] = sum(1 for t in self.w.findChildren(QTimer) if t.isActive())
         d["widgets"] = len(QApplication.allWidgets())
@@ -662,6 +686,10 @@ class Child:
         self.run_for(0.3)
         link.mark("ready", loaded=loaded, sounds=len(w.cfg.sounds),
                   watch=w.triggers.panel is not None)
+        self.run_until(lambda: closed_problem(w.engine) is None, 10)
+        problem = closed_problem(w.engine)
+        if problem:
+            link.send("error", text=problem)
 
     def _park_windows_off_screen(self):
         """Real-window run: every window, dialogs too, opens far left of every monitor
