@@ -1065,6 +1065,18 @@ def _unsent(cfg) -> list[dict]:
     return [m for m in have if isinstance(m, dict) and isinstance(m.get("events"), list)]
 
 
+_switched_off = 0   # how often Count me in went off since the app started
+
+
+def switched_off() -> None:
+    """Count me in was just unticked: a send on its way stops before its next message, for
+    good (ticked again meanwhile too). net only hears of it once the opt-out has gone, so
+    it can't stop them itself. Call it on the thread that owns cfg."""
+    global _switched_off
+    _switched_off += 1
+    _ones.clear()
+
+
 class _Sending:
     """Messages on their way, on a thread of their own: `waiting` (from cfg.stats_unsent)
     first, then the new ones `build()` makes there. The thread never touches cfg: settle()
@@ -1075,6 +1087,7 @@ class _Sending:
         self.cfg, self.waiting, self.timeout = cfg, waiting, timeout
         self.build, self.clear = build, clear   # clear(): take what build() took out of cfg
         self.on_done = on_done
+        self.began = _switched_off
         self.new: list[dict] = []
         self.taken: list[dict] = []    # the counter said yes
         self.unsure = False            # the last one may have arrived
@@ -1100,8 +1113,14 @@ class _Sending:
         if self.on_done and (self.taken or self.refused or self.unsure):
             self.on_done(self.settle)
 
+    def _dropped(self) -> bool:
+        """Count me in went off since this began: nothing more of it goes, now or later."""
+        return self.began != _switched_off
+
     def _all(self, messages: list[dict]) -> bool:
         for m in messages:
+            if self._dropped() or not net.allowed(FEATURE):
+                return False
             # without a run ID (feedback) one that came again couldn't be told from a new
             # one: it's gone from when it's sent, unless it surely didn't arrive
             once = not m.get("run")
@@ -1144,7 +1163,8 @@ class _Sending:
                 self.cleared = True
                 if self.clear is not None:
                     self.clear()
-                cfg.stats_unsent = [*_unsent(cfg), *left]
+                if not self._dropped():
+                    cfg.stats_unsent = [*_unsent(cfg), *left]
         cfg.stats_unsent = _without(cfg.stats_unsent, [*taken, *self.refused])
 
 
