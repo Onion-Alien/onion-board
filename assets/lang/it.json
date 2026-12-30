@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Il Controllo intelligente delle app (Smart App Control) di Windows ha fermato la configurazione di Onion Board (errore {code}). Riprova tra un minuto. Se continua a succedere, usa il cavo virtuale: lo scegli come microfono nei giochi e nella chat vocale.",
   "It asks because adding a driver to your mic needs your OK.": "Lo chiede perché aggiungere un driver al tuo microfono richiede il tuo permesso.",
   "Without the driver, your sounds won't go through to Discord or games.": "Senza il driver, i tuoi suoni non arriveranno a Discord né ai giochi.",
-  "Next: {name}": "Prossimo: {name}",
   "See what plays next": "Guarda cosa parte dopo",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Stiamo ancora aspettando l'avvio di {devices}. Gli altri tuoi dispositivi audio intanto funzionano.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Porta Onion Board in primo piano ovunque ti trovi, anche se è ridotto a icona o la sua finestra è chiusa.",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● ATTIVO: una stazione è in riproduzione (la senti solo tu)",
   "● ON: a station is playing, others hear it": "● ATTIVO: una stazione è in riproduzione, gli altri la sentono",
   "Fade between songs": "Dissolvenza tra i brani",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando il brano successivo parte da solo (Prossimo, o Riproduzione auto su Senza pause), entra piano piano mentre quello prima sfuma. Un brano su Ripeti non sfuma mai."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando il brano successivo parte da solo (Prossimo, o Riproduzione auto su Senza pause), entra piano piano mentre quello prima sfuma. Un brano su Ripeti non sfuma mai.",
+  "+{n} more": "+{n} altri",
+  "Nothing waiting": "Niente in attesa",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Fai clic destro su un suono e scegli Suona dopo, o avvia una Riproduzione auto. Quello che parte dopo appare qui, in ordine."
 }

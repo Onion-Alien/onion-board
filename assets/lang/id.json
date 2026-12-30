@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control milik Windows menghentikan penyiapan Onion Board (error {code}). Coba lagi dalam satu menit. Kalau terus terjadi, pakai kabel virtual: kamu memilihnya sebagai mic di game dan obrolan suara.",
   "It asks because adding a driver to your mic needs your OK.": "Windows bertanya karena menambahkan driver ke mikrofon Anda perlu izin Anda.",
   "Without the driver, your sounds won't go through to Discord or games.": "Tanpa driver, suara Anda tidak akan sampai ke Discord atau game.",
-  "Next: {name}": "Berikutnya: {name}",
   "See what plays next": "Lihat apa yang diputar berikutnya",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} menyala. Perangkat suaramu yang lain tetap berfungsi.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Memunculkan Onion Board ke depan dari mana saja, bahkan saat diminimalkan atau jendelanya ditutup.",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● NYALA: stasiun sedang diputar (hanya Anda yang dengar)",
   "● ON: a station is playing, others hear it": "● NYALA: stasiun sedang diputar, orang lain mendengarnya",
   "Fade between songs": "Fade antarlagu",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Saat lagu berikutnya mulai sendiri (Berikutnya, atau Putar otomatis pada Tanpa henti), suaranya naik perlahan sementara lagu sebelumnya mengecil. Lagu yang diatur ke Ulangi tidak pernah di-fade."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Saat lagu berikutnya mulai sendiri (Berikutnya, atau Putar otomatis pada Tanpa henti), suaranya naik perlahan sementara lagu sebelumnya mengecil. Lagu yang diatur ke Ulangi tidak pernah di-fade.",
+  "+{n} more": "+{n} lagi",
+  "Nothing waiting": "Tidak ada yang menunggu",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan suara lalu pilih Putar berikutnya, atau mulai Putar otomatis. Yang diputar berikutnya muncul di sini secara berurutan."
 }

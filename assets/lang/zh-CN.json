@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows 的智能应用控制（Smart App Control）停止了 Onion Board 的设置（错误 {code}）。请过一分钟再试一次。如果一直这样，请使用虚拟音频线：在游戏和语音聊天里把它选为麦克风。",
   "It asks because adding a driver to your mic needs your OK.": "Windows 会问，是因为给麦克风添加驱动需要你的同意。",
   "Without the driver, your sounds won't go through to Discord or games.": "没有驱动，你的音效传不到 Discord 或游戏里。",
-  "Next: {name}": "接下来：{name}",
   "See what plays next": "看看接下来播放什么",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 启动。其他声音设备这段时间可以正常使用。",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "随时随地把 Onion Board 调到最前面，即使它已最小化或窗口已关闭。",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● 开启：正在播放电台（只有你能听到）",
   "● ON: a station is playing, others hear it": "● 开启：正在播放电台，别人能听到",
   "Fade between songs": "歌曲间淡入淡出",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "下一首歌自动开始时（“下一个”，或设为“连续播放”的自动播放），它会淡入，同时上一首淡出。设为“重复”的歌曲不会淡出。"
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "下一首歌自动开始时（“下一个”，或设为“连续播放”的自动播放），它会淡入，同时上一首淡出。设为“重复”的歌曲不会淡出。",
+  "+{n} more": "还有 {n} 个",
+  "Nothing waiting": "没有等待播放的声音",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "右键点击一个声音并选择“下一首播放”，或开始自动播放。接下来要播放的会按顺序显示在这里。"
 }

@@ -493,7 +493,7 @@ def test_a_removed_sound_leaves_up_next(window, monkeypatch, calls):
     w.playctl.queue_sound("s0")
     w.rmctl.remove_sounds(["s1"])
     assert w.playctl._queue == ["s0"]
-    assert w._up_next_chip.count.text() == "1 waiting"
+    assert w._up_next_chip.said == "1 waiting"
     assert [i.text for i in w.playctl._up_next_items()] == [w.meta("s0").name]
 
 
@@ -789,7 +789,7 @@ def test_the_queue_status_goes_once_the_queue_is_empty(window, monkeypatch, call
 
 def test_up_next_is_one_chip_whose_list_reaches_every_queued_sound(window, monkeypatch):
     """13 queued: the row used to show five cut-off names and "+8 more", so the 10th
-    couldn't be taken out. Now one chip says how many wait; its list has them all,
+    couldn't be taken out. Now one chip names the next ones; its list has them all,
     whole names, each with its ✕, and Clear."""
     from soundboard.ui.player.upnext import UpNextChip
     from uicheck import assert_breathing_room
@@ -800,9 +800,10 @@ def test_up_next_is_one_chip_whose_list_reaches_every_queued_sound(window, monke
     w.playctl._queue = ["s1", "s0"] * 6 + ["s1"]
     w.playctl._update_chips(w.engine.playing())
     chip = w._up_next_chip
-    assert isinstance(chip, UpNextChip) and chip.count.text() == "13 waiting"
+    assert isinstance(chip, UpNextChip) and chip.said == "13 waiting"
     assert chip.accessibleName() == "Up next 13 waiting"   # what it shows, not its tooltip
-    assert w._chips_hl.indexOf(chip) == w._chips_hl.count() - 1   # after Now playing
+    QApplication.processEvents()
+    assert chip.x() > w.playing_row.x() + w.playing_row.childrenRect().right()   # after it
     chip.click()
     pop = w._up_next_popup
     assert pop.isVisible() and pop.count.text() == "13"
@@ -816,11 +817,11 @@ def test_up_next_is_one_chip_whose_list_reaches_every_queued_sound(window, monke
     tenth.findChildren(QPushButton)[-1].click()                    # the 10th's ✕
     assert len(w.playctl._queue) == 12 and w.playctl._queue[9] == "s1"
     assert pop.isVisible() and pop.count.text() == "12"           # refilled in place
-    assert w._up_next_chip.count.text() == "12 waiting"
+    assert w._up_next_chip.said == "12 waiting"
     assert w._up_next_chip.accessibleName() == "Up next 12 waiting"
     pop.clear.click()                                              # Clear: all of them
     assert w.playctl._queue == [] and not pop.isVisible()
-    assert w._up_next_chip is None and set(w.engine.playing()) == {"s0"}
+    assert w._up_next_chip.names == () and set(w.engine.playing()) == {"s0"}
 
 
 def test_up_next_names_fill_the_room_their_row_gives_them(window, monkeypatch):

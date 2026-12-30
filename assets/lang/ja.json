@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows の Smart App Control (スマート アプリ コントロール) が Onion Board のセットアップを止めました (エラー{code})。1 分ほど待ってからもう一度試してください。何度も起きる場合は仮想ケーブルを使ってください。ゲームとボイスチャットでそれをマイクに選びます。",
   "It asks because adding a driver to your mic needs your OK.": "マイクにドライバーを追加するには許可が必要なため、Windows が確認しています。",
   "Without the driver, your sounds won't go through to Discord or games.": "ドライバーがないと、サウンドは Discord やゲームに届きません。",
-  "Next: {name}": "次: {name}",
   "See what plays next": "次に再生される音を見る",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} の起動をまだ待っています。その間もほかのサウンドデバイスは使えます。",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "どこからでも Onion Board を一番手前に表示します。最小化中やウィンドウを閉じているときも使えます。",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● オン: ラジオ局を再生中（自分だけに聞こえます）",
   "● ON: a station is playing, others hear it": "● オン: ラジオ局を再生中、ほかの人にも聞こえます",
   "Fade between songs": "曲と曲をフェードでつなぐ",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "次の曲が自動で始まるとき（「次に再生」、または「連続再生」の自動再生）、前の曲がフェードアウトしながら次の曲がフェードインします。リピート中の曲はフェードしません。"
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "次の曲が自動で始まるとき（「次に再生」、または「連続再生」の自動再生）、前の曲がフェードアウトしながら次の曲がフェードインします。リピート中の曲はフェードしません。",
+  "+{n} more": "ほか {n} 件",
+  "Nothing waiting": "待っている音はありません",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "音を右クリックして「次に再生」を選ぶか、自動再生を始めてください。次に再生される音がここに順番に表示されます。"
 }

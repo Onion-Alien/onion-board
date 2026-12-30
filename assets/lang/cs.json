@@ -6638,7 +6638,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control ve Windows zastavil nastavení Onion Board (chyba {code}). Zkus to znovu za minutu. Pokud se to bude opakovat, použij virtuální kabel: vybereš ho jako mikrofon ve hrách a hlasovém chatu.",
   "It asks because adding a driver to your mic needs your OK.": "Ptají se proto, že přidání ovladače k mikrofonu potřebuje tvůj souhlas.",
   "Without the driver, your sounds won't go through to Discord or games.": "Bez ovladače se tvoje zvuky do Discordu ani her nedostanou.",
-  "Next: {name}": "Další: {name}",
   "See what plays next": "Podívat se, co se přehraje dál",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Pořád čekáme, až se spustí {devices}. Tvoje ostatní zvuková zařízení zatím fungují.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Zobrazí Onion Board v popředí, ať jsi kdekoli, i když je minimalizovaný nebo má zavřené okno.",
@@ -6733,5 +6732,8 @@
   "● ON: a station is playing (only you hear it)": "● ZAP.: hraje stanice (slyšíš ji jen ty)",
   "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší",
   "Fade between songs": "Prolínání skladeb",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Když další skladba začne sama (Další na řadě nebo Automatické přehrávání na Bez pauz), postupně zesílí, zatímco ta předchozí doznívá. Skladba na Opakovat se nikdy neprolíná."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Když další skladba začne sama (Další na řadě nebo Automatické přehrávání na Bez pauz), postupně zesílí, zatímco ta předchozí doznívá. Skladba na Opakovat se nikdy neprolíná.",
+  "+{n} more": "+{n} dalších",
+  "Nothing waiting": "Nic nečeká",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klikni na zvuk pravým tlačítkem a vyber Přehrát jako další, nebo spusť Automatické přehrávání. Co se přehraje dál, uvidíš tady v pořadí."
 }

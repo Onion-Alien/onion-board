@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows의 Smart App Control(스마트 앱 컨트롤)이 Onion Board 설정을 멈췄어요(오류 {code}). 1분 뒤에 다시 시도하세요. 계속 그러면 가상 케이블을 쓰세요. 게임과 음성 채팅에서 이걸 마이크로 고르면 됩니다.",
   "It asks because adding a driver to your mic needs your OK.": "마이크에 드라이버를 추가하려면 허락이 필요해서 Windows가 묻는 것입니다.",
   "Without the driver, your sounds won't go through to Discord or games.": "드라이버가 없으면 사운드가 Discord나 게임에 전달되지 않습니다.",
-  "Next: {name}": "다음: {name}",
   "See what plays next": "다음에 재생될 소리 보기",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "{devices} 시작을 아직 기다리는 중이에요. 그동안 다른 소리 장치는 작동해요.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "어디서든 Onion Board를 맨 앞으로 가져옵니다. 최소화되어 있거나 창이 닫혀 있어도 됩니다.",
@@ -6497,5 +6496,8 @@
   "● ON: a station is playing (only you hear it)": "● 켜짐: 방송국 재생 중(나만 들음)",
   "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음",
   "Fade between songs": "노래 사이 페이드",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "다음 노래가 저절로 시작될 때(다음 재생 또는 연속 재생으로 설정한 자동 재생) 앞 노래가 페이드 아웃되는 동안 다음 노래가 페이드 인됩니다. 반복 중인 노래는 페이드되지 않습니다."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "다음 노래가 저절로 시작될 때(다음 재생 또는 연속 재생으로 설정한 자동 재생) 앞 노래가 페이드 아웃되는 동안 다음 노래가 페이드 인됩니다. 반복 중인 노래는 페이드되지 않습니다.",
+  "+{n} more": "+{n}개 더",
+  "Nothing waiting": "기다리는 소리 없음",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "소리를 마우스 오른쪽 버튼으로 클릭하고 ‘다음에 재생’을 고르거나 자동 재생을 시작하세요. 다음에 재생될 소리가 여기에 순서대로 나와요."
 }

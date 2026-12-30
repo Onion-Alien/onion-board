@@ -6638,7 +6638,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Интеллектуальное управление приложениями (Smart App Control) в Windows остановило настройку Onion Board (ошибка {code}). Попробуй ещё раз через минуту. Если это повторяется, используй виртуальный кабель: выбери его как микрофон в играх и голосовом чате.",
   "It asks because adding a driver to your mic needs your OK.": "Windows спрашивает, потому что для добавления драйвера к микрофону нужно твоё разрешение.",
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера твои звуки не дойдут до Discord и игр.",
-  "Next: {name}": "Дальше: {name}",
   "See what plays next": "Посмотреть, что будет дальше",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Всё ещё ждём запуска: {devices}. Остальные звуковые устройства пока работают.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показывает Onion Board поверх других окон, где бы вы ни были, даже если он свёрнут или его окно закрыто.",
@@ -6733,5 +6732,8 @@
   "● ON: a station is playing (only you hear it)": "● ВКЛ.: играет станция (слышишь только ты)",
   "● ON: a station is playing, others hear it": "● ВКЛ.: играет станция, другие её слышат",
   "Fade between songs": "Плавный переход между песнями",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Когда следующая песня начинается сама («Дальше» или «Автозапуск» в режиме «Без пауз»), она плавно нарастает, а прошлая затихает. Песня на «Повторе» никогда не затихает."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Когда следующая песня начинается сама («Дальше» или «Автозапуск» в режиме «Без пауз»), она плавно нарастает, а прошлая затихает. Песня на «Повторе» никогда не затихает.",
+  "+{n} more": "+ещё {n}",
+  "Nothing waiting": "Ничего не ждёт",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Нажми на звук правой кнопкой и выбери «Сыграть следующим» или включи Автозапуск. Что будет дальше, появится здесь по порядку."
 }

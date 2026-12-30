@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Die Intelligente App-Steuerung (Smart App Control) von Windows hat die Einrichtung von Onion Board gestoppt (Fehler {code}). Versuch es in einer Minute noch mal. Passiert es immer wieder, nutze das virtuelle Kabel: Du wählst es in deinen Spielen und im Voice-Chat als Mikro.",
   "It asks because adding a driver to your mic needs your OK.": "Windows fragt, weil ein Treiber für dein Mikro dein OK braucht.",
   "Without the driver, your sounds won't go through to Discord or games.": "Ohne den Treiber kommen deine Sounds nicht bei Discord oder in Spielen an.",
-  "Next: {name}": "Als Nächstes: {name}",
   "See what plays next": "Zeigen, was als Nächstes kommt",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Wir warten noch, bis {devices} startet. Deine anderen Audiogeräte funktionieren solange.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Holt Onion Board von überall nach vorne, auch wenn es minimiert oder das Fenster geschlossen ist.",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● AN: ein Sender läuft (nur du hörst ihn)",
   "● ON: a station is playing, others hear it": "● AN: ein Sender läuft, andere hören ihn",
   "Fade between songs": "Songs ineinander überblenden",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Wenn der nächste Song von selbst startet (Als Nächstes oder Autoplay auf Ohne Pause), wird er eingeblendet, während der letzte ausgeblendet wird. Ein Song auf Wiederholen wird nie überblendet."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Wenn der nächste Song von selbst startet (Als Nächstes oder Autoplay auf Ohne Pause), wird er eingeblendet, während der letzte ausgeblendet wird. Ein Song auf Wiederholen wird nie überblendet.",
+  "+{n} more": "+{n} weitere",
+  "Nothing waiting": "Nichts wartet",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klick einen Sound mit rechts an und wähle „Als Nächstes spielen“ oder starte ein Autoplay. Was als Nächstes kommt, steht hier der Reihe nach."
 }

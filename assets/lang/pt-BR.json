@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "O Controle Inteligente de Aplicativos (Smart App Control) do Windows parou a configuração do Onion Board (erro {code}). Tente de novo em um minuto. Se continuar acontecendo, use o cabo virtual: você o escolhe como microfone nos jogos e no chat de voz.",
   "It asks because adding a driver to your mic needs your OK.": "Ele pergunta porque adicionar um driver ao seu microfone precisa da sua permissão.",
   "Without the driver, your sounds won't go through to Discord or games.": "Sem o driver, seus sons não chegam ao Discord nem aos jogos.",
-  "Next: {name}": "A seguir: {name}",
   "See what plays next": "Veja o que toca a seguir",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Ainda esperando {devices} iniciar. Seus outros dispositivos de som funcionam enquanto isso.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Traz o Onion Board para a frente de qualquer lugar, mesmo minimizado ou com a janela fechada.",
@@ -6615,5 +6614,8 @@
   "● ON: a station is playing (only you hear it)": "● LIGADO: uma estação está tocando (só você ouve)",
   "● ON: a station is playing, others hear it": "● LIGADO: uma estação está tocando, os outros ouvem",
   "Fade between songs": "Fade entre músicas",
-  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando a próxima música começa sozinha (A seguir, ou Reprodução automática em Sem pausa), ela entra aos poucos enquanto a anterior vai sumindo. Uma música em Repetir nunca tem fade."
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Quando a próxima música começa sozinha (A seguir, ou Reprodução automática em Sem pausa), ela entra aos poucos enquanto a anterior vai sumindo. Uma música em Repetir nunca tem fade.",
+  "+{n} more": "+{n} a mais",
+  "Nothing waiting": "Nada na espera",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Clique com o botão direito em um som e escolha Tocar em seguida, ou inicie uma Reprodução automática. O que toca a seguir aparece aqui, em ordem."
 }

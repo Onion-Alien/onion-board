@@ -289,6 +289,7 @@ class WindowParts(_Window):
     hp_presets: VolumePresetsButton
     mic_presets: VolumePresetsButton
     _up_next_chip: Any
+    _pill_row: Any
     _up_next_popup: Any
     wordmark: QLabel
     ytresults: SearchResults
