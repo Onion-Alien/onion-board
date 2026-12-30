@@ -19,6 +19,7 @@ from __future__ import annotations
 import ctypes
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -945,6 +946,66 @@ def _both_ways(specs: list[dict]):
             pv.reset()
         pump += [pv.run(x[j:j + 480]) for j in range(cut[i], cut[i + 1], 480)]
     return np.concatenate(pump), np.concatenate(want)
+
+
+def _cfg(*types: str) -> dict:
+    return {"enabled": True, "effects": {t: {"on": True} for t in types}}
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="reads Windows' memory counters")
+@pytest.mark.parametrize("running", [True, False], ids=["heard", "pump idle"])
+def test_voices_tried_one_after_another_dont_pile_up_in_memory(running):
+    # (the pump's chain is never freed: it kept every effect it was ever given, ~47 MB)
+    from soundboard.core.diagnostics import hangwatch
+
+    def used() -> float:
+        return hangwatch._read_process_counters().pagefile / 2**20
+
+    pv = native.PumpVoice(LIBS)
+    x = voice(48000, 0.02)
+    start = used()
+    kinds = ("robot", "extra_autotune", "harmony", "drums", "pitch", "pitch_loud",
+             "pitch_hop", "pitch_slide", "pitch_wave", "extra_robot", "reverb")
+    for t in (*kinds, "reverb", "reverb"):
+        c = voicefx.VoiceChain()
+        c.configure(_cfg(t))
+        c.settings_only(48000)
+        assert pv.sync(c), t
+        if running:
+            pv.run(x)
+    c = voicefx.VoiceChain()
+    c.configure(_cfg("echo"))
+    c.settings_only(48000)
+    assert pv.sync(c)
+    if running:
+        pv.run(x)
+    assert used() - start < 12
+
+
+def test_a_voice_gone_back_to_sounds_like_the_first_time():
+    # its effects (and mixed-in voices) were let go of meanwhile: made again, all fresh
+    rate = nativeengine.RATE
+    x = voice(rate, 0.5)
+    chains = []
+    for cfg in (_layered(0.5), spec("Robot", quiet=True), spec("Chipmunk", quiet=True),
+                spec("Demon", quiet=True)):
+        c = voicefx.VoiceChain()
+        c.configure(cfg)
+        c.settings_only(rate)
+        chains.append(c)
+
+    def heard(pv, c):
+        assert pv.sync(c)
+        pv.reset()   # (an effect the voice before has too would carry on)
+        return np.concatenate([pv.run(b) for b in np.split(x, 50)])
+
+    want = [heard(native.PumpVoice(LIBS), c) for c in chains]
+    pv = native.PumpVoice(LIBS)
+    for _ in range(2):
+        for c, w in zip(chains, want):
+            np.testing.assert_allclose(heard(pv, c), w, atol=TOL)
+        for c in chains[:3]:   # picked, and never heard: the pump goes from one to the next
+            assert pv.sync(c)
 
 
 def _pitched_layer(amount: float, semitones: float) -> dict:

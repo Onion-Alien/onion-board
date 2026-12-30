@@ -2828,8 +2828,10 @@ struct Robot : Effect {
     int table_k[TABLES];
     int ntables = 0;
     // the tables warm() made ahead on a writer's thread, by harmonic count (k < KCAP: a buzz
-    // of 30 Hz and up): never wiped or changed once published, so run() only reads them
-    std::atomic<float *> ready[KCAP] = {};
+    // of 30 Hz and up): never wiped or changed once published, so run() only reads them. The
+    // same for every Robot, so kept for the process: made again for each, a voice that snaps
+    // to notes took 40 ms to pick
+    static inline std::atomic<float *> ready[KCAP] = {};
     Fft fft;
     cd *spec = nullptr;
     double *cyc = nullptr;
@@ -2858,8 +2860,6 @@ struct Robot : Effect {
     }
     ~Robot() override {
         ::free(bstate), ::free(tables), ::free(spec), ::free(cyc);
-        for (auto &r : ready)
-            ::free(r.load(std::memory_order_relaxed));
         fft.free_all();
         tr.free_all();
     }
@@ -4642,7 +4642,7 @@ struct Spec {
 struct Chain {
     int rate = 0;
     // each slot's effect, made by the writer the first time a spec or bank asks for it
-    // (slot_fx), never on the audio thread; kept until the chain is freed
+    // (slot_fx), never on the audio thread; let go of there too (let_go)
     std::atomic<Effect *> fx[SLOTS] = {};
     bool present[SLOTS] = {};
     double last[SLOTS][MAXP] = {};
@@ -4651,6 +4651,8 @@ struct Chain {
     int back = 2, front = 0;
     Spec cur;
     bool has = false;
+    // (the writer's) what the last spec published plays, and the one the reader had then
+    bool put[ENTRIES] = {}, held[ENTRIES] = {};
     std::atomic<int> want_reset{0};
     std::atomic<long long> ran{0};   // frames run (ob_vc_ran: a bank's set kept till well past)
     float dry[MAXB];
@@ -4897,8 +4899,9 @@ Effect *slot_fx(Chain *c, int k) {
     return made;
 }
 
-// A chain at `rate`. Its effects are made as specs and banks first ask for them (a chain is
-// ~34 MB with all 45 made, and a voice uses a few). nullptr: no memory.
+// A chain at `rate`. Its effects are made as specs and banks first ask for them, and let go
+// of when neither this voice nor the one before has them (a chain is ~47 MB with every one
+// made, and a voice uses a few). nullptr: no memory.
 OB_API void *ob_vc_new(int rate) {
     if (rate < MIN_RATE || rate > MAX_RATE)   // it sizes the chain's buffers (as make's)
         return nullptr;
@@ -4921,6 +4924,21 @@ void chain_free(Chain *c) {
     delete c;
 }
 
+// (the writer) Lets go of the effects and mixed-in voices in neither the spec the reader may
+// still be on nor the newest one: it can't get to any other.
+void let_go(Chain *c) {
+    for (int k = 0; k < SLOTS; ++k)
+        if (!c->held[k] && !c->put[k])
+            delete c->fx[k].exchange(nullptr, std::memory_order_acq_rel);
+    for (int i = 0; i < MAXL; ++i)
+        if (c->sub[i] && !c->held[SLOTS + i] && !c->put[SLOTS + i]) {
+            chain_free(c->sub[i]);
+            ::free(c->lring[i]);
+            c->sub[i] = nullptr;
+            c->lring[i] = nullptr;
+        }
+}
+
 OB_API void ob_vc_free(void *h) { chain_free(static_cast<Chain *>(h)); }
 
 // Frames the chain has run, all told: a bank's replaced set can go once the chain has run
@@ -4941,6 +4959,12 @@ void spec_put(Chain *c, const int *slots, const double *vals, int count, int lig
     }
     int old = c->mid.exchange(c->back | DIRTY, std::memory_order_acq_rel);
     c->back = old & 3;
+    if (!(old & DIRTY))   // the reader took the last one (else it never will: it's on `held`)
+        memcpy(c->held, c->put, sizeof c->held);
+    memset(c->put, 0, sizeof c->put);
+    for (int i = 0; i < count; ++i)
+        c->put[slots[i]] = true;
+    let_go(c);
 }
 
 // (one writer) The chain's effects in order: slots[i] (voicefx/native.py SLOTS) with vals
