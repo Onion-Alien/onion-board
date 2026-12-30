@@ -802,6 +802,10 @@ class PrivacyPage(Page):
         cfg = self.mw.cfg
         was_on = key not in cfg.net_off
         off = [k for k in cfg.net_off if k != key] + ([] if on else [key])
+        if key == usage.FEATURE and on:   # still off here: nothing from before goes now
+            usage.remember(cfg)
+        if key == usage.FEATURE and not on:   # a send on its way stops, no new one starts
+            usage.switched_off()
         self.mw.set_option("net_off", off)   # saves
         if key == usage.FEATURE and was_on and not on and net.allowed(key):
             # Count me in switched off: one anonymous "opt-out/settings" goes first
@@ -812,16 +816,19 @@ class PrivacyPage(Page):
             self._opt_out_wait(t, cfg, self.dlg)
             return
         net.configure_features(cfg.net_off, cfg.net_offline)   # applies at once
+        usage.net_told()
         self.dlg.connection._net_sync()
 
     def _opt_out_wait(self, t, cfg, dlg):
         """The switch takes hold even when Settings closed meanwhile; only the page
         that's still open shows it."""
         from soundboard.online.network import net
+        from soundboard.core.reports import usage
         if t.is_alive():
             QTimer.singleShot(100, lambda: self._opt_out_wait(t, cfg, dlg))
             return
         net.configure_features(cfg.net_off, cfg.net_offline)
+        usage.net_told()
         if qt_valid(dlg):
             dlg.connection._net_sync()
 

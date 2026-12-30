@@ -8,6 +8,8 @@ import pytest
 from engine.capture import appaudio
 from engine.mic import cableformat
 from engine.sim import chatcheck
+from PySide6.QtWidgets import QApplication
+
 from soundboard.features.setup.guides import chatguide, steamguide
 from tests.setup import test_setupwizard as _sw
 from tests.conftest import devices_done, process_events
@@ -41,7 +43,7 @@ def test_check_keeps_the_focus_on_its_button(wizard, monkeypatch):
     assert g.btn_check.text() == "Checking…"
     g.check()                        # a double click
     from tests.conftest import process_events
-    process_events(chatguide.QApplication.instance(), lambda: starts, timeout=2)
+    process_events(QApplication.instance(), lambda: starts, timeout=2)
     g._checked({"issues": []})
     assert not busy.is_busy(g.btn_check) and g.btn_check.text() == "Check again"
     assert len(starts) == 1
@@ -99,7 +101,7 @@ def test_check_without_discord_explains(wizard, monkeypatch):
     c = chatguide.ChatCheck(w.engine)
     c.done.connect(got.append)
     c.start()
-    assert process_events(chatguide.QApplication.instance(), lambda: got, timeout=5)
+    assert process_events(QApplication.instance(), lambda: got, timeout=5)
     assert "Let's Check" in got[0]["error"] and not c.running
     w.engine.main_stream = None
 
@@ -119,7 +121,7 @@ def test_check_that_fails_to_start_says_so_and_can_run_again(wizard, monkeypatch
     c = chatguide.ChatCheck(w.engine)
     c.done.connect(got.append)
     c.start()
-    assert process_events(chatguide.QApplication.instance(), lambda: got, timeout=5)
+    assert process_events(QApplication.instance(), lambda: got, timeout=5)
     assert "_generator" in got[0]["error"] and not c.running
     w.engine.main_stream = None
 
@@ -166,7 +168,7 @@ def test_check_runs_end_to_end_with_a_clean_discord(wizard, monkeypatch):
     c = chatguide.ChatCheck(e)
     c.done.connect(got.append)
     c.start()
-    app = chatguide.QApplication.instance()
+    app = QApplication.instance()
     assert process_events(app, lambda: played, timeout=5)
     assert played == ["main"] and c.running
     # what the main output would have sent while the test played
@@ -203,7 +205,7 @@ def test_check_never_waits_on_the_window_thread(wizard, monkeypatch):
     c = chatguide.ChatCheck(e)
     c.done.connect(got.append)
     c.start()
-    app = chatguide.QApplication.instance()
+    app = QApplication.instance()
     assert process_events(app, lambda: _FakeCapture.made, timeout=5)
     assert where == [False]
     cap = _FakeCapture.made[0]
@@ -297,7 +299,7 @@ def test_guide_cheers_with_what_changed_once_discord_is_fixed(wizard, monkeypatc
     g._settings_in(1, [_discord()])
     assert g.fixed is None
     g._settings_in(2, [_discord(krisp=False, echo=False, auto=False)])
-    app = chatguide.QApplication.instance()
+    app = QApplication.instance()
     assert process_events(app, lambda: g.fixed is not None, timeout=2)
     t = g.fixed.table.text()
     assert "Noise Suppression" in t and "Krisp" in t and "None" in t

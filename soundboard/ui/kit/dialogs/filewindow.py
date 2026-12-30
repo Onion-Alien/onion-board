@@ -8,8 +8,13 @@ window runs on a thread of its own (win/filedialog.py) and the app goes on; one 
 stuck is left behind, and Qt's own file window, which has none of that code in it, takes
 over. It looks and works as it did otherwise.
 
+A file manager can put its own file window in the place of Windows' for the whole PC. That
+is a window of another program, which can't be looked at from here: while a window of
+another program is in front, it's taken to be open.
+
 A stuck one goes to the log and the usage count (`file-window`): how it was stuck and the
-Windows call and file it was in, never a folder or a file's name."""
+Windows call and file it was in, and whether it was Windows' own, never a folder or a
+file's name."""
 from __future__ import annotations
 
 import logging
@@ -95,13 +100,17 @@ class _Asked:
         self.tid = 0
         self.picked: list[str] = []
         self.failed = self.over = False
+        self.replaced = False   # another program's file window, in the place of Windows'
         self.back = _Back()   # (kept by the thread too, however late it ends)
+
+        def replaced():
+            self.replaced = True
 
         def job():
             self.tid = threading.get_native_id()
             try:
                 self.picked = filedialog.ask(kind, owner, title, _answering(folder), name,
-                                             patterns)
+                                             patterns, replaced=replaced)
             except Exception as e:  # noqa: BLE001 - the app's own window takes over
                 self.failed = True
                 log.warning("Windows' file window didn't open: %s", e)
@@ -230,6 +239,9 @@ class _Watch:
         if shown and not any(map(_user32_k32()[0].IsHungAppWindow, shown)):
             self._waited, self.stuck = 0.0, False
             return False
+        if not shown and self._asked.replaced and _another_in_front():
+            self._seen, self._waited, self.stuck = True, 0.0, False
+            return False
         self._waited += gap
         how, limit = (("silent", SILENT_S) if shown else
                       ("closing", CLOSING_S) if self._seen else ("not-shown", UNSHOWN_S))
@@ -246,9 +258,11 @@ class _Watch:
         self.how = how
         files, call = nativewhere.where(self._asked.tid) if self._asked.tid else ([], "")
         self._where = [call or "no-call",
-                       next((f for f in files if f not in PLUMBING), "no-file")]
-        log.warning("Windows' file window is stuck (%s), in %s: %s", how, call or "?",
-                    ", ".join(files) or "?")
+                       next((f for f in files if f not in PLUMBING), "no-file"),
+                       "replaced" if self._asked.replaced else "windows-own"]
+        log.warning("%s file window is stuck (%s), in %s: %s",
+                    "another program's" if self._asked.replaced else "Windows'", how,
+                    call or "?", ", ".join(files) or "?")
 
     def tell(self) -> None:
         """Count a stuck one, given up on or not."""
@@ -336,10 +350,21 @@ def _user32_k32() -> list:
                 (u.PostMessageW, w.BOOL, (w.HWND, w.UINT, w.WPARAM, w.LPARAM)),
                 (u.SetWindowLongPtrW, ctypes.c_ssize_t, (w.HWND, ctypes.c_int, ctypes.c_ssize_t)),
                 (u.EnumThreadWindows, w.BOOL, (w.DWORD, ctypes.c_void_p, w.LPARAM)),
+                (u.GetForegroundWindow, w.HWND, ()),
+                (u.GetWindowThreadProcessId, w.DWORD, (w.HWND, w.LPDWORD)),
                 (k.GetDriveTypeW, w.UINT, (w.LPCWSTR,))):
             f.restype, f.argtypes = res, args
         _dlls.extend((u, k))
     return _dlls
+
+
+def _another_in_front() -> bool:
+    """The window in front is another program's."""
+    from ctypes import byref, wintypes
+    user32, _k32 = _user32_k32()
+    pid, front = wintypes.DWORD(), user32.GetForegroundWindow()
+    return bool(front and user32.GetWindowThreadProcessId(front, byref(pid))
+                and pid.value != os.getpid())
 
 
 def _windows(tid: int) -> list[int]:

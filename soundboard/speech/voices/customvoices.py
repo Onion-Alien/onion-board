@@ -40,9 +40,10 @@ import soundfile as sf
 from soundboard.sounds import library
 from soundboard.online.network import net, netlog
 from soundboard.speech.voices import piper, pocketttsvoices, voicecatalog
-from soundboard.speech.voices.tts import TTS_RATE, LineError, SapiTTS
+from soundboard.speech.voices.tts import TTS_RATE, LineError, SapiTTS, told
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
+from soundboard.i18n import _
 
 log = logging.getLogger(__name__)
 
@@ -140,25 +141,32 @@ class CustomVoice:
                 return r.read(MAX_BYTES + 1)[:MAX_BYTES]
         except urllib.error.HTTPError as e:
             detail = e.read(300).decode("utf-8", "replace").strip()
-            raise LineError(f"{self.name}: the server said {e.code} {detail}".strip(),
-                            "server-error", e.code) from None
-        except net.FeatureOff as e:
-            raise LineError(f"{self.name}: {errors.plain(e)}", "switched-off") from None
+            said = f"{e.code} {detail}".strip()
+            raise told(LineError, lambda: _("{name}: the server said {error}", name=self.name,
+                                            error=said),
+                       "server-error", e.code) from None
+        except net.FeatureOff:
+            raise told(LineError, lambda: f"{self.name}: {net.off_message('voice_servers')}",
+                       "switched-off") from None
         except (urllib.error.URLError, OSError) as e:
             why = getattr(e, "reason", e)
-            raise LineError(f"{self.name}: couldn't reach {self.url} ({why}). "
-                            "Is the server running?",
-                            "timeout" if isinstance(why, TimeoutError) else "server-off",
-                            getattr(why, "winerror", None) or 0) from None
+            raise told(LineError, lambda e=e: _(
+                "{name}: couldn't reach {url} ({error}). Is the server running?",
+                name=self.name, url=self.url, error=_reason(e)),
+                "timeout" if isinstance(why, TimeoutError) else "server-off",
+                getattr(why, "winerror", None) or 0,
+                english=f"{self.name}: couldn't reach {self.url} ({why}). "
+                        "Is the server running?") from None
 
     def _run(self, text: str, speed: float) -> bytes:
         if any("{text}" in a for a in self.command) and _through_a_shell(self.command):
             # the line can be anyone's in Twitch chat: in a script's or a shell's command
             # line, `x" & calc & "` runs calc (cmd.exe reads its own quoting, not
             # Windows'), and %VAR% gives away names and folders
-            raise LineError(f"{self.name}: {{text}} can't go to a script or a shell. "
-                            "Put {text_file} in the command instead (or read the line "
-                            "from the input).", "script")
+            raise told(LineError, lambda: _(
+                "{name}: {text} can't go to a script or a shell. Put {text_file} in the "
+                "command instead (or read the line from the input).",
+                name=self.name, text="{text}", text_file="{text_file}"), "script")
         fd, out = tempfile.mkstemp(prefix="sb-tts-", suffix=".wav")
         os.close(fd)
         fd, text_file = tempfile.mkstemp(prefix="sb-tts-", suffix=".txt")
@@ -185,17 +193,20 @@ class CustomVoice:
                                    env=net.child_env("voice_servers"),
                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             except subprocess.TimeoutExpired:
-                raise LineError(f"{self.name}: the program took too long", "timeout") from None
+                raise told(LineError, lambda: _("{name}: the program took too long",
+                                                name=self.name), "timeout") from None
             except OSError as e:
-                raise LineError(f"{self.name}: couldn't start {self.command[0]} "
-                                f"({errors.plain(e)})", "no-start",
-                                getattr(e, "winerror", None) or e.errno or 0) from None
+                raise told(LineError, lambda e=e: _(
+                    "{name}: couldn't start {program} ({error})", name=self.name,
+                    program=self.command[0], error=_reason(e)),
+                    "no-start", getattr(e, "winerror", None) or e.errno or 0) from None
             data = Path(out).read_bytes()
             if r.returncode or not data:
                 err = r.stderr.decode("utf-8", "replace").strip().splitlines()
-                raise LineError(f"{self.name}: the program failed"
-                                + (f": {err[-1]}" if err else f" (code {r.returncode})"),
-                                "voice-error", r.returncode)
+                raise told(LineError, lambda: _("{name}: the program failed: {error}",
+                                                name=self.name, error=err[-1]) if err else
+                           _("{name}: the program failed (code {code})", name=self.name,
+                             code=r.returncode), "voice-error", r.returncode)
             return data
         finally:
             Path(out).unlink(missing_ok=True)
@@ -220,15 +231,26 @@ def _through_a_shell(command: list[str]) -> bool:
     return False
 
 
+def _reason(e: BaseException) -> str:
+    """An error's words for the middle of a sentence, without their full stop in any script."""
+    return errors.inside(errors.plain(e)).rstrip("。।")
+
+
+def no_audio() -> str:
+    return _("the voice sent back no audio")
+
+
 def decode(data: bytes) -> tuple[np.ndarray, int]:
     """Audio file bytes (WAV, FLAC, OGG, MP3) to float32 mono."""
     if not data:
-        raise LineError("the voice sent back no audio", "empty")
+        raise told(LineError, no_audio, "empty")
     try:
         x, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
     except (sf.LibsndfileError, RuntimeError, TypeError) as e:
         head = data[:80].decode("utf-8", "replace").strip()
-        raise LineError(f"the voice didn't send audio ({head or e})", "not-sound") from None
+        raise told(LineError, lambda: _("the voice didn't send audio ({start})", start=head)
+                   if head else no_audio(), "not-sound",
+                   english=f"the voice didn't send audio ({head or e})") from None
     return np.ascontiguousarray(x.mean(axis=1), np.float32), int(sr)
 
 
@@ -241,6 +263,10 @@ def _piper_exe(d: Path) -> str:
 
 def _lang(code) -> str:
     return str(code or "").replace("_", "-").strip()
+
+
+def not_an_object() -> ValueError:
+    return told(ValueError, lambda: _("not a {braces} object", braces="{...}"))
 
 
 def load(d: Path | None = None) -> tuple[list[CustomVoice], list[str]]:
@@ -256,16 +282,17 @@ def load(d: Path | None = None) -> tuple[list[CustomVoice], list[str]]:
         try:
             raw = json.loads(f.read_text(encoding="utf-8-sig"))
             if not isinstance(raw, dict):
-                raise ValueError("not a {...} object")
+                raise not_an_object()
             url, cmd = str(raw.get("url", "")).strip(), raw.get("command", [])
             if isinstance(cmd, str):
                 cmd = [cmd]
             if not isinstance(cmd, list) or not all(isinstance(a, str) for a in cmd):
-                raise ValueError('"command" must be a list of strings')
+                raise told(ValueError, lambda: _('"command" must be a list of strings'))
             if url and urllib.parse.urlsplit(url).scheme not in ("http", "https"):
-                raise ValueError('"url" must start with http:// or https://')
+                raise told(ValueError,
+                           lambda: _('"url" must start with http:// or https://'))
             if not url and not cmd:
-                raise ValueError('needs a "url" or a "command"')
+                raise told(ValueError, lambda: _('needs a "url" or a "command"'))
             voices.append(CustomVoice(
                 name=str(raw.get("name") or f.stem).strip(), url=url, command=cmd,
                 voice=str(raw.get("voice", "")), model=str(raw.get("model", "")),
@@ -278,8 +305,8 @@ def load(d: Path | None = None) -> tuple[list[CustomVoice], list[str]]:
     if onnx:
         exe = _piper_exe(d)
         if not exe:
-            problems.append("Piper voices found, but no piper.exe (put it in a 'piper' "
-                            "folder there)")
+            problems.append(_("Piper voices found, but no piper.exe (put it in a 'piper' "
+                              "folder there)"))
             usage.failed("custom-voice", "no-piper")
         for m in onnx if exe else ():
             lang = ""
@@ -325,7 +352,7 @@ def update_server(path: Path, url: str, voice: str = "", model: str = "",
     """Change a server voice's .json, keeping what else is in it (its name, "language")."""
     raw = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):
-        raise ValueError("not a {...} object")
+        raise not_an_object()
     raw["url"] = url
     for k, v in (("voice", voice), ("model", model), ("api_key", api_key)):
         if v:
@@ -348,7 +375,7 @@ def set_picture(path: Path, picture: str) -> None:
     """A server's picture in its .json: an app picture's key, a file name here, or ""."""
     raw = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(raw, dict):
-        raise ValueError("not a {...} object")
+        raise not_an_object()
     old = str(raw.get("picture", "")).strip()
     if picture:
         raw["picture"] = picture
@@ -610,7 +637,7 @@ class VoiceSet(SapiTTS):
                 self.downloaded.update(voicecatalog.installed())
                 dv = self.downloaded.get(voice)
             if dv is None:
-                raise LineError("that voice isn't downloaded", "no-voice")
+                raise told(LineError, lambda: _("that voice isn't downloaded"), "no-voice")
             return self.reader.synth(text, dv[0], rate)
         if voice.startswith(piper.PREFIX):
             lv = self.languages.get(voice)
@@ -618,12 +645,13 @@ class VoiceSet(SapiTTS):
                 self.languages.update(language_voices())
                 lv = self.languages.get(voice)
             if lv is None:
-                raise LineError("that language's voice isn't downloaded", "no-voice")
+                raise told(LineError, lambda: _("that language's voice isn't downloaded"),
+                           "no-voice")
             return self.reader.synth(text, lv[0], rate)
         if voice.startswith(pocketttsvoices.PREFIX):
             cv = self.clip_voices.get(voice) or pocketttsvoices.by_id().get(voice)
             if cv is None:
-                raise LineError("that clip voice was removed", "no-voice")
+                raise told(LineError, lambda: _("that clip voice was removed"), "no-voice")
             return pocketttsvoices.reader().synth(text, cv.path, rate)
         if not voice.startswith(PREFIX):
             return super().synth(text, voice, rate)
@@ -631,8 +659,9 @@ class VoiceSet(SapiTTS):
         if cv is None:   # a line before the list was made (just started), or a new file
             cv = next((v for v in load()[0] if v.id == voice), None)
         if cv is None:
-            raise LineError(f"the custom voice {voice[len(PREFIX):]} isn't in the "
-                            "voices folder any more", "no-voice")
+            raise told(LineError, lambda: _(
+                "the custom voice {name} isn't in the voices folder any more",
+                name=voice[len(PREFIX):]), "no-voice")
         text = " ".join(text.split())
         if not text:
             return np.zeros(0, np.float32), TTS_RATE

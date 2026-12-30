@@ -14,7 +14,7 @@ from engine.mic import directmic
 from soundboard.features.setup import discordcfg
 from engine.playback import engine as eng
 from soundboard.core.runtime.pollthread import PollThread
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import FoldPill
@@ -210,6 +210,7 @@ class DiscordStep(WizardStep):
         if not name:
             self.discord_text.setText(
                 self._no_mic_words() if self._no_mics else
+                self._no_driver_words() if directmic.wrong_processor() else
                 _("<span style='color:{colour}'>Only you will hear your sounds for now.</span> "
                   "Go <b>Back</b> and press <b>Install driver</b>, or finish now and do it "
                   "later.", colour=_bad()))
@@ -232,6 +233,13 @@ class DiscordStep(WizardStep):
                  "sounds.</span> Plug one in and open this guide again, go <b>Back</b> and "
                  "use the virtual cable, or finish now and do it later.", colour=_bad())
 
+    @staticmethod
+    def _no_driver_words() -> str:
+        """An ARM PC: the driver can't work there, so Back is for the cable."""
+        return _("<span style='color:{colour}'>Only you will hear your sounds for now.</span> "
+                 "Go <b>Back</b> and use the virtual cable, or finish now and do it later.",
+                 colour=_bad())
+
     def _fill_direct(self):
         """Straight into my mic: Discord and games keep the mic they have."""
         cfg = self.win.cfg
@@ -240,6 +248,7 @@ class DiscordStep(WizardStep):
             self.discord_title.setText(self._discord_heading())
             self.discord_text.setText(
                 self._no_mic_words() if self._no_mics else
+                self._no_driver_words() if directmic.wrong_processor() else
                 _("<span style='color:{colour}'>The driver isn't on your mic yet, so only you "
                   "will hear your sounds.</span> Go <b>Back</b> and press <b>Install "
                   "driver</b> (or use the virtual cable), or finish now and do it later.",
@@ -333,5 +342,5 @@ class DiscordStep(WizardStep):
         show_guide(which, self, self.win, self._vm)
 
     def copy_name(self):
-        QApplication.clipboard().setText(self._vm)
-        busy.flash(self.btn_copy, _("✓  Copied"))
+        copying.copy_text(self._vm, self.btn_copy,
+                          lambda: busy.flash(self.btn_copy, _("✓  Copied")), btn=self.btn_copy)

@@ -281,6 +281,43 @@ def test_record_stop_save_adds_one_trimmed_pad(qapp, app_dir):
     d.deleteLater()
 
 
+def test_the_window_gets_each_new_height_in_one_go(qapp, app_dir):
+    """Stop shows the review part: the window was asked for a height per part shown, without
+    what words that wrap need. Windows refused one ("Unable to set geometry ...
+    recorddialogWindow"). Record again left it taller than ever, mostly empty."""
+    from PySide6.QtCore import QEvent, QObject
+    e, heights = mic_engine(), []
+    d = make_dialog(e, [])
+
+    def settle():
+        for _ in range(10):
+            qapp.processEvents()
+
+    class Heights(QObject):
+        def eventFilter(self, obj, ev):
+            if ev.type() == QEvent.Type.Resize:
+                heights.append(ev.size().height())
+            return False
+    watch = Heights()
+
+    def need():
+        return d.layout().totalHeightForWidth(d.width())
+    d.show()
+    settle()
+    opened = d.height()
+    d.installEventFilter(watch)
+    record(d, e)
+    settle()
+    review = d.height()
+    assert review == need() and heights in ([review], [])   # never another on the way
+    heights.clear()
+    d.record_again()
+    settle()
+    assert len(heights) <= 1 and need() <= d.height() <= opened + 8
+    d.discard()
+    d.deleteLater()
+
+
 def test_through_the_voice_changer_records_the_changed_voice(qapp, app_dir):
     e, saved = mic_engine(), []
     e.voice_chain = Halver()

@@ -12,9 +12,10 @@ bottom of the screen. A dialog already as tall as the screen gets wider instead,
 so its text wraps less; still too tall (a small screen, a big display scale), what's
 in it scrolls and a last row of buttons stays in view.
 
-It never shrinks a dialog: whatever the code sized it to is kept. The user can't
-drag a watched dialog's edges (on Windows its border is the fixed-size kind), so a
-dialog never ends up stretched around a big empty gap; the code can still resize it.
+It never shrinks a dialog by itself (refit() does): whatever the code sized it to is
+kept. The user can't drag a watched dialog's edges (on Windows its border is the
+fixed-size kind), so a dialog never ends up stretched around a big empty gap; the
+code can still resize it.
 Message boxes and file dialogs size themselves and aren't watched.
 """
 from __future__ import annotations
@@ -122,7 +123,9 @@ def needed_height(w: QWidget, width: int) -> int:
     lay.activate()
     inside = w.property(INSIDE)
     if inside is not None:   # all of it, scrolling or not (the page may be short now)
-        return needed_height(inside, width) + lay.totalMinimumSize().height()
+        area = lay.itemAt(0)   # (its own least height isn't more room: 60 px stayed empty)
+        spare = area.minimumSize().height() if area is not None else 0
+        return needed_height(inside, width) + lay.totalMinimumSize().height() - spare
     if lay.hasHeightForWidth():
         return max(lay.totalHeightForWidth(width), lay.totalMinimumSize().height())
     return lay.totalMinimumSize().height()
@@ -175,7 +178,8 @@ def fit(w: QWidget) -> bool:
         tf = top.frameGeometry()
         max_h = max(top.height(), avail.height() - (tf.height() - top.height())) - margin
         max_w = max(top.width(), avail.width() - (tf.width() - top.width())) - margin
-    width = w.width()
+    max_w = min(max_w, w.maximumWidth())   # (one kept at its width can't: its words' height
+    width = w.width()                      # at another width cut its last lines off)
     lay = w.layout()
     if lay is not None:   # a row of buttons (longer in other languages) is never cut
         lay.activate()
@@ -251,6 +255,37 @@ def shrink(w: QWidget, height: int):
     y = min(g.y() + lifted, screen_room(w).bottom() - g.height() + 1)
     if y > g.y():
         w.move(g.x(), y)
+
+
+def only_refit(w: QWidget):
+    """From here on only refit() and fit() size `w` while it's open (`w` has its layout).
+    Qt's layout did, for each part shown, to a height that leaves out what words that wrap
+    need: Windows gave it another height than asked, and Qt warned ("Unable to set
+    geometry")."""
+    lay = w.layout()
+    assert lay is not None
+    lay.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+
+
+def refit(w: QWidget, part: QWidget):
+    """Make an open window as tall as it needs now, in one go: taller or shorter. Call it
+    once everything has changed; `part`: the box in `w` that holds what did."""
+    if not w.isVisible():   # (it gets its size when it opens)
+        return
+    # from the change out: each box learns of it only once the one in it has
+    box: QWidget | None = part
+    while box is not None:
+        lay = box.layout()
+        if lay is not None:
+            lay.invalidate()
+            lay.activate()
+        if box is w:
+            break
+        box = box.parentWidget()
+    fit(w)   # (taller, or scrolling in a small window)
+    need = needed_height(w, w.width())
+    if need < w.height():
+        shrink(w, need)
 
 
 class _Fitter(QObject):

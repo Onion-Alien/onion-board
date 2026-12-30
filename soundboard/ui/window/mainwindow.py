@@ -429,6 +429,7 @@ class MainWindow(WindowToasts, WindowTabs, WindowLife, WindowOptions, HearCheck,
         self._session_ending = False      # ...because Windows or an installer asked: no questions
         self._window_bounds_ready = False # start saving bounds once the window has shown
         self._tray_told = False           # the "still running in the tray" note was shown
+        self._tray_asked, self._tray_waits, self._tray_ai_names = {}, {}, {}   # (windowlife)
         self._close_ask = None            # the first ✕'s question, while it's open
         self.tray: QSystemTrayIcon | None = None
         self.watch_offer: watchaddon.Offer | None = None   # an urgent Onion Watch fix

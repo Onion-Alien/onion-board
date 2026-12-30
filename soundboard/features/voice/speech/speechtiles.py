@@ -10,7 +10,6 @@ from PySide6.QtWidgets import QWidget
 
 from soundboard.core import langnames
 from soundboard.ui.kit.appearance import theme
-from soundboard.speech.realtime import translation
 from soundboard.features.voice.groupbar import no_match
 from soundboard.features.voice.effects.voicefxpanel import (
     DETAIL_MIN_W, MAX_COLS, TILE_ART, TILE_GAP,
@@ -65,7 +64,7 @@ class SpeechTiles(_Panel):
         self._tile = {}
         for m in self.langs:
             code, name = m.language, langnames.of(m)
-            ready, size = m.installed, translation.size_mb(m)   # (each looks on the disk)
+            ready, size = self._is_ready(m), self._size_mb(m)
             b = VoiceTile(name)
             if self._detailed:
                 b.set_detailed(True)
@@ -99,11 +98,11 @@ class SpeechTiles(_Panel):
         g, cols = self._tile_grid, self._tile_cols
         for w in (*self._tile.values(), *self._heads.values()):
             g.removeWidget(w)
-        ready = [m.language for m in self.langs if m.installed]
+        ready = [m.language for m in self.langs if self._is_ready(m)]
         rows: list[tuple[str, list[str]]]
         if self._group == ALL:
             rows = [(READY, ready), ("get", [m.language for m in self.langs
-                                             if not m.installed])]
+                                             if not self._is_ready(m)])]
         elif self._group == FAVS:
             rows = [("", [c for c in self._favs if c in self._tile])]
         else:
@@ -152,7 +151,7 @@ class SpeechTiles(_Panel):
         """How many languages a group holds (the dropdown's numbers)."""
         if key == FAVS:
             return sum(c in self._tile for c in self._favs)
-        return sum(1 for m in self.langs if key == ALL or m.installed)
+        return sum(1 for m in self.langs if key == ALL or self._is_ready(m))
 
     @property
     def favorites(self) -> list[str]:

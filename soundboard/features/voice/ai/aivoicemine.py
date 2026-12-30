@@ -13,7 +13,7 @@ from soundboard.core.community import achievements
 from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.speech.ai import aivoicelist as avl
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import art
 from soundboard.features.voice.presets import voicepics
 from soundboard.features.voice.ai.aivoicebrowser import AiVoiceEditor
@@ -91,19 +91,19 @@ class AiVoiceMine(_Panel):
 
     def copy_code(self, vid: str) -> str:
         """One of your own AI voices as a share code, onto the clipboard. Returns the code."""
-        from PySide6.QtGui import QGuiApplication
-
         from soundboard.online.services import storevoices
         found = self._share_payload(vid)
         if found is None:
             return ""
         vo, payload = found
         code = storevoices.share_code(payload)
-        QGuiApplication.clipboard().setText(code)
-        usage.used("voice-code-shared")
-        achievements.bump("ai_code")
-        busy.toast(self, html.escape(_("Copied “{name}” as a share code",
-                                       name=vo["name"])), "ok")
+
+        def done():
+            usage.used("voice-code-shared")
+            achievements.bump("ai_code")
+            busy.toast(self, html.escape(_("Copied “{name}” as a share code",
+                                           name=vo["name"])), "ok")
+        copying.copy_text(code, self, done)
         return code
 
     def save_copy(self, vo: dict, name: str) -> dict | None:

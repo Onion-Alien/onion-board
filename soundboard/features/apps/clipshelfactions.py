@@ -235,9 +235,9 @@ class ClipShelfActions(_Base):
 
         def copied(data):
             self._count("copy")
-            clipeditor.set_clipboard(data, clip=c)
-            busy.toast(self, _("Copied “{name}”: Ctrl+V pastes it in an editor or on the "
-                               "Sounds tab", name=html.escape(c.name)), "ok")
+            clipeditor.set_clipboard(data, clip=c, owner=self, done=lambda: busy.toast(
+                self, _("Copied “{name}”: Ctrl+V pastes it in an editor or on the "
+                        "Sounds tab", name=html.escape(c.name)), "ok"))
         self._read(c.source, copied)
 
     def delete_picked(self):

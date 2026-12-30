@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import html
 
-from PySide6.QtWidgets import QApplication, QDialog, QPushButton
+from PySide6.QtWidgets import QDialog, QPushButton
 
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.i18n import _
@@ -53,8 +53,8 @@ class SteamGuide(QDialog):
         steps(f, *items)
         copy = QPushButton(_("Copy the mic name"))
         icons.set_icon(copy, "copy")
-        copy.clicked.connect(lambda: (QApplication.clipboard().setText(mic_name),
-                                      busy.flash(copy, _("✓  Copied"))))
+        copy.clicked.connect(lambda: copying.copy_text(
+            mic_name, copy, lambda: busy.flash(copy, _("✓  Copied")), btn=copy))
         open_steam = QPushButton(_("Open Steam's voice settings"))
         icons.set_icon(open_steam, "link")
         open_steam.clicked.connect(lambda: self.open_steam(open_steam))

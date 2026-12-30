@@ -21,6 +21,8 @@ from pathlib import Path
 
 from soundboard.online.network import net
 from soundboard.core.diagnostics import errors
+from soundboard.i18n import _
+from soundboard.speech.voices.tts import told
 from soundboard.win import systools
 
 log = logging.getLogger(__name__)
@@ -141,11 +143,17 @@ def outcome(code: int, stdout: str, answer: str) -> str:
         if code and stdout.strip():
             raise RuntimeError(stdout.strip())
     if answer.startswith("ERR"):
-        raise RuntimeError(answer[3:].strip() or "the install failed")
+        if said := answer[3:].strip():
+            if m := re.fullmatch(r"Windows offers no (\S+) voice for this PC", said):
+                raise told(RuntimeError, lambda: _("Windows offers no {locale} voice for this PC",
+                                                   locale=m[1]))
+            raise RuntimeError(said)    # Windows' own words
+        raise told(RuntimeError, lambda: _("the install failed"))
     for word in ("OK", "RESTART", "ALREADY"):
         if answer.startswith(word):
             return word.lower()
-    raise RuntimeError(f"the installer stopped without saying why (code {code})")
+    raise told(RuntimeError, lambda: _("the installer stopped without saying why (code {code})",
+                                      code=code))
 
 
 def install(lang: str, timeout: float = INSTALL_TIMEOUT_S) -> str:
@@ -155,7 +163,7 @@ def install(lang: str, timeout: float = INSTALL_TIMEOUT_S) -> str:
     sent through the app's connection, so it isn't started at all)."""
     if not net.allowed("voices"):
         log.info("Windows voice %s not installed: voice downloads are off", lang)
-        raise RuntimeError(net.off_message("voices"))
+        raise told(RuntimeError, lambda: net.off_message("voices"))
     locale = locale_for(lang)
     if not LOCALE_RE.fullmatch(locale):
         log.warning("Windows voice: %r is not a language name", locale)
@@ -177,10 +185,12 @@ def install(lang: str, timeout: float = INSTALL_TIMEOUT_S) -> str:
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired:
             log.warning("Windows voice %s: timed out after %.0f s", locale, timeout)
-            raise RuntimeError("Windows took too long downloading the voice") from None
+            raise told(RuntimeError, lambda: _("Windows took too long downloading the "
+                                               "voice")) from None
         except OSError as e:
             log.warning("Windows voice %s: couldn't start PowerShell: %s", locale, e)
-            raise RuntimeError(f"couldn't start PowerShell: {errors.plain(e)}") from None
+            raise told(RuntimeError, lambda e=e: _("couldn't start PowerShell: {error}",
+                                                   error=errors.plain(e))) from None
         answer = out.read_text(encoding="utf-8-sig") if out.exists() else ""
         try:
             got = outcome(r.returncode, r.stdout or "", answer)

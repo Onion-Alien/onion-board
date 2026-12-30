@@ -17,14 +17,14 @@ import time
 import numpy as np
 import shiboken6
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QApplication, QDialog, QLabel, QPushButton
+from PySide6.QtWidgets import QDialog, QLabel, QPushButton
 
 from engine.sim import chatcheck
 from engine.mic import directmic
 from soundboard.features.setup import discordcfg
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.runtime.pollthread import PollThread
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels import panel
@@ -118,8 +118,8 @@ def _copy_mic(parent: QDialog, vm: str, kept: bool) -> QPushButton:
     """*Copy the mic name*, for a guide's button row (hidden when it goes straight into the mic)."""
     copy = QPushButton(_("Copy the mic name"), parent)   # parent: see test_no_flash_windows
     icons.set_icon(copy, "copy")
-    copy.clicked.connect(lambda: (QApplication.clipboard().setText(vm),
-                                  busy.flash(copy, _("✓  Copied"))))
+    copy.clicked.connect(lambda: copying.copy_text(
+        vm, copy, lambda: busy.flash(copy, _("✓  Copied")), btn=copy))
     copy.setVisible(not kept)   # straight into the mic: nothing to pick
     return copy
 

@@ -917,9 +917,12 @@ def _switches_back_on():
     failed when it came first, and one that swallows the start left a relay that never
     answers to every test after it."""
     from soundboard.online.network import net
+    from soundboard.core.reports import usage
     net.configure_features()
+    usage.net_told()
     yield
     net.configure_features()
+    usage.net_told()
 
 
 @pytest.fixture(autouse=True)

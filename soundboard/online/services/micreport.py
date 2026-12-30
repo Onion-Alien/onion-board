@@ -220,6 +220,7 @@ def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = Non
     _sends += 1
     kind = kind if _KIND.fullmatch(kind or "") else "other"
     mic = mic or ""
+    began = usage.times_off()
 
     def run():
         try:
@@ -230,8 +231,8 @@ def send(cfg, kind: str, mic: str | None, still: Callable[[], bool] | None = Non
                 log.info("the mic log wasn't sent: it works again (%s)", kind)
                 return
             # building it takes seconds (Windows' event logs): the switch or Offline mode
-            # can have gone off meanwhile
-            if not allowed(cfg):
+            # can have gone off meanwhile (and on again: this one still doesn't go)
+            if not allowed(cfg) or usage.times_off() != began:
                 return
             if not _first_copy(kind):
                 log.info("the mic log wasn't sent: another copy sent one (%s)", kind)

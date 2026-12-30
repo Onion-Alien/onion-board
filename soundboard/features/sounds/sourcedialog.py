@@ -7,14 +7,14 @@ import html
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import (QApplication, QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget)
 
 from soundboard.sounds.soundfiles import sourceinfo
 from soundboard.ui.kit.appearance import theme
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.ui.kit.dialogs import modalframe
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import WIDTH, InfoCard
@@ -32,8 +32,8 @@ def open_link(src: dict, window=None) -> bool:
 
 def copy_link(src: dict, window=None) -> None:
     usage.used("source-copy-link")
-    QApplication.clipboard().setText(src.get("link", ""))
-    busy.toast(window, _("✓ Link copied"), "ok")
+    copying.copy_text(src.get("link", ""), window,
+                      lambda: busy.toast(window, _("✓ Link copied"), "ok"))
 
 
 class SourceDialog(InfoCard):
@@ -146,5 +146,5 @@ class SourceDialog(InfoCard):
 
     def _copy(self):
         usage.used("source-copy-link")
-        QApplication.clipboard().setText(self.src.get("link", ""))
-        busy.flash(self.btn_copy, _("✓ Copied"))
+        copying.copy_text(self.src.get("link", ""), self,
+                          lambda: busy.flash(self.btn_copy, _("✓ Copied")), btn=self.btn_copy)

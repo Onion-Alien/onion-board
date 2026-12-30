@@ -49,7 +49,7 @@ from PySide6.QtWidgets import (QApplication, QDialog, QFrame, QGraphicsDropShado
 from soundboard.ui.kit.appearance import theme
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
-from soundboard.ui.kit import lite
+from soundboard.ui.kit import copying, lite
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
 from soundboard.ui.kit.layout.layouts import take_out
 from soundboard.ui.kit.layout.steadyscroll import sided
@@ -409,10 +409,19 @@ class _Toast(QWidget):
         super().leaveEvent(ev)
 
     def copy(self):
-        QApplication.clipboard().setText(_strip_tags(self._text))
+        copying.copy_text(_strip_tags(self._text), self,
+                          lambda: self._copy_said("check", "ok_text", _("✓ Copied")),
+                          failed=self._copy_failed)
+
+    def _copy_failed(self):
+        self._copy_said("warn", "warn_text", copying.why_not())
+        copying.say_failed(self)
+
+    def _copy_said(self, icon: str, colour: str, name: str):
+        """How the copy went, on its button for a moment."""
         btn = self.card.btn_copy
-        icons.set_icon(btn, "check", "ok_text", size=13)
-        btn.setAccessibleName(_("✓ Copied"))
+        icons.set_icon(btn, icon, colour, size=13)
+        btn.setAccessibleName(name)
         QTimer.singleShot(1500, btn, lambda: (icons.set_icon(btn, "copy", "muted", size=13),
                                               btn.setAccessibleName(_("Copy"))))
 

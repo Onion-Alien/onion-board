@@ -36,7 +36,7 @@ import soxr
 from soundboard.i18n import _
 from soundboard.sounds import library
 from soundboard.speech.voices import piper
-from soundboard.speech.voices.tts import LineError, _remove
+from soundboard.speech.voices.tts import LineError, _remove, told
 
 log = logging.getLogger(__name__)
 
@@ -158,7 +158,7 @@ def make(name: str, clip: Path, owned: bool, d: Path | None = None,
         _remove(tmp)
     if not npy.is_file():
         log.warning("Pocket TTS made no voice file for %s", slug)
-        raise RuntimeError(_("Pocket TTS didn't make the voice. Try again."))
+        raise told(RuntimeError, lambda: _("Pocket TTS didn't make the voice. Try again."))
     meta = {"name": name, "owned": True, "made": datetime.date.today().isoformat()}
     (d / f"{slug}.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     log.info("Pocket TTS: clip voice %s made", slug)
@@ -204,8 +204,8 @@ class ClipReader(piper.PiperReader):
 
     def _start(self):
         if self._command() is None:
-            raise LineError(_("Clip voices need Pocket TTS: get it under AI voices → "
-                              "Computer voices."), "not-installed")
+            raise told(LineError, lambda: _("Clip voices need Pocket TTS: get it under AI "
+                                            "voices → Computer voices."), "not-installed")
         super()._start()
 
     @staticmethod
@@ -213,8 +213,11 @@ class ClipReader(piper.PiperReader):
         """The pipe's own words are about language voices: say Pocket TTS instead."""
         text = str(e)
         if text == piper.STOPPED or "stopped answering" in text:
-            return LineError(_("Pocket TTS stopped. It starts again on its own; try "
-                               "again."), getattr(e, "word", "stopped"))
+            return told(LineError, lambda: _("Pocket TTS stopped. It starts again on its own; "
+                                             "try again."), getattr(e, "word", "stopped"))
+        if getattr(e, "word", "") == "no-start":
+            return told(LineError, lambda: _("Pocket TTS didn't start"), "no-start",
+                        english=text)
         return e
 
     def synth(self, text: str, model: Path, rate: int = 0) -> tuple[np.ndarray, int]:
@@ -246,7 +249,8 @@ class ClipReader(piper.PiperReader):
             self._used = time.monotonic()
         if not ans.get("ok"):
             log.warning("Pocket TTS engine said no to a new voice: %s", ans.get("error"))
-            raise RuntimeError(ans.get("error") or _("Pocket TTS couldn't make the voice."))
+            raise told(RuntimeError, lambda: _("Pocket TTS couldn't make the voice."),
+                       english=str(ans.get("error") or ""))
 
 
 _reader: ClipReader | None = None

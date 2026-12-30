@@ -696,6 +696,7 @@ def test_without_ours_takes_only_our_effect_out():
 
 def test_strip_endpoint_leaves_everything_else(monkeypatch):
     changed = {}
+    there = {dm.FX % 5: dm.CLSID, dm.FX % 6: [OTHER, dm.CLSID], dm.FX % 7: OTHER}
 
     class Key:
         def __init__(self, path, create=True):
@@ -707,14 +708,16 @@ def test_strip_endpoint_leaves_everything_else(monkeypatch):
         def __exit__(self, *exc):
             pass
 
+        def get(self, name):
+            return (there[name], 7 if isinstance(there[name], list) else 1) \
+                if name in there else None
+
         def set(self, name, kind, value):
             changed[name] = value
 
         def delete(self, name):
             changed[name] = 'deleted'
     monkeypatch.setattr(dm, '_BackupKey', Key)
-    monkeypatch.setattr(dm, '_fx_values', lambda guid: {
-        dm.FX % 5: dm.CLSID, dm.FX % 6: [OTHER, dm.CLSID], dm.FX % 7: OTHER})
     dm._strip_endpoint(GUID_B)
     assert changed == {dm.FX % 5: 'deleted', dm.FX % 6: [OTHER]}   # FX 7 untouched
 

@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, Qt
-from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QGridLayout, QLabel,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QFrame, QGridLayout,
+                               QLabel, QPushButton, QVBoxLayout, QWidget)
+from shiboken6 import isValid as qt_valid
 
-from soundboard.ui.window.taboff import require_voice
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
@@ -239,8 +239,27 @@ class AudioPage(Page):
         row = _button_row()   # one line, wrapping only when the window is narrow
         add = QPushButton(_("Add a voice server"))
         icons.set_icon(add, "plus")
-        add.clicked.connect(
-            lambda: mw.tabctl.tab_on("voice") and require_voice(mw).speech._add_voice_server())
+
+        def server():   # the Voice tab's own dialog, over this page
+            if busy.is_busy(add):   # (clicked again while it waits: one dialog)
+                return
+            if not mw.tabctl.when_made("voice", waited):   # (a piece at a time first)
+                ask()
+            else:
+                busy.set_busy(add, True)
+
+        def ask():
+            if mw.tabctl.loaded("voice"):
+                mw.voice.speech._add_voice_server()
+
+        def waited():
+            if not qt_valid(add):   # (Settings gone meanwhile)
+                return
+            busy.set_busy(add, False)
+            # still here: not on another page or tab, no other dialog opened meanwhile
+            if card.isVisible() and QApplication.activeModalWidget() is None:
+                ask()
+        add.clicked.connect(server)
         row.addWidget(add)
         folder = QPushButton(_("Open voices folder"))
         folder.setToolTip(_("Voice packs and voice settings go here; README.txt in it says how"))
@@ -252,8 +271,14 @@ class AudioPage(Page):
             if not mw.tabctl.tab_on("voice"):
                 return
             self.dlg.accept()
-            mw.tabs.setCurrentWidget(require_voice(mw))
-            require_voice(mw).speech.show_custom_voices()
+            mw.tabs.setCurrentWidget(mw.voice)   # (not made yet: its circle, then the tab)
+
+            def there():   # still on it: not another tab or Settings opened meanwhile
+                if (mw.tabctl.loaded("voice") and mw.tabs.currentWidget() is mw.voice
+                        and not mw.setctl.settings_up()):
+                    mw.voice.speech.show_custom_voices()
+            if not mw.tabctl.when_made("voice", there):
+                there()
         show.clicked.connect(go)
         row.addWidget(show)
         cv.addLayout(row)

@@ -12,7 +12,6 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QDialog, QLabel, QLineEdit,
                                QPushButton, QVBoxLayout, QWidget)
 
@@ -22,7 +21,7 @@ from engine.dsp import voicefx
 from soundboard.online.services import store, storevoices as sv
 from soundboard.i18n import _
 from soundboard.speech.ai import aivoicelist as avl
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
@@ -248,9 +247,11 @@ class ShareVoiceDialog(QDialog):
         if p is None:
             return ""
         code = sv.share_code(p)
-        QGuiApplication.clipboard().setText(code)
-        usage.used("voice-code-shared")
-        busy.flash(self.btn_code, _("✓ Copied"))
+
+        def done():
+            usage.used("voice-code-shared")
+            busy.flash(self.btn_code, _("✓ Copied"))
+        copying.copy_text(code, self, done, btn=self.btn_code)
         return code
 
     def send(self):

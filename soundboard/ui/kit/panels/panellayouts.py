@@ -235,14 +235,18 @@ class CardGrid(QLayout):
         n = max(1, (width + self._gap) // (self.min_w + self._gap))
         return min(n, self.max_cols) if self.max_cols else n
 
+    def _put(self, it, rect: QRect, r: QRect):
+        """Card `it` at `r`, counted from the left of `rect` (Arabic: from the right)."""
+        owner = self.parentWidget()
+        way = owner.layoutDirection() if owner is not None else Qt.LayoutDirection.LeftToRight
+        it.setGeometry(QStyle.visualRect(way, rect, r))
+
     def _place(self, rect: QRect, move: bool) -> int:
         shown = [it for it in self._items if not it.isEmpty()]
         if not shown:
             return 0
         cols = self.columns(rect.width())
         cw = max(1, (rect.width() - self._gap * (cols - 1)) // cols)
-        owner = self.parentWidget()
-        way = owner.layoutDirection() if owner is not None else Qt.LayoutDirection.LeftToRight
         y = rect.y()
         tall = [max(it.heightForWidth(cw) if it.hasHeightForWidth() else it.sizeHint().height(),
                     it.minimumSize().height()) for it in shown]
@@ -253,6 +257,6 @@ class CardGrid(QLayout):
                 for j, it in enumerate(line):
                     r = QRect(rect.x() + j * (cw + self._gap), y, cw,
                               h if self.even else hs[j])
-                    it.setGeometry(QStyle.visualRect(way, rect, r))   # (Arabic: from the right)
+                    self._put(it, rect, r)
             y += h + self._gap
         return y - self._gap - rect.y()

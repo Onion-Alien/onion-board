@@ -18,7 +18,7 @@ import time
 
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QBrush, QColor, QDesktopServices, QFontDatabase
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox,
+from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox,
                                QHBoxLayout, QHeaderView, QLabel,
                                QPlainTextEdit, QPushButton,
                                QRadioButton, QSizePolicy, QStackedWidget, QTableWidget,
@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QC
 
 from soundboard.online.network import netlog
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 from soundboard.ui.kit.panels.panel import Flow
 from soundboard.i18n import _, ngettext
@@ -407,9 +407,8 @@ class NetActivity(QWidget):
             self.info.setPlainText(text)
 
     def _copy(self):
-        QApplication.clipboard().setText(netlog.as_text(list(reversed(self._entries))))
-        self.copy.setText(_("✓ Copied"))
-        QTimer.singleShot(1500, self.copy, lambda: self.copy.setText(_("Copy")))
+        copying.copy_text(netlog.as_text(list(reversed(self._entries))), self,
+                          lambda: busy.flash(self.copy, _("✓ Copied")), btn=self.copy)
 
     def _show_totals(self):
         dlg = TotalsDialog(self)
@@ -612,6 +611,5 @@ class TotalsDialog(ModalDialog):
         self.copy.setEnabled(bool(rows))
 
     def _copy(self):
-        QApplication.clipboard().setText(netlog.totals_text(self._rows, self._head))
-        self.copy.setText(_("✓ Copied"))
-        QTimer.singleShot(1500, self.copy, lambda: self.copy.setText(_("Copy")))
+        copying.copy_text(netlog.totals_text(self._rows, self._head), self,
+                          lambda: busy.flash(self.copy, _("✓ Copied")), btn=self.copy)

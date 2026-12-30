@@ -325,8 +325,8 @@ class AppGrid(CardGrid):
                            for item in line]
                 if move:
                     for j, item in enumerate(line):
-                        item.setGeometry(QRect(rect.x() + j * (width + self._gap), y,
-                                               width, heights[j]))
+                        self._put(item, rect, QRect(rect.x() + j * (width + self._gap), y,
+                                                    width, heights[j]))
                 y += max(heights) + self._gap
         if move and not self.max_cols:
             self._sync_tab_order(seq)
@@ -613,7 +613,9 @@ class AppRow(AppRowParts, HoverCard):
     def dropEvent(self, event):
         self.dragEnterEvent(event)
         if event.isAccepted():
-            self.reordered.emit(event.source(), self, event.position().x() < self.width() / 2)
+            left = event.position().x() < self.width() / 2
+            # (Arabic: the card before this one is on its right)
+            self.reordered.emit(event.source(), self, left != self.isRightToLeft())
         self._hover(False)
 
     def _menu_from_keyboard(self):

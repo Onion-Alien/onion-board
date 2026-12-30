@@ -57,6 +57,8 @@ def names(e: dict, version: str = __version__, os: str = "") -> list[str]:
     ver = a.get("version", version)
     if n == "daily":
         return _daily(a, version, os or os_tag())
+    if n == "closing":   # with every close that sends anything: test_usage checks it on its own
+        return []
     if n in ("feature.used", "feature.on"):
         return [f"used/{a['feature']}"]
     if n == "problems_dropped":

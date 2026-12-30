@@ -39,6 +39,7 @@ import soundfile as sf
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
 from soundboard.core.runtime import helperexe, quitclock
+from soundboard.i18n import _, keep_english
 from soundboard.speech.voices import sapidirect
 from soundboard.win import systools
 
@@ -200,8 +201,29 @@ POWERSHELL, DIRECT = "powershell", "direct"
 WAYS = (POWERSHELL, DIRECT)     # the helpers that can read, in the order they're tried
 
 
+def told[E: Exception](kind: Callable[..., E], say: Callable[[], str], *args,
+                       english: str = "") -> E:
+    """kind(text, *args), its text for the log and the count: always the English of `say`
+    (a lambda around `_()`), or `english` for more than the user needs. What the user reads
+    (errors.plain) is `say` in their language."""
+    said = keep_english(say)
+    e = kind(english or said.english, *args)
+    e.problem = errors.Problem(errors.clean(said))   # type: ignore[attr-defined]
+    return e
+
+
+def no_answer() -> str:
+    """The words for a voice's helper that ended or hung under a line."""
+    return _("the voice stopped answering. It starts again on its own; try the line again.")
+
+
+def cant_read() -> str:
+    """The words for a voice that said no to a line (its own reason is for the log)."""
+    return _("the voice couldn't read that line")
+
+
 class LineError(RuntimeError):
-    """A line that couldn't be spoken. str() says it to the user; `word`: why, for the log's
+    """A line that couldn't be spoken (made by `told`: str() is English); `word`: why, for the log's
     count (one of usagelog.EXTRA["why"]), with an error's number (`code`) when it has one."""
 
     def __init__(self, text: str, word: str, code: int = 0):
@@ -217,11 +239,12 @@ def _said_no(ans: str) -> LineError:
     """A helper's answer to a line it couldn't read, as an error."""
     m = _ERR.fullmatch(ans)
     if m is None:
-        return LineError("speech engine stopped", "stopped")
+        return told(LineError, no_answer, "stopped", english="speech engine stopped")
     code = int(m[1] or "0", 16)
     if code == NO_VOICE:
-        return LineError(m[2], "no-voice")
-    return LineError(m[2], "voice-error", code)
+        return told(LineError, lambda: _("that voice isn't on this PC"), "no-voice",
+                    english=m[2])
+    return told(LineError, cant_read, "voice-error", code, english=m[2])
 
 
 def why_failed(e: BaseException) -> dict:
@@ -248,7 +271,7 @@ def why_failed(e: BaseException) -> dict:
 
 
 class _NoStart(RuntimeError):
-    """A helper didn't start, or stopped answering. str() says it to the user; `why`: up
+    """A helper didn't start, or stopped answering (made by `told`: str() is English); `why`: up
     to two fixed words for the count (usage.failed "speech-start")."""
 
     def __init__(self, text: str, *why: str):
@@ -326,8 +349,9 @@ class SapiTTS:
         except OSError as e:
             self._proc = None
             code = getattr(e, "winerror", None)
-            raise _NoStart(f"Windows speech didn't start: {errors.plain(e)}",
-                           f"err-{code}" if code else f"errno-{e.errno or 0}") from None
+            raise told(_NoStart, lambda e=e: _("Windows speech didn't start: {error}",
+                                               error=errors.plain(e)),
+                       f"err-{code}" if code else f"errno-{e.errno or 0}") from None
         # read on a thread so a hung helper can't hold the lock (and every line) forever
         self._out = queue.Queue()
         threading.Thread(target=_pump, args=(p.stdout, self._out),
@@ -337,7 +361,7 @@ class SapiTTS:
             try:
                 line = self._readline(max(0.0, min(START_TIMEOUT_S, end - time.monotonic())))
             except RuntimeError as e:
-                raise _NoStart(str(e), "no-answer", step) from None
+                raise told(_NoStart, no_answer, "no-answer", step, english=str(e)) from None
             if not line.startswith("AT "):
                 break
             step = line[3:]
@@ -347,11 +371,12 @@ class SapiTTS:
         self._drop()
         said = line[5:].strip() if line.startswith("FAIL ") else ""
         if said:
-            raise _NoStart("Windows speech didn't start: it isn't working on this PC", said, step)
+            raise told(_NoStart, lambda: _("Windows speech didn't start: it isn't working on "
+                                           "this PC"), said, step)
         if code is None:
             code = getattr(p, "returncode", None)
-        raise _NoStart("Windows speech didn't start: it stopped right away",
-                       f"exit-{(code or 0) & 0xFFFFFFFF}", step)
+        raise told(_NoStart, lambda: _("Windows speech didn't start: it stopped right away"),
+                   f"exit-{(code or 0) & 0xFFFFFFFF}", step)
 
     def _idle_loop(self):
         while True:
@@ -482,7 +507,7 @@ class SapiTTS:
             words.append(str(TTS_RATE))
         p = self._proc
         if p is None or p.stdin is None:   # closed under us
-            raise _NoStart("speech engine stopped")
+            raise told(_NoStart, no_answer, english="speech engine stopped")
         try:
             p.stdin.write(" ".join(words) + "\n")
             p.stdin.flush()
@@ -490,12 +515,13 @@ class SapiTTS:
         except (OSError, ValueError):   # its pipe is gone
             ans = ""
         except RuntimeError as e:
-            raise _NoStart(str(e), "line", "no-answer") from None
+            raise told(_NoStart, no_answer, "line", "no-answer", english=str(e)) from None
         self._used = self._clock()
         if not ans:
             self._drop()
-            raise _NoStart("speech engine stopped",
-                           *(("line", "ended") if self._closes == closes else ()))
+            raise told(_NoStart, no_answer,
+                       *(("line", "ended") if self._closes == closes else ()),
+                       english="speech engine stopped")
         return ans
 
     def _readline(self, timeout: float) -> str:
@@ -659,7 +685,7 @@ class Speaker:
                     continue
                 if not len(mono):
                     # nothing came out: the voice can't read this language or script
-                    self.on_error("this voice can't read that text")
+                    self.on_error(_("this voice can't read that text"))
                     continue
                 try:
                     self.play(np.repeat(mono[:, None], 2, axis=1), sr)

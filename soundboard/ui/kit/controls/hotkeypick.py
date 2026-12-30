@@ -7,7 +7,7 @@ import html
 from typing import TYPE_CHECKING, Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QLayout, QSizePolicy, QVBoxLayout, QWidget
 
 from soundboard.control.hotkeys import midi, pads as gamepads, winkeys
 from soundboard.ui.kit.appearance import theme
@@ -147,6 +147,7 @@ def __getattr__(name: str):
 
 def _make_dialog():
     from soundboard.ui.kit.dialogs.modalframe import ModalDialog
+    from soundboard.ui.kit.layout import fit
 
     class HotkeyDialog(ModalDialog):
         """Asks for a key combo, or (with `pads`) a hit on a MIDI pad controller.
@@ -187,6 +188,12 @@ def _make_dialog():
             words.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
             self.frame.add_widget(words)
             self.pads_note.hide()
+            # only _refit and fit size it while it's open. Qt's layout did, to a height that
+            # leaves out what words that wrap need: Windows gave it another height than
+            # asked, and Qt warned ("Unable to set geometry")
+            root = self.layout()
+            assert root is not None   # (ModalDialog made it)
+            root.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
             # a way out on screen too: it and the ✕ take no focus, so the keys pressed here
             # all go to the capture
             cancel = self.frame.add_button(_("Cancel"))
@@ -239,6 +246,29 @@ def _make_dialog():
                                "wake it."))
             self.pads_note.setText("<br>".join(lines))
             self.pads_note.setVisible(bool(lines))
+            self._refit()
+
+        def _say(self, text: str):
+            """Something else in the hint's place (a warning about the key pressed)."""
+            self.hint.setText(text)
+            self._refit()
+
+        def _refit(self):
+            """As tall as its words need now, in one go: taller or shorter."""
+            if not self.isVisible():
+                return
+            # (from the words out: each box learns of the change only once the one in it has)
+            for box in (self.hint.parentWidget(), self.frame):
+                lay = box.layout() if box is not None else None
+                if lay is not None:
+                    lay.activate()
+            root = self.layout()
+            if root is not None:
+                root.invalidate()
+            fit.fit(self)   # (taller, or scrolling in a small window)
+            need = fit.needed_height(self, self.width())
+            if need < self.height():
+                fit.shrink(self, need)
 
         def _on_pad(self, combo: str):
             if self.result_combo is None and self.isVisible():
@@ -301,14 +331,14 @@ def _make_dialog():
                 self._warned_vk = vk
                 key = pretty_key(winkeys.combo_name(0, vk))
                 warn = theme.status("warn")
-                self.hint.setText(_(
+                self._say(_(
                     "<span style='color:{warn}'><b>{key}</b> on its own would stop working for "
                     "typing everywhere (chat, games, browser). Add Ctrl, Alt or Shift, or press "
                     "it again to use it anyway.</span>", warn=warn, key=key))
                 return
             combo, why = winkeys.check(winkeys.combo_name(mods, vk))
             if why:   # a key Windows can't take as a hotkey: say so, keep listening
-                self.hint.setText(f"<span style='color:{theme.status('warn')}'>{why}</span>")
+                self._say(f"<span style='color:{theme.status('warn')}'>{why}</span>")
                 return
             self.result_combo = combo
             self.accept()

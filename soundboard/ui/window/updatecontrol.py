@@ -30,7 +30,7 @@ from soundboard.online.network import net, netlog
 from soundboard.control.api import remote
 from soundboard.addons import autoupdate, watchaddon
 from soundboard.i18n import _
-from soundboard.ui.kit import busy, worker
+from soundboard.ui.kit import busy, copying, worker
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.window.controller import Controller
 from soundboard.ui.kit.dialogs.crashdialog import free_dialog
@@ -608,9 +608,8 @@ class UpdateControl(Controller):
         """Copy error: what went wrong, where, for the user to send to the developer."""
         mw = self.mw
         usage.used("update-copy-error")
-        QApplication.clipboard().setText(self._update_detail or self._update_err)
-        mw.toast(_("Error details copied: paste them into a message to the developer."),
-                   "ok")
+        copying.copy_text(self._update_detail or self._update_err, mw, lambda: mw.toast(
+            _("Error details copied: paste them into a message to the developer."), "ok"))
 
     def _update_report(self, rel, err: str, trace: str = "", step: str = "download") -> str:
         """Copy error's text: everything needed to find the cause, nothing private

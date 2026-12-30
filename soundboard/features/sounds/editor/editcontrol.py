@@ -23,7 +23,7 @@ from PySide6.QtGui import QDesktopServices
 from shiboken6 import isValid as qt_valid
 
 from soundboard.core.community import achievements
-from soundboard.ui.window.taboff import require_voice
+from soundboard.ui.window.taboff import VoiceLoading, require_voice
 from engine.playback.engine import SR
 from soundboard.core.diagnostics import errors
 from soundboard.core.reports import usage
@@ -60,6 +60,12 @@ LET_GO_MS = 50         # saving over a file waits this long at a time, up to LET
 LET_GO_TRIES = 200     # times, for what was playing to let go of it
 SWAP_QUIT_S = 60.0     # closing the app waits this long for a file being replaced
 PLAYHEAD_MS = 100      # the trim's playhead moves this often while a sound plays
+
+
+def saved_favorites(saved) -> list[str]:
+    """The Favorites in one of the Voice tab's saved settings (they may be damaged)."""
+    favs = saved.get("favorites") if isinstance(saved, dict) else None
+    return list(favs) if isinstance(favs, list) else []
 
 
 @dataclass
@@ -575,29 +581,42 @@ class EditControl(Controller):
         """What the voice picker shows (ui.voicepicker.Catalog): the voice changer's
         voices and your saved ones, the AI voices (when that add-on is set up), your
         setups, and the Voice tab's Favorites (a star here is a star there)."""
-        from soundboard.speech.ai import soundvoice
+        from soundboard.speech.ai import aivoice, soundvoice
         from soundboard.ui.kit.visuals import art
         from soundboard.features.sounds.editor.voicepicker import Catalog
         mw = self.mw
         cat = Catalog()
         cat.fx = [(n, voicefx.shown(n), {t: {"on": True, **c} for t, c in fx.items()},
                    art.icon(art.voice_key(n)), False) for n, fx in voicefx.PRESETS.items()]
-        tab = require_voice(mw) if mw.tabctl.tab_on("voice") else None
-        fxp = getattr(tab, "fx", None)
-        if fxp is not None:
-            cat.fx += [(n, n, dict(e), None, True) for n, e in fxp.store.voices.items()
-                       if n not in voicefx.PRESETS]
-            cat.fx_favs = list(fxp.favorites)
-            # (the tab there now: this one can be let go while the picker is open)
-            cat.star_fx = lambda n, on: require_voice(mw).fx.set_favorite(n, on)
-        ai = getattr(tab, "ai", None)
-        mod = getattr(ai, "module", None)
-        if ai is not None and mod is not None:
-            cat.ai = list(ai.voices)
+        on = mw.tabctl.tab_on("voice")
+        tab = self._voice_tab() if on else None
+        mod, ai_voices, ai_favs = None, [], []
+        if tab is not None:
+            mine, cat.fx_favs = tab.fx.store.voices, list(tab.fx.favorites)
+            ai = getattr(tab, "ai", None)
+            if ai is not None:
+                mod, ai_voices, ai_favs = ai.module, ai.voices, getattr(ai, "_favs", [])
+        elif on:   # not made yet, and not made for this: what it would read
+            from soundboard.addons import modules
+            from soundboard.features.voice.ai.aivoicelook import read_voices
+            from soundboard.voices import savedvoices
+            mine, cat.fx_favs = savedvoices.Store().voices, saved_favorites(mw.cfg.voice_fx)
+            mod = next((m for m in modules.discover()
+                        if m.id == aivoice.MODULE_ID and not m.error), None)
+            ai_voices, speech = read_voices(mod), mw.cfg.speech
+            ai_favs = saved_favorites(speech.get("ai") if isinstance(speech, dict) else None)
+        else:
+            mine = {}
+        cat.fx += [(n, n, dict(e), None, True) for n, e in mine.items()
+                   if n not in voicefx.PRESETS]
+        if on:
+            cat.star_fx = lambda n, on: self._star("fx", n, on)
+        if mod is not None:
+            cat.ai = list(ai_voices)
             cat.ai_ready = mod.installed and all((mod.path / "model" / f).is_file()
                                                  for f in soundvoice.MODEL_FILES)
-            cat.ai_favs = list(getattr(ai, "_favs", []))
-            cat.star_ai = lambda i, on: require_voice(mw).ai.set_favorite(i, on)
+            cat.ai_favs = list(ai_favs)
+            cat.star_ai = lambda i, on: self._star("ai", i, on)
         from soundboard.features.voice.ai.clipvoicesection import add_to_catalog
         add_to_catalog(cat)   # your clip voices, when that add-on is set up
         from soundboard.features.voice.ai.aivoiceimport import add_rvc_to_catalog
@@ -607,12 +626,34 @@ class EditControl(Controller):
                       if voicesetups.sound_voice(s)]   # (a language alone: not for sounds yet)
         return cat
 
+    def _voice_tab(self):
+        """The Voice tab, or None while it isn't made. One being made has read your voices
+        and favorites already: the rest of it now, so nothing is changed behind its back."""
+        mw = self.mw
+        making = "voice" in mw.tabctl._making or "voice" in mw.tabctl.made
+        tab = require_voice(mw) if making else mw.voice
+        return None if isinstance(tab, VoiceLoading) else tab
+
+    def _star(self, part: str, which: str, on: bool):
+        """The picker's star, on the Voice tab's own Favorites (`part`: "fx" or "ai"): the
+        tab there now (it can be let go while the picker is open), or once it's made."""
+        mw = self.mw
+
+        def star():
+            if mw.tabctl.loaded("voice"):
+                getattr(mw.voice, part).set_favorite(which, on)
+        if not mw.tabctl.when_made("voice", star):
+            star()
+
     def _setups(self):
         """The voice setups: the Voice tab's own (one Store, so both stay in step), else
-        read here the first time."""
+        read here: each time while that tab can still be made and change them."""
         mw = self.mw
-        if mw.tabctl.tab_on("voice") and getattr(mw.voice, "setups", None) is not None:
-            return mw.voice.setups
+        if mw.tabctl.tab_on("voice"):
+            setups = getattr(self._voice_tab(), "setups", None)
+            if setups is not None:
+                return setups
+            self._setup_store = None
         if self._setup_store is None:
             from soundboard.voices import voicesetups
             self._setup_store = voicesetups.Store()

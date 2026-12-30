@@ -6,15 +6,18 @@ and asks the user to send it to the developer: *Copy report*, *Report on GitHub*
 for them) and *Open folder* for the saved report and the log."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import quote
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QFont, QGuiApplication
+from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import QDialog, QPlainTextEdit
 import shiboken6
 
+from soundboard.ui.kit import copying
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
+from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
@@ -39,6 +42,7 @@ class CrashDialog(ModalDialog):
         super().__init__(parent, _("Sorry, something went wrong.") if not rep.fatal
                          else _("Sorry, Onion Board couldn't start."),
                          icon="alert", tone="error", width=560)
+        fit.only_refit(self)
         self.setWindowModality(Qt.WindowModality.NonModal)   # (exec makes it modal itself)
         self.rep, self.log_path = rep, log_path
         self.setWindowTitle(_("Onion Board hit a problem"))
@@ -96,11 +100,12 @@ class CrashDialog(ModalDialog):
     def _say(self, text: str):
         self.status.setText(text)
         self.status.setVisible(bool(text))
+        fit.refit(self, self.frame)
 
     def _show_details(self, on: bool):
         self.details.setVisible(on)
         self.show_btn.setText(_("Hide the report") if on else _("Show the report"))
-        self.adjustSize()
+        fit.refit(self, self.frame)
 
     def report_text(self) -> str:
         text = self.rep.text
@@ -110,11 +115,16 @@ class CrashDialog(ModalDialog):
         return text
 
     def copy(self):
-        QGuiApplication.clipboard().setText(self.report_text())
-        self._say(_("Report copied: paste it into your message (Ctrl+V)."))
+        self._copy(lambda: self._say(_("Report copied: paste it into your message (Ctrl+V).")))
+
+    def _copy(self, done: Callable[[], object]):
+        copying.copy_text(self.report_text(), self, done,
+                          failed=lambda: self._say(copying.why_not()))
 
     def open_issue(self):
-        self.copy()
+        self._copy(self._open_issue)
+
+    def _open_issue(self):
         if QDesktopServices.openUrl(QUrl(issue_url(self.rep.title))):
             self._say(_("Report copied. Paste it into the issue that just opened in "
                         "your browser (Ctrl+V)."))

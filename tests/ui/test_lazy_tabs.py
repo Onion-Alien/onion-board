@@ -127,7 +127,7 @@ def test_a_voice_picked_in_the_tray_after_a_voice_key_is_the_one_that_stays(
         window, voice_keys):  # noqa: F811
     w, (keys, made) = window, voice_keys
     w.hkctl.on_hotkey(keys["Robot"])
-    w.hkctl.pick_voice("Chipmunk")   # needs the tab at once
+    w._tray_pick_voice("Chipmunk")
     _all_done(w)
     assert w.voice.fx.preset == "Chipmunk" and made == ["voice"]
 
