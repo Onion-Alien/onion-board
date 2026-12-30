@@ -4639,7 +4639,8 @@ void loop() {
 
 #if defined(_WIN32)
 // The pump paces what is sent: scheduled as pro audio (MMCSS) where avrt.dll is there, else
-// at the highest ordinary priority. Loaded at run time, as miniaudio loads it.
+// at the highest ordinary priority, which ob_mp_start gave it.
+// Loaded at run time, as miniaudio loads it.
 struct ProAudio {
     typedef HANDLE(WINAPI *SetFn)(LPCWSTR, LPDWORD);
     typedef BOOL(WINAPI *RevertFn)(HANDLE);
@@ -4650,8 +4651,6 @@ struct ProAudio {
         SetFn set = avrt ? (SetFn)(void (*)())GetProcAddress(avrt, "AvSetMmThreadCharacteristicsW")
                          : nullptr;
         task = set ? set(L"Pro Audio", &idx) : nullptr;
-        if (!task)
-            SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
     }
     ~ProAudio() {
         RevertFn revert = avrt && task
@@ -5840,8 +5839,14 @@ OB_API int ob_mp_start(int lane, void *ring, i64 mic_pos) {
 #if defined(_WIN32)
     if (!g_bell)
         g_bell = CreateEventW(nullptr, FALSE, FALSE, nullptr);
-    P.th = CreateThread(nullptr, 0, thread_main, nullptr, 0, nullptr);
+    // (its priority is raised before it first runs: started at the ordinary one, it waited in
+    // line behind everything a busy PC had running, up to 0.2 s, before it could raise it)
+    P.th = CreateThread(nullptr, 0, thread_main, nullptr, CREATE_SUSPENDED, nullptr);
     bool ok = P.th != nullptr;
+    if (ok) {
+        SetThreadPriority(P.th, THREAD_PRIORITY_HIGHEST);
+        ResumeThread(P.th);
+    }
 #else
     P.th_ok = pthread_create(&P.th, nullptr, thread_main, nullptr) == 0;
     bool ok = P.th_ok != 0;

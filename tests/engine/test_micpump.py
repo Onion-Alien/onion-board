@@ -6,6 +6,7 @@ publishing clean mic into a ring file in a temp folder, as test_directmic does. 
 DLL built (tools/buildtools/build_engine.py); skips elsewhere."""
 from __future__ import annotations
 
+import ctypes
 import logging
 import sys
 import threading
@@ -731,6 +732,32 @@ def test_it_keeps_the_ring_a_block_ahead_of_a_reader_without_the_clean_mic(nat, 
             worst = min(worst, ring.write_pos - (made0 + int((time.perf_counter() - t0) * SR)))
     assert worst > -B // 2, worst   # (never behind where the reader is)
     assert nat.mic_stats()["clock"] > 0
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' thread priorities")
+def test_it_starts_at_once_on_a_busy_pc(nat, ring):
+    """Its thread runs ahead of ordinary work from its first moment. It once started as
+    ordinary work and raised itself after: on a busy PC the ring got nothing for up to 0.2 s.
+    Busy here: this process on one CPU, which this thread never gives up while it looks."""
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.GetCurrentProcess.restype = ctypes.c_void_p
+    me = ctypes.c_void_p(k32.GetCurrentProcess())
+    was, whole = ctypes.c_size_t(), ctypes.c_size_t()
+    assert k32.GetProcessAffinityMask(me, ctypes.byref(was), ctypes.byref(whole))
+    took = []
+    assert k32.SetProcessAffinityMask(me, ctypes.c_size_t(was.value & -was.value))
+    try:
+        for _ in range(9):
+            time.sleep(0.02)   # (a fresh turn on the CPU, so it's this thread's for a while)
+            wakes, t0 = nat.counters()["pump_wakes"], time.perf_counter()
+            assert nat.mic_start(SEND, ring.address(), -1) == 0
+            while nat.counters()["pump_wakes"] == wakes and time.perf_counter() - t0 < 0.5:
+                pass
+            took.append(time.perf_counter() - t0)
+            nat.mic_stop()
+    finally:
+        k32.SetProcessAffinityMask(me, was)
+    assert sorted(took)[len(took) // 2] < 0.005, took
 
 
 def test_with_no_mic_the_pump_naps_and_still_keeps_its_heartbeat(nat, ring):
