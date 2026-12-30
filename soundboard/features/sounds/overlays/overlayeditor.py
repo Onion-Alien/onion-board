@@ -57,7 +57,7 @@ PAGE_TOP = 18   # how far down a page starts, as Settings' do
 BACK = 24       # the back arrow's button, as big as Settings'
 SPOT = "spot"   # Position's "always the same spot": "custom", held by a corner
 ON_TILES = ("bars", "badges", "names", "pictures", "empty")   # on each tile
-SIDE_W, SIDE_H = 296, 300     # the panel beside the picture, or under it
+SIDE_W, SIDE_H = 296, 340     # the panel beside the picture, or under it
 BESIDE = 540                  # from this wide it's beside it
 LOW = 560                     # a window lower than this gives it the bottom bars' room too
 FIELD_W = 236                 # a control of the Position tab's, under its name
@@ -283,7 +283,7 @@ class OverlayEditor(QWidget):
         self.canvas, self.pieces = Canvas(self.ov), Pieces()
         self.canvas.changed.connect(self._laid_out)
         self.canvas.scaled.connect(self._scaled)
-        self.canvas.picked.connect(lambda __: self._show_pieces())
+        self.canvas.picked.connect(self._picked)
         self.canvas.removed.connect(self.toggle)
         self.canvas.undo.connect(self.step)
         self.pieces.toggled.connect(self.toggle)
@@ -292,6 +292,7 @@ class OverlayEditor(QWidget):
         self.pieces.let_go.connect(self._let_go)
         self.numbers = Numbers()
         self.numbers.typed.connect(self._typed)
+        self.numbers.slid.connect(self._size_cards)
         self.canvas.measured.connect(self._show_numbers)
         self.pieces.add_head(self.numbers)
         self.only = QPushButton(_("Only tiles"))
@@ -514,9 +515,16 @@ class OverlayEditor(QWidget):
         self.pieces.show_pieces({p for p in PARTS if p not in hidden} | extras, there,
                                 self.canvas.piece)
 
+    def _picked(self, part: str):
+        """Something else is picked on the canvas: its numbers, and its row in the list."""
+        self._show_pieces()
+        self._show_numbers()
+        self.pieces.reveal(part)
+
     def _show_numbers(self):
         c = self.canvas
         self.numbers.show_numbers(c.piece, c.numbers(), c.limits(), c.face._on("background"))
+        self.numbers.show_cards(c.cards())
 
     @staticmethod
     def _can_show(face, part: str) -> bool:
@@ -755,6 +763,13 @@ class OverlayEditor(QWidget):
         usage.used_once("overlay-numbers-typed")
         self.canvas.put(**numbers)
         self._show_numbers()   # (what it came to)
+
+    def _size_cards(self, percent: int, done: bool):
+        now = self.canvas.cards()
+        if done and now is not None and (self.canvas._drag is not None or now[0] != percent):
+            usage.used_once("overlay-card-size")
+            log.info("overlay editor: card size %d%%", percent)
+        self.canvas.size_cards(percent, done)
 
     def step(self, way: int):
         """Undo (1) or redo (-1)."""

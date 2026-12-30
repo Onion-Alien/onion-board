@@ -98,7 +98,8 @@ def span(n: int, side: float) -> float:
 
 def pushed(rects: dict[str, QRectF], was: QRectF, now: QRectF) -> dict[str, QRectF]:
     """The pieces round the tiles once those go from `was` to `now`: what's beside them moves
-    along sideways, what's over or under them up or down, never onto what's beside them."""
+    along sideways, what's over or under them up or down, never onto what's beside them. What
+    ends where the tiles do (the words on how to close it) still does."""
     out = {part: QRectF(r) for part, r in rects.items() if part not in (TILES, WINDOW)}
     over = [p for p, r in out.items() if r.bottom() <= was.top() + 1]
     under = [p for p, r in out.items() if r.top() >= was.bottom() - 1]
@@ -120,7 +121,31 @@ def pushed(rects: dict[str, QRectF], was: QRectF, now: QRectF) -> dict[str, QRec
         out[p].translate(0, max(now.bottom() - was.bottom(), -rise))
     for p in over:
         out[p].translate(0, min(now.top() - was.top(), fall))
+    _keep_right([out[p] for p in (*over, *under) if p != "page"], out.get("page"), was, now)
     return out
+
+
+def _keep_right(pieces: list[QRectF], page: QRectF | None, was: QRectF, now: QRectF):
+    """Take the ones that end at the tiles' right side along with it, up to what's on their
+    left. The category's name (`page`) has all the room before them instead: that changes."""
+    by = now.right() - was.right()
+    if not by:
+        return
+
+    def level(a: QRectF, b: QRectF) -> bool:
+        return a.top() < b.bottom() and b.top() < a.bottom()
+    names = page is not None and any(abs(end - page.right()) <= 4 for end in (
+        was.right(), *(r.left() - GAP for r in pieces if level(r, page))))
+    for r in pieces:
+        if abs(r.right() - was.right()) > 4 or r.left() <= was.left() + 1:
+            continue
+        walls = [o.right() + GAP for o in pieces
+                 if o is not r and level(o, r) and o.right() <= r.left()]
+        if page is not None and level(page, r) and page.left() < r.left():
+            walls.append(page.left() + smallest("page")[0] + GAP)
+        r.moveLeft(max(r.left() + by, min(r.left(), max(walls, default=r.left() + by))))
+    if names and page is not None:
+        page.setWidth(min(max(page.width() + by, smallest("page")[0]), biggest("page")[0]))
 
 
 def shown(layout: list[dict], cols: int, rows: int) -> dict[str, QRectF]:

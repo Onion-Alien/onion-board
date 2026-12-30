@@ -618,6 +618,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # ... (once a run each) its window resized, all of it scaled, a number typed; set
             # up (features_now): a window bigger than what's in it
             "overlay-window-sized", "overlay-scaled", "overlay-numbers-typed",
+            "overlay-card-size",
             "overlay-has-window",
             "overlay-view-deleted", "overlay-preset-added", "overlay-preset-duplicated",
             "overlay-preset-deleted", "overlay-preset-category",
