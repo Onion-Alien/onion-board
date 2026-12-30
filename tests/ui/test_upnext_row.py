@@ -123,6 +123,36 @@ def test_every_width_keeps_the_song_first_and_the_row_one_line_as_before(w, rtl,
         qapp.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
 
 
+def test_tab_skips_it_while_the_row_has_no_room_for_it(w):
+    """A full row with nothing waiting leaves it 0 px wide: Tab still stopped on it, with
+    nothing on screen to show where the keyboard was."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    chip, header = w._up_next_chip, w.live_dock.header
+
+    def tab_from_header():
+        header.setFocus(Qt.FocusReason.TabFocusReason)
+        assert QApplication.focusWidget() is header
+        QTest.keyClick(header, Qt.Key.Key_Tab)
+        return QApplication.focusWidget()
+    assert chip.width() > 0 and tab_from_header() is chip
+    w.meta("s2").name = "Hi"   # (a long name is cut first, and leaves it room)
+    w.on["s2"] = True
+    tell(w)
+    for width in range(1400, 440, -10):
+        w.resize(width, 760)
+        tell(w)
+        if chip.isVisible() and not chip.width():
+            break
+    else:
+        pytest.fail("no width leaves it without room")
+    at = tab_from_header()
+    assert at is not chip and at.width() > 0
+    w.playctl._queue = ["s3"]   # something waits: it's back, and Tab reaches it again
+    tell(w)
+    assert chip.width() > 0 and tab_from_header() is chip
+
+
 def test_the_row_stands_still_once_it_is_laid_out(w):
     """Measuring the song's chip asked for a layout each time, which measured it again:
     the window went on for ever, a whole core busy while a song played."""
