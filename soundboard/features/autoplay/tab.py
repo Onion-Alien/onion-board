@@ -18,6 +18,7 @@ from soundboard.features.autoplay.wording import presets, state
 from soundboard.features.store.storelook import StoreBanner, fits, make_bun
 from soundboard.ui.kit.appearance.restyled import measured
 from soundboard.ui.kit.layout.steadyscroll import SteadyScroll, sided
+from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import UndoBar, hint_label
 from soundboard.ui.kit.controls.wrapbutton import WrapButton
@@ -28,8 +29,18 @@ Align = Qt.AlignmentFlag
 class AutoplayTab(QWidget):
     to_triggers = Signal()
 
-    def __init__(self, mw):
+    def __init__(self, mw, steps: bool = False):
+        """With `steps`, only begun: the rest is made a piece at a time by driving
+        `build_steps` (kit.steps, a tab's first open)."""
         super().__init__()
+        self.whole = False   # (a resize can come between two pieces)
+        gen = self._build(mw)
+        if steps:
+            self.build_steps = gen
+        else:
+            finish(gen)
+
+    def _build(self, mw):
         self.run = Runner(mw)
         self.run.setParent(self)
         self.coming = ComingList(self.run)
@@ -37,6 +48,7 @@ class AutoplayTab(QWidget):
         out = QVBoxLayout(self)
         out.setContentsMargins(0, 8, 0, 0)
         out.setSpacing(12)
+        yield
         # the banner, as Community's: Bun, its name, what it's for, how many run, New
         self.top = StoreBanner()
         h = QHBoxLayout(self.top)
@@ -54,6 +66,7 @@ class AutoplayTab(QWidget):
         about.addWidget(self.tagline)
         about.addStretch(1)
         h.addWidget(self.heading, 1)
+        yield
         self.count = words("", "pill")
         h.addWidget(self.count, 0, Align.AlignVCenter)
         self.stop_btn = WrapButton(_("Stop all"))
@@ -69,6 +82,7 @@ class AutoplayTab(QWidget):
         self.new.clicked.connect(lambda: self._picker(not self.choosing))
         self.choosing = False
         h.addWidget(self.new, 0, Align.AlignVCenter)
+        yield
         self.area = SteadyScroll()
         self.area.setWidgetResizable(True)
         self.area.setFrameShape(QFrame.Shape.NoFrame)
@@ -77,7 +91,8 @@ class AutoplayTab(QWidget):
         pv = QVBoxLayout(page)
         pv.setContentsMargins(0, 0, 0, 8)
         pv.setSpacing(8)
-        self.empty = self._empty_page()
+        self.empty = yield from self._empty_page()
+        yield
         pv.addWidget(self.empty, 1)
         self.list = QVBoxLayout()
         self.list.setSpacing(12)
@@ -103,7 +118,9 @@ class AutoplayTab(QWidget):
         self.undo = UndoBar()
         self.undo.setParent(self)
         for a in self.run.items:   # (from the settings)
+            yield
             self._card(a, False, len(self.cards))
+        self.whole = True
         self.run.changed.connect(self.refresh)
         self.run.changed.connect(self.run.save)
         self.run.ticked.connect(self.tick)
@@ -111,6 +128,8 @@ class AutoplayTab(QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
+        if not self.whole:
+            return
         self._fit_top()
         for c in self.cards:
             c.fit(self.width())
@@ -133,6 +152,8 @@ class AutoplayTab(QWidget):
     def showEvent(self, e):
         """The categories or sounds may have changed since: the cards show them."""
         super().showEvent(e)
+        if not self.whole:
+            return
         for c in self.cards:
             if c.opened:
                 c.fill()
@@ -146,8 +167,8 @@ class AutoplayTab(QWidget):
         if pic and all(a.pic != pic for a in self.run.items):
             picture.drop(pic)
 
-    def _empty_page(self) -> QWidget:
-        """Nothing made yet: the presets to start from."""
+    def _empty_page(self):
+        """Nothing made yet: the presets to start from (a generator, see _build)."""
         page = QWidget()
         v = QVBoxLayout(page)
         v.setContentsMargins(0, 12, 0, 12)
@@ -164,8 +185,10 @@ class AutoplayTab(QWidget):
         s.setAlignment(Align.AlignCenter)
         v.addWidget(s)
         v.addSpacing(8)
-        self.tiles = [PresetTile(*p) for p in presets()]
-        for tile in self.tiles:
+        self.tiles = []
+        for p in presets():
+            yield
+            self.tiles.append(tile := PresetTile(*p))
             tile.picked.connect(self.add_preset)
         box = self.presets = Tiles(self.tiles)
         wrap = QHBoxLayout()

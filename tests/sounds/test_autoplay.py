@@ -85,7 +85,7 @@ def test_saved_and_follows_a_renamed_category(board):  # noqa: F811
     board.tabctl.set_tab_on("autoplay", False)
     board.catctl.rename_category("Jokes", "Comedy")
     board.tabctl.set_tab_on("autoplay", True)
-    assert board.autoplay.run.items[0].picks == ["Comedy / Loud"]
+    assert board.tabctl.load_tab("autoplay").run.items[0].picks == ["Comedy / Loud"]
 
 
 def test_pause_starts_when_the_sound_ended(board):  # noqa: F811
@@ -299,7 +299,7 @@ def test_hiding_autoplay_stops_and_keeps_settings(board):  # noqa: F811
     board.tabctl.set_tab_on("autoplay", False)
     assert not a.running and not tab.run.timer.isActive()
     board.tabctl.set_tab_on("autoplay", True)
-    restored, = board.autoplay.run.items
+    restored, = board.tabctl.load_tab("autoplay").run.items
     assert restored.to_raw() == a.to_raw() and not restored.running
 
 

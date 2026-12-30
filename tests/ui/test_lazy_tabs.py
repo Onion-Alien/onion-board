@@ -1,6 +1,6 @@
-"""Voice, Radio, Apps, Store and Pocket are made the first time they're opened (TabControl.LAZY):
-a circle going round stands in until then, and a board that never opens them never
-builds them."""
+"""Voice, Radio, Apps, Store, Pocket and Autoplay are made the first time they are opened
+(TabControl.LAZY): a circle going round stands in until then, and a board that never opens them
+never builds them."""
 import time
 
 import shiboken6
@@ -27,7 +27,7 @@ def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
     w = window
     for key in ("apps", "store", "pocket", "radio", "voice"):
         w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
-    for key in ("apps", "store", "pocket"):
+    for key in ("apps", "store", "pocket", "autoplay"):
         w.tabctl._swap_tab(key)
     w.netctl._radio_follow_switch()
     for key in w.tabctl.LAZY:
@@ -43,6 +43,22 @@ def test_lazy_tabs_wait_for_first_open(window):  # noqa: F811
         made = getattr(w, key)
         QApplication.processEvents()
         assert getattr(w, key) is made   # made once, kept
+
+
+def test_autoplay_waits_for_its_first_open(window):  # noqa: F811
+    """It was built at every start, for people who never open it."""
+    w = window
+    w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != "autoplay"])
+    w.cfg.autoplays = [{"name": "Mine", "picks": ["Old"]}]
+    w.tabctl._swap_tab("autoplay")
+    assert isinstance(w.autoplay, taboff.TabLoading) and not w.tabctl.loaded("autoplay")
+    assert "autoplay" in w.tab_info   # (About this tab, before it's made)
+    # a category renamed meanwhile: the saved ones follow it
+    w.catctl._retag_autoplays(lambda tag: "New" if tag == "Old" else tag)
+    w.tabs.setCurrentWidget(w.autoplay)
+    _wait(lambda: w.tabctl.loaded("autoplay"), 15)
+    assert [(a.name, a.picks) for a in w.autoplay.run.items] == [("Mine", ["New"])]
+    assert len(w.autoplay.cards) == 1
 
 
 def test_remote_poll_stays_light_until_a_voice_request(window):  # noqa: F811
@@ -171,7 +187,7 @@ def test_first_open_makes_it_a_piece_at_a_time(window, monkeypatch):  # noqa: F8
     w = window
     for key in w.tabctl.LAZY:
         w.set_option("tabs_off", [k for k in w.cfg.tabs_off if k != key])
-    for key in ("apps", "store", "pocket"):
+    for key in ("apps", "store", "pocket", "autoplay"):
         w.tabctl._swap_tab(key)
     w.netctl._radio_follow_switch()
     turns = []
