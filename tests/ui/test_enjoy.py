@@ -3,7 +3,6 @@ the card (ui/window/enjoycontrol.py)."""
 import time
 
 import pytest
-from conftest import own_module
 from test_mainwindow import window  # noqa: F401  (the real MainWindow)
 
 from soundboard.core.community import enjoy
@@ -118,16 +117,8 @@ def test_survey_sends_fixed_names_and_cleaned_words(monkeypatch):
     sent = []
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda feature: True)
-    monkeypatch.setattr(usage, "send", lambda events, *a, **k: sent.append((events, k)))
+    monkeypatch.setattr(usage, "_send_one", lambda events, *a, **k: sent.append((events, k)))
 
-    class Now:   # run the send thread inline
-        def __init__(self, target, args, kwargs=None, **kw):
-            self.go = lambda: target(*args, **(kwargs or {}))
-
-        def start(self):
-            self.go()
-
-    own_module(monkeypatch, usage, "threading", Thread=Now)   # (usage's alone)
     assert usage.survey("abc", "positive", "Love it! mail me@example.com 0211234567")
     assert usage.survey("abc", "negative")
     assert usage.survey("abc", "shown", "ignored")

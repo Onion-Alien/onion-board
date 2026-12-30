@@ -276,8 +276,12 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   existed never sends them), and switching on a tab a new install starts without:
   `step/added-radio-tab`, `step/added-apps-tab`, `step/added-triggers-tab`.
 - Events that couldn't be sent yet wait in `config.json` (`stats_events`) for the next
-  send. So does what the app sends as it closes, and any send that got no answer
-  (`stats_unsent`): it's sent again exactly as it was, so it can be told from a new one.
+  send. So does what the app sends as it closes, any send that got no answer, and a
+  once-only event, a feedback pick or a thumb (with what was typed under it) that the
+  server was too busy for or that couldn't reach it (`stats_unsent`): it's sent again
+  exactly as it was, so it can be told from a new one. At most 6 once-only ones wait. Picks
+  and thumbs have no run ID, so one that may have arrived is dropped instead. An opt-out and
+  an uninstall are never kept, and what waits when the count is switched off is never sent.
 
 **The daily count also says, each as a bucket or a name from a fixed list:**
 

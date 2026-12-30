@@ -27,13 +27,8 @@ def test_improve_sends_only_known_names_and_the_tidied_other(monkeypatch):
     sent = []
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda f: True)
-    monkeypatch.setattr(usage, "send", lambda events, install="": (
+    monkeypatch.setattr(usage, "_send_one", lambda events, install="": (
         sent.append((events, install)) or True))
-    # only usage's own threads run inline (patching threading.Thread itself breaks
-    # any other thread that starts meanwhile)
-    monkeypatch.setattr(usage, "threading", SimpleNamespace(
-        Thread=lambda target, args, kwargs, **kw:
-        SimpleNamespace(start=lambda: target(*args, **kwargs))))
     cfg = SimpleNamespace(stats_id="abc")
     assert usage.improve(cfg, ["looks", "nonsense", "other"], "Dark mode me@example.com")
     assert [name(e) for e in sent[0][0]] == ["improve/looks", "improve/other/dark-mode"]
@@ -50,13 +45,8 @@ def test_follow_ups_go_under_their_pick_and_only_known_names(monkeypatch):
     sent = []
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda f: True)
-    monkeypatch.setattr(usage, "send", lambda events, install="": (
+    monkeypatch.setattr(usage, "_send_one", lambda events, install="": (
         sent.append((events, install)) or True))
-    # only usage's own threads run inline (patching threading.Thread itself breaks
-    # any other thread that starts meanwhile)
-    monkeypatch.setattr(usage, "threading", SimpleNamespace(
-        Thread=lambda target, args, kwargs, **kw:
-        SimpleNamespace(start=lambda: target(*args, **kwargs))))
     picks = ["bugs", "bugs/crashes", "sounds/made-up", "looks/crowded", "sounds", "sounds/music"]
     usage.improve(SimpleNamespace(stats_id="abc"), picks, bugs="Crashes when I alt-tab")
     assert [name(e) for e in sent[0][0]] == [
@@ -76,7 +66,7 @@ def test_every_follow_up_is_a_counted_name():
 def test_improve_sends_nothing_when_the_count_is_off(monkeypatch):
     monkeypatch.setattr(usage, "enabled", lambda: True)
     monkeypatch.setattr(usage.net, "allowed", lambda f: False)
-    monkeypatch.setattr(usage, "send", lambda payload: 1 / 0)
+    monkeypatch.setattr(usage, "_send_one", lambda payload: 1 / 0)
     assert not usage.improve(SimpleNamespace(stats_id="abc"), ["sounds"])
 
 
