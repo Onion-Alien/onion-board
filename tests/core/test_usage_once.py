@@ -9,9 +9,11 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
+from PySide6.QtCore import QTimer
 
 from soundboard.core.reports import usage
 from soundboard.online.network import net
+from soundboard.online.services import micreport
 from soundboard.sounds.config import Config
 from conftest import closed_port, process_events
 from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
@@ -32,7 +34,8 @@ class Counter:
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = self.rfile.read(int(self.headers["Content-Length"]))
-                message = json.loads(body)
+                kind = self.headers["X-Onion-Kind"]   # the mic set-up log is plain text
+                message = {"events": [{"name": f"mic-log {kind}"}]} if kind else json.loads(body)
                 status = 400 if message in counter.never else counter.status
                 (counter.got if status < 400 else counter.refused).append(message)
                 if not counter.answers:
@@ -476,3 +479,115 @@ def test_a_quits_send_stops_once_its_not_allowed(counter, monkeypatch, off):
     going.thread.join(5)
     going.finish()
     assert counter.got == [first] and cfg.stats_unsent == [second]
+
+
+@pytest.fixture
+def count_box(counter, window, qapp, monkeypatch):  # noqa: F811
+    """Settings' real Count me in box, on, with every count and log going to `counter`."""
+    from soundboard.features.settings.settings import SettingsDialog
+    monkeypatch.setattr(window, "_save_later", lambda: None)
+    monkeypatch.setattr(micreport, "URL", counter.url)
+    monkeypatch.setattr(micreport, "_sends", 0)
+    monkeypatch.setattr(micreport, "_mine", set())
+    monkeypatch.setattr(micreport, "build", lambda kind, mic: "the log")
+    monkeypatch.setattr(micreport, "_spawn", lambda run: threading.Thread(
+        target=run, name="mic-log", daemon=True).start())
+    monkeypatch.setattr(usage, "_timed", {})
+    window.cfg.net_off, window.cfg.stats_problems_seen, window.cfg.stats_sent = [], 1.0, 1e18
+    window.cfg.stats_unsent, window.cfg.stats_steps, window.cfg.stats_started = [], [], 1.0
+    d = SettingsDialog(window)
+    yield d.net_boxes[usage.FEATURE]
+    counter.let_go()
+    ended("usage-opt-out")
+    told = threading.Event()   # Settings looks every 100 ms: net hears of it here, not later
+    QTimer.singleShot(250, told.set)
+    process_events(qapp, told.is_set)
+    d.close()
+
+
+def names(counter) -> list[str]:
+    return [e["name"] for m in counter.got for e in m["events"]]
+
+
+def thumb(w):
+    w.enjoyctl.show()
+    w.enjoyctl.up.click()
+    w.enjoyctl.close()
+
+
+PRESSES = {   # what's done -> the events it sends
+    "picks": (lambda w: usage.improve(w.cfg, ["sounds"]), ["improve"]),
+    "thumb": (thumb, ["feedback", "feedback"]),   # shown, positive
+    "step": (lambda w: usage.step(w.cfg, "added-sound"), ["step"]),
+    "mic log": (lambda w: micreport.send(w.cfg, "code-8", "Mic"), ["mic-log code-8"]),
+}
+
+
+@pytest.mark.parametrize("what", PRESSES)
+def test_nothing_new_goes_while_the_opt_out_is_on_its_way(counter, count_box, window, qapp,  # noqa: F811
+                                                          what):
+    """Unticked, and the counter still holds the opt-out's answer. Ticked again: it goes."""
+    do, sends = PRESSES[what]
+    counter.answers = False
+    count_box.setChecked(False)
+    counter.wait_for(1)
+    do(window)
+    time.sleep(0.3)   # one that goes would be here by now
+    assert net.allowed(usage.FEATURE)   # net hasn't heard yet
+    assert names(counter) == ["opt_out"]
+    counter.answers = True
+    counter.let_go()
+    assert process_events(qapp, lambda: not net.allowed(usage.FEATURE))
+    do(window)
+    time.sleep(0.3)
+    assert names(counter) == ["opt_out"]
+    count_box.setChecked(True)
+    do(window)
+    counter.wait_for(1 + len(sends))
+    assert sorted(names(counter)[1:]) == sorted(sends)
+
+
+def test_nothing_piles_up_while_the_opt_out_is_on_its_way(counter, count_box):
+    """Ticked again before the answer comes, it would go with the next count."""
+    counter.answers = False
+    count_box.setChecked(False)
+    counter.wait_for(1)
+    usage.used("youtube")
+    usage.note(usage.event("warned", type="KeyError"))
+    usage.timed("download", 3.0)
+    count_box.setChecked(True)
+    assert "youtube" not in usage._used and not usage._pending and usage.timings() == []
+
+
+def test_ticked_again_before_the_opt_outs_answer_it_all_goes_again(counter, count_box,
+                                                                   window):  # noqa: F811
+    counter.answers = False
+    count_box.setChecked(False)
+    counter.wait_for(1)
+    count_box.setChecked(True)
+    assert usage.improve(window.cfg, ["sounds"])
+    counter.wait_for(2)
+    assert names(counter) == ["opt_out", "improve"]
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_a_mic_log_being_made_when_its_unticked_never_goes(counter, count_box, window,  # noqa: F811
+                                                           monkeypatch, again):
+    """Making it takes seconds. `again`: ticked once more before it's ready."""
+    ready, making = threading.Event(), threading.Event()
+
+    def build(kind, mic):
+        making.set()
+        ready.wait(10)
+        return "the log"
+    monkeypatch.setattr(micreport, "build", build)
+    counter.answers = False
+    assert micreport.send(window.cfg, "code-8", "Mic")
+    assert making.wait(5)
+    count_box.setChecked(False)
+    counter.wait_for(1)
+    if again:
+        count_box.setChecked(True)
+    ready.set()
+    ended("mic-log")
+    assert names(counter) == ["opt_out"]
