@@ -6731,5 +6731,14 @@
   "{name} is off: {why}.": "{name}: wyłączono. {why}.",
   "{name} stopped (code {code})": "{name}: zatrzymanie (kod {code})",
   "● ON: a station is playing (only you hear it)": "● WŁ.: gra stacja (słyszysz ją tylko ty)",
-  "● ON: a station is playing, others hear it": "● WŁ.: gra stacja, inni ją słyszą"
+  "● ON: a station is playing, others hear it": "● WŁ.: gra stacja, inni ją słyszą",
+  "Change it": "Zmień ją",
+  "Drag a sound to another place, play it now or take it out.": "Przeciągnij dźwięk w inne miejsce, zagraj go teraz lub usuń.",
+  "Every sound waiting to play, from the first to the last.": "Wszystkie czekające dźwięki, od pierwszego do ostatniego.",
+  "Nothing waiting": "Nic nie czeka",
+  "Open in a tab": "Otwórz w karcie",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Kliknij dźwięk prawym przyciskiem i wybierz „Zagraj następny” albo uruchom Autoodtwarzanie. To, co zagra dalej, pojawi się tu po kolei.",
+  "See what's playing and what plays next, in order.": "Zobacz, co gra teraz i co będzie dalej, po kolei.",
+  "The sounds it has picked next, shuffled ones too.": "Następne wybrane dźwięki, także losowe.",
+  "Your queue": "Twoja kolejka"
 }

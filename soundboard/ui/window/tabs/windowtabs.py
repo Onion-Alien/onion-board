@@ -52,7 +52,7 @@ class WindowTabs(WindowParts):
             tab.setParent(here)
 
     def _new_tab(self, key: str):
-        """The Radio, Apps, Voice, Store, Pocket or Autoplay tab, bare (not wired to the
+        """The Radio, Apps, Voice, Store, Pocket, Autoplay or Up next tab, bare (not wired to the
         window yet), made a piece at a time: a generator that yields between pieces and
         returns the tab (TabControl.load_tab drives it a few pieces a frame)."""
         if key == "radio":
@@ -77,6 +77,10 @@ class WindowTabs(WindowParts):
             from soundboard.features.autoplay.tab import AutoplayTab
             yield
             tab = AutoplayTab(self, steps=True)
+        elif key == "upnext":
+            from soundboard.features.upnext.tab import UpNextTab
+            yield
+            tab = UpNextTab(self, steps=True)
         else:
             from soundboard.features.store.storetab import StoreTab
             yield
@@ -136,14 +140,15 @@ class WindowTabs(WindowParts):
                                                          | taboff.TabOff): ...
 
     def _make_tab(self, key: str, now: bool = False):
-        """The Apps, Triggers, Voice, Store, Pocket or Autoplay tab, wired to the window; or,
-        switched off in Settings > Tabs, its stand-in (nothing of the tab is made or loaded).
-        Apps, Store, Voice, Pocket and Autoplay are only made when first opened (or `now`):
+        """The Apps, Triggers, Voice, Store, Pocket, Autoplay or Up next tab, wired to the
+        window; or, switched off in Settings > Tabs, its stand-in (nothing of the tab is made
+        or loaded).
+        Apps, Store, Voice, Pocket, Autoplay and Up next are only made when first opened (or `now`):
         until then a taboff.TabLoading stands in (TabControl.LAZY)."""
         enabled = self.tabctl.tab_on(key)
         if not enabled:
             self.tab_info.pop(key, None)
-        elif key == "autoplay":
+        elif key in ("autoplay", "upnext"):
             self.tab_info[key] = TABS[TAB_INDEX[key]]
         if not enabled or (key in self.tabctl.LAZY and not now):
             if key == "voice":
@@ -165,6 +170,7 @@ class WindowTabs(WindowParts):
                 self.playctl._update_chips(self.engine.playing())
                 if self.playctl._auto_put:   # (its next sound may have changed)
                     self.playctl._auto_put()
+                self.playctl.tell_up_next()
 
             auto.run.changed.connect(update_autoplay)
             auto.run.note.connect(lambda text: self.toast(html.escape(stop_message(text)), "warn"))
@@ -206,8 +212,8 @@ class WindowTabs(WindowParts):
             v.clip_ready.connect(self.soundctl.on_clip)
             self.tab_info["apps"] = v.info
             self._hook_live_setups("apps", v)
-        elif key in ("pocket", "store"):
-            # (Pocket: nothing live on it, no live dot)
+        elif key in ("pocket", "store", "upnext"):
+            # (Pocket, Up next: nothing live on them, no live dot)
             return self._made_tab(key)
         else:
             # the Onion Watch add-on, or Hoot and its download button until it's

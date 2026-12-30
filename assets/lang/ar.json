@@ -7085,5 +7085,14 @@
   "{name} is off: {why}.": "{name} متوقف: {why}.",
   "{name} stopped (code {code})": "توقف {name} (الرمز {code})",
   "● ON: a station is playing (only you hear it)": "● مفعّل: محطة تعمل (أنت فقط تسمعها)",
-  "● ON: a station is playing, others hear it": "● مفعّل: محطة تعمل والآخرون يسمعونها"
+  "● ON: a station is playing, others hear it": "● مفعّل: محطة تعمل والآخرون يسمعونها",
+  "Change it": "غيّرها",
+  "Drag a sound to another place, play it now or take it out.": "اسحب صوتًا إلى مكان آخر، أو شغّله الآن، أو أخرجه.",
+  "Every sound waiting to play, from the first to the last.": "كل صوت ينتظر التشغيل، من الأول إلى الأخير.",
+  "Nothing waiting": "لا شيء في الانتظار",
+  "Open in a tab": "افتحها في تبويب",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "انقر بزر الفأرة الأيمن على صوت واختر «شغّل التالي»، أو ابدأ «التشغيل التلقائي». ما سيُشغَّل بعد ذلك يظهر هنا بالترتيب.",
+  "See what's playing and what plays next, in order.": "شاهد ما يُشغَّل الآن وما سيأتي بعده، بالترتيب.",
+  "The sounds it has picked next, shuffled ones too.": "الأصوات التي اختارها لما بعد، حتى العشوائية منها.",
+  "Your queue": "قائمة انتظارك"
 }

@@ -920,16 +920,16 @@ def test_next_list_plays_removes_and_moves(board, qapp):  # noqa: F811
     assert isinstance(pop, UpNextPopup) and pop.isVisible() and pop.clear.isHidden()
     a.coming = [f"s{i}" for i in range(runner.COMING)]   # (no two the same)
     run.changed.emit()
-    rows = pop._rows
-    assert [r[2].text for r in rows] == [m.name for m in board.cfg.sounds[:runner.COMING]]
-    out = rows[0][2]
+    rows = pop.rows.rows
+    assert [r.item.text for r in rows] == [m.name for m in board.cfg.sounds[:runner.COMING]]
+    out = rows[0].item
     out.on_x()
     out.on_x()   # a double click takes out one, not two
     assert a.coming[:2] == ["s1", "s2"] and len(a.coming) == runner.COMING
-    pop._rows[0][2].on_move(1)
+    pop.rows.rows[0].item.on_move(1)
     assert a.coming[:2] == ["s2", "s1"]
     assert run.next_name(a) == board.meta("s2").name
-    pop._rows[2][2].on_play()
+    pop.rows.rows[2].item.on_play()
     assert a.now == "s3" and a.coming[:2] == ["s2", "s1"]
     assert pop.isVisible()
     run.stop(a)

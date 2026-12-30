@@ -1172,6 +1172,7 @@ SHAPES = {
     "sort": _sort, "list": _list, "rename": _rename, "tag": _tag, "search": _search,
     "sounds": _grid, "browser": _globe, "offline": _offline, "tor": _tor, "phone": _phone,
     "autoplay": _autoplay,
+    "upnext": _list,
     "pocket": _phone,   # the Pocket tab (tabinfo.TAB_KEYS names the tabs' icons)
     "voice": _mask, "setup": _sliders,
     "sliders": _sliders, "wave": _wave, "scissors": _scissors, "music": _music, "puzzle": _puzzle,

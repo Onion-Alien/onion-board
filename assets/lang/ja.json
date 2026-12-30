@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} はオフです: {why}。",
   "{name} stopped (code {code})": "{name} が停止しました（コード {code}）",
   "● ON: a station is playing (only you hear it)": "● オン: ラジオ局を再生中（自分だけに聞こえます）",
-  "● ON: a station is playing, others hear it": "● オン: ラジオ局を再生中、ほかの人にも聞こえます"
+  "● ON: a station is playing, others hear it": "● オン: ラジオ局を再生中、ほかの人にも聞こえます",
+  "Change it": "変更する",
+  "Drag a sound to another place, play it now or take it out.": "音を別の場所へドラッグしたり、今すぐ再生したり、外したりできます。",
+  "Every sound waiting to play, from the first to the last.": "再生待ちのすべての音を、最初から最後まで。",
+  "Nothing waiting": "待っている音はありません",
+  "Open in a tab": "タブで開く",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "音を右クリックして「次に再生」を選ぶか、自動再生を始めてください。次に再生される音がここに順番に表示されます。",
+  "See what's playing and what plays next, in order.": "今再生中の音と次に再生される音を順番に見る。",
+  "The sounds it has picked next, shuffled ones too.": "次に選ばれた音。シャッフルの分も表示します。",
+  "Your queue": "あなたのキュー"
 }

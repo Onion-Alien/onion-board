@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} está desactivado: {why}.",
   "{name} stopped (code {code})": "{name} se paró (código {code})",
   "● ON: a station is playing (only you hear it)": "● ACTIVADO: suena una emisora (solo la oyes tú)",
-  "● ON: a station is playing, others hear it": "● ACTIVADO: suena una emisora y los demás la oyen"
+  "● ON: a station is playing, others hear it": "● ACTIVADO: suena una emisora y los demás la oyen",
+  "Change it": "Cámbiala",
+  "Drag a sound to another place, play it now or take it out.": "Arrastra un sonido a otro sitio, reprodúcelo ahora o quítalo.",
+  "Every sound waiting to play, from the first to the last.": "Todos los sonidos en espera, del primero al último.",
+  "Nothing waiting": "Nada en espera",
+  "Open in a tab": "Abrir en una pestaña",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Haz clic derecho en un sonido y elige Reproducir a continuación, o inicia Reproducción automática. Lo que suena después aparece aquí, en orden.",
+  "See what's playing and what plays next, in order.": "Mira qué está sonando y qué viene después, en orden.",
+  "The sounds it has picked next, shuffled ones too.": "Los próximos sonidos que ha elegido, también los aleatorios.",
+  "Your queue": "Tu cola"
 }

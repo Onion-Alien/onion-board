@@ -22,6 +22,13 @@ class NameButton(QPushButton):
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._fit()
 
+    def set_name(self, text: str):
+        """Another name (the sound was renamed)."""
+        if text != self.full:
+            self.full = text
+            self.setToolTip(plain_tip(text))
+            self._fit()
+
     def sizeHint(self) -> QSize:
         return QSize(0, super().sizeHint().height())
 

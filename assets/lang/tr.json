@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} kapalı: {why}.",
   "{name} stopped (code {code})": "{name} durdu (kod {code})",
   "● ON: a station is playing (only you hear it)": "● AÇIK: bir istasyon çalıyor (yalnızca siz duyuyorsunuz)",
-  "● ON: a station is playing, others hear it": "● AÇIK: bir istasyon çalıyor, başkaları da duyuyor"
+  "● ON: a station is playing, others hear it": "● AÇIK: bir istasyon çalıyor, başkaları da duyuyor",
+  "Change it": "Değiştirin",
+  "Drag a sound to another place, play it now or take it out.": "Bir sesi başka yere sürükleyin, şimdi çalın veya çıkarın.",
+  "Every sound waiting to play, from the first to the last.": "Çalmayı bekleyen tüm sesler, ilkinden sonuncusuna.",
+  "Nothing waiting": "Bekleyen yok",
+  "Open in a tab": "Sekmede aç",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Bir sese sağ tıklayıp “Sıradakini çal” seçeneğini seçin veya Otomatik çalma başlatın. Sırada çalacaklar burada sırayla görünür.",
+  "See what's playing and what plays next, in order.": "Şu an çalanı ve sıradakileri sırayla görün.",
+  "The sounds it has picked next, shuffled ones too.": "Sıradaki için seçtiği sesler, karışık olanlar da.",
+  "Your queue": "Sıranız"
 }

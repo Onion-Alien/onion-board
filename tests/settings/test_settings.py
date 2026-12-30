@@ -609,8 +609,8 @@ def test_tabs_page_is_in_the_tabs_own_order(window, qapp):  # noqa: F811
     """Its list follows the rail, also after a tab was dragged and Settings was closed."""
     from soundboard.ui.rail.tabinfo import TAB_INDEX, rail_order
     d = window.setctl.open_settings("tabs")
-    assert list(d.tab_boxes) == ["radio", "apps", "autoplay", "triggers", "voice", "store",
-                                 "pocket"]
+    assert list(d.tab_boxes) == ["upnext", "radio", "apps", "autoplay", "triggers", "voice",
+                                 "store", "pocket"]
     window.setctl.close_settings()
     order = rail_order([])
     order.remove("voice")

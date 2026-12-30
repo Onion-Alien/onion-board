@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} बंद है: {why}।",
   "{name} stopped (code {code})": "{name} रुक गया (कोड {code})",
   "● ON: a station is playing (only you hear it)": "● चालू: एक स्टेशन चल रहा है (सिर्फ़ आपको सुनाई देता है)",
-  "● ON: a station is playing, others hear it": "● चालू: एक स्टेशन चल रहा है, दूसरों को सुनाई देता है"
+  "● ON: a station is playing, others hear it": "● चालू: एक स्टेशन चल रहा है, दूसरों को सुनाई देता है",
+  "Change it": "इसे बदलें",
+  "Drag a sound to another place, play it now or take it out.": "किसी साउंड को दूसरी जगह खींचें, अभी चलाएँ या हटा दें।",
+  "Every sound waiting to play, from the first to the last.": "इंतज़ार कर रहे सभी साउंड, पहले से आख़िरी तक।",
+  "Nothing waiting": "कुछ भी इंतज़ार में नहीं",
+  "Open in a tab": "टैब में खोलें",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "किसी साउंड पर राइट-क्लिक करके “इसके बाद चलाएँ” चुनें, या ऑटोप्ले शुरू करें। आगे जो बजेगा, वह यहाँ क्रम से दिखेगा।",
+  "See what's playing and what plays next, in order.": "देखें कि अभी क्या बज रहा है और आगे क्या बजेगा, क्रम से।",
+  "The sounds it has picked next, shuffled ones too.": "इसने आगे के लिए जो साउंड चुने हैं, शफ़ल वाले भी।",
+  "Your queue": "आपकी कतार"
 }

@@ -6731,5 +6731,14 @@
   "{name} is off: {why}.": "{name}: вимкнено. {why}.",
   "{name} stopped (code {code})": "{name}: зупинено (код {code})",
   "● ON: a station is playing (only you hear it)": "● УВІМК.: грає станція (чуєте лише ви)",
-  "● ON: a station is playing, others hear it": "● УВІМК.: грає станція, інші її чують"
+  "● ON: a station is playing, others hear it": "● УВІМК.: грає станція, інші її чують",
+  "Change it": "Змінюйте її",
+  "Drag a sound to another place, play it now or take it out.": "Перетягніть звук на інше місце, відтворіть його зараз або приберіть.",
+  "Every sound waiting to play, from the first to the last.": "Усі звуки в черзі, від першого до останнього.",
+  "Nothing waiting": "Нічого не чекає",
+  "Open in a tab": "Відкрити у вкладці",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Натисніть на звук правою кнопкою й виберіть «Грати далі» або ввімкніть Автозапуск. Що гратиме далі, з'явиться тут по порядку.",
+  "See what's playing and what plays next, in order.": "Дивіться, що грає зараз і що буде далі, по порядку.",
+  "The sounds it has picked next, shuffled ones too.": "Наступні звуки, які він вибрав, навіть упереміш.",
+  "Your queue": "Ваша черга"
 }

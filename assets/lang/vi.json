@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} đang tắt: {why}.",
   "{name} stopped (code {code})": "{name} đã dừng (mã {code})",
   "● ON: a station is playing (only you hear it)": "● BẬT: đang phát một đài (chỉ bạn nghe thấy)",
-  "● ON: a station is playing, others hear it": "● BẬT: đang phát một đài, người khác nghe thấy"
+  "● ON: a station is playing, others hear it": "● BẬT: đang phát một đài, người khác nghe thấy",
+  "Change it": "Thay đổi",
+  "Drag a sound to another place, play it now or take it out.": "Kéo âm thanh sang chỗ khác, phát ngay hoặc bỏ ra.",
+  "Every sound waiting to play, from the first to the last.": "Mọi âm thanh đang chờ phát, từ đầu đến cuối.",
+  "Nothing waiting": "Không có gì đang chờ",
+  "Open in a tab": "Mở trong thẻ",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Nhấp chuột phải vào một âm thanh rồi chọn Phát tiếp theo, hoặc bật Tự phát. Những gì phát tiếp theo hiện ở đây theo thứ tự.",
+  "See what's playing and what plays next, in order.": "Xem âm thanh đang phát và sắp phát, theo thứ tự.",
+  "The sounds it has picked next, shuffled ones too.": "Những âm thanh tiếp theo nó đã chọn, kể cả ngẫu nhiên.",
+  "Your queue": "Hàng đợi của bạn"
 }

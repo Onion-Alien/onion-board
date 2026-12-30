@@ -6731,5 +6731,14 @@
   "{name} is off: {why}.": "{name} e oprit: {why}.",
   "{name} stopped (code {code})": "{name} s-a oprit (cod {code})",
   "● ON: a station is playing (only you hear it)": "● PORNIT: se aude un post (doar tu îl auzi)",
-  "● ON: a station is playing, others hear it": "● PORNIT: se aude un post, îl aud și ceilalți"
+  "● ON: a station is playing, others hear it": "● PORNIT: se aude un post, îl aud și ceilalți",
+  "Change it": "Schimb-o",
+  "Drag a sound to another place, play it now or take it out.": "Trage un sunet în alt loc, redă-l acum sau scoate-l.",
+  "Every sound waiting to play, from the first to the last.": "Toate sunetele care așteaptă, de la primul la ultimul.",
+  "Nothing waiting": "Nimic în așteptare",
+  "Open in a tab": "Deschide într-o filă",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Dă clic dreapta pe un sunet și alege Redă următorul sau pornește o Redare automată. Ce urmează apare aici, în ordine.",
+  "See what's playing and what plays next, in order.": "Vezi ce se redă acum și ce urmează, în ordine.",
+  "The sounds it has picked next, shuffled ones too.": "Următoarele sunete alese, chiar și cele amestecate.",
+  "Your queue": "Coada ta"
 }

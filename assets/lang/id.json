@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} mati: {why}.",
   "{name} stopped (code {code})": "{name} berhenti (kode {code})",
   "● ON: a station is playing (only you hear it)": "● NYALA: stasiun sedang diputar (hanya Anda yang dengar)",
-  "● ON: a station is playing, others hear it": "● NYALA: stasiun sedang diputar, orang lain mendengarnya"
+  "● ON: a station is playing, others hear it": "● NYALA: stasiun sedang diputar, orang lain mendengarnya",
+  "Change it": "Ubah",
+  "Drag a sound to another place, play it now or take it out.": "Seret suara ke tempat lain, putar sekarang, atau keluarkan.",
+  "Every sound waiting to play, from the first to the last.": "Semua suara yang menunggu, dari yang pertama sampai terakhir.",
+  "Nothing waiting": "Tidak ada yang menunggu",
+  "Open in a tab": "Buka di tab",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan suara lalu pilih Putar berikutnya, atau mulai Putar otomatis. Yang diputar berikutnya muncul di sini secara berurutan.",
+  "See what's playing and what plays next, in order.": "Lihat apa yang diputar sekarang dan berikutnya, berurutan.",
+  "The sounds it has picked next, shuffled ones too.": "Suara berikutnya yang dipilihnya, termasuk yang diacak.",
+  "Your queue": "Antreanmu"
 }

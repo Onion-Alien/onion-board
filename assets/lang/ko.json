@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} 꺼짐: {why}.",
   "{name} stopped (code {code})": "{name}: 중지되었습니다(코드 {code})",
   "● ON: a station is playing (only you hear it)": "● 켜짐: 방송국 재생 중(나만 들음)",
-  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음"
+  "● ON: a station is playing, others hear it": "● 켜짐: 방송국 재생 중, 다른 사람도 들음",
+  "Change it": "바꾸기",
+  "Drag a sound to another place, play it now or take it out.": "소리를 다른 자리로 끌거나, 지금 재생하거나, 뺄 수 있어요.",
+  "Every sound waiting to play, from the first to the last.": "재생을 기다리는 모든 소리를 처음부터 끝까지.",
+  "Nothing waiting": "기다리는 소리 없음",
+  "Open in a tab": "탭에서 열기",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "소리를 마우스 오른쪽 버튼으로 클릭하고 ‘다음에 재생’을 고르거나 자동 재생을 시작하세요. 다음에 재생될 소리가 여기에 순서대로 나와요.",
+  "See what's playing and what plays next, in order.": "지금 재생 중인 소리와 다음 소리를 순서대로 봐요.",
+  "The sounds it has picked next, shuffled ones too.": "다음으로 고른 소리들, 셔플도 보여 줘요.",
+  "Your queue": "내 대기열"
 }

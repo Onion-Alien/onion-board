@@ -6731,5 +6731,14 @@
   "{name} is off: {why}.": "{name} je vypnuté: {why}.",
   "{name} stopped (code {code})": "{name}: zastaveno (kód {code})",
   "● ON: a station is playing (only you hear it)": "● ZAP.: hraje stanice (slyšíš ji jen ty)",
-  "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší"
+  "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší",
+  "Change it": "Změň ji",
+  "Drag a sound to another place, play it now or take it out.": "Přetáhni zvuk jinam, přehraj ho hned nebo ho vyřaď.",
+  "Every sound waiting to play, from the first to the last.": "Všechny čekající zvuky, od prvního po poslední.",
+  "Nothing waiting": "Nic nečeká",
+  "Open in a tab": "Otevřít na kartě",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klikni na zvuk pravým tlačítkem a vyber Přehrát jako další, nebo spusť Automatické přehrávání. Co se přehraje dál, uvidíš tady v pořadí.",
+  "See what's playing and what plays next, in order.": "Podívej se, co hraje a co přijde dál, v pořadí.",
+  "The sounds it has picked next, shuffled ones too.": "Zvuky, které vybralo jako další, i ty náhodné.",
+  "Your queue": "Tvoje fronta"
 }

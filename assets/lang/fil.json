@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "Naka-off ang {name}: {why}.",
   "{name} stopped (code {code})": "tumigil ang {name} (code {code})",
   "● ON: a station is playing (only you hear it)": "● ON: may tumutugtog na station (ikaw lang ang nakakarinig)",
-  "● ON: a station is playing, others hear it": "● ON: may tumutugtog na station, naririnig ng iba"
+  "● ON: a station is playing, others hear it": "● ON: may tumutugtog na station, naririnig ng iba",
+  "Change it": "Baguhin ito",
+  "Drag a sound to another place, play it now or take it out.": "I-drag ang sound sa ibang pwesto, i-play ito ngayon o alisin ito.",
+  "Every sound waiting to play, from the first to the last.": "Lahat ng sound na naghihintay, mula una hanggang huli.",
+  "Nothing waiting": "Walang naghihintay",
+  "Open in a tab": "Buksan sa tab",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "I-right-click ang sound at piliin ang Isunod sa pag-play, o magsimula ng Autoplay. Dito lalabas ang mga susunod na tutugtog, ayon sa ayos.",
+  "See what's playing and what plays next, in order.": "Tingnan kung ano ang tumutugtog at ang susunod, ayon sa ayos.",
+  "The sounds it has picked next, shuffled ones too.": "Ang mga susunod na sound na napili nito, pati ang mga naka-shuffle.",
+  "Your queue": "Ang queue mo"
 }

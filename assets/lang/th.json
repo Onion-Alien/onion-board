@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} ปิดอยู่: {why}",
   "{name} stopped (code {code})": "{name} หยุดทำงาน (รหัส {code})",
   "● ON: a station is playing (only you hear it)": "● เปิด: กำลังเล่นสถานี (คุณได้ยินคนเดียว)",
-  "● ON: a station is playing, others hear it": "● เปิด: กำลังเล่นสถานี คนอื่นได้ยิน"
+  "● ON: a station is playing, others hear it": "● เปิด: กำลังเล่นสถานี คนอื่นได้ยิน",
+  "Change it": "เปลี่ยนคิว",
+  "Drag a sound to another place, play it now or take it out.": "ลากเสียงไปตำแหน่งอื่น เล่นตอนนี้ หรือเอาออก",
+  "Every sound waiting to play, from the first to the last.": "ทุกเสียงที่รอเล่น ตั้งแต่เสียงแรกจนถึงเสียงสุดท้าย",
+  "Nothing waiting": "ไม่มีเสียงที่รออยู่",
+  "Open in a tab": "เปิดในแท็บ",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "คลิกขวาที่เสียงแล้วเลือก “เล่นถัดไป” หรือเริ่มเล่นอัตโนมัติ เสียงที่จะเล่นต่อไปจะแสดงที่นี่ตามลำดับ",
+  "See what's playing and what plays next, in order.": "ดูว่ากำลังเล่นอะไรและจะเล่นอะไรต่อไปตามลำดับ",
+  "The sounds it has picked next, shuffled ones too.": "เสียงถัดไปที่เลือกไว้ รวมถึงเสียงที่สุ่มด้วย",
+  "Your queue": "คิวของคุณ"
 }

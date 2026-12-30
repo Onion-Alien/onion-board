@@ -460,14 +460,14 @@ class PlaybackControl(Controller):
 
     def _say_queue(self):
         mw = self.mw
-        if self._queue:
+        if self._queue and not mw.upnext.isVisible():   # (its tab shows the whole list)
             m = mw.meta(self._queue[0])
             name, n = html.escape(m.name if m else "?"), len(self._queue) - 1
             self._queue_said = (
                 _("Up next: “{name}” (+{n} more) · Stop all clears the queue", name=name, n=n)
                 if n else _("Up next: “{name}” · Stop all clears the queue", name=name))
             mw.toast(self._queue_said, key="queue")
-        elif getattr(self, "_queue_said", None):   # ran out / cleared
+        elif getattr(self, "_queue_said", None):   # ran out, cleared or in sight
             self._queue_said = None
             mw.unsay("queue")
 
@@ -974,6 +974,25 @@ class PlaybackControl(Controller):
         # Repeat stays on (only its button turns it off): the next song started loops
         self._repeat_sid, self._repeat_seen = None, False
 
+    def _playing_ids(self, playing) -> tuple[str, ...]:
+        """The sounds of `playing` that have a chip: the board's, then a link's."""
+        pads = self.mw.pads
+        if len(playing) <= 1:   # quiet or one sound: no need to visit every pad each tick
+            ids = tuple(s for s in playing if s in pads)
+        else:   # overlapping sounds: keep their chips in board order
+            ids = tuple(s for s in pads if s in playing)
+        return (*ids, LINK_ID) if LINK_ID in playing else ids
+
+    def now_playing(self) -> list[tuple[str, bool]]:
+        """Each sound playing, and whether it's paused."""
+        playing = self.mw.engine.playing()
+        return [(s, playing[s][1]) for s in self._playing_ids(playing)]
+
+    def tell_up_next(self):
+        """The Up next tab, when it's made: something started, ended or moved."""
+        if (refresh := getattr(self.mw.upnext, "refresh", None)) is not None:
+            refresh()
+
     def _update_chips(self, playing, force: bool = False):
         """The row above the pads: every sound playing, each with its own ■, then Up
         next, one chip with how many wait that opens them all in a list (upnext.py). A
@@ -986,12 +1005,7 @@ class PlaybackControl(Controller):
         mw = self.mw
         if force:
             mw._chip_ids = ("remake",)   # never equal to a real (ids, queue, ..., link)
-        if len(playing) <= 1:   # quiet or one sound: no need to visit every pad each tick
-            ids = tuple(s for s in playing if s in mw.pads)
-        else:   # overlapping sounds: keep their chips in board order
-            ids = tuple(s for s in mw.pads if s in playing)
-        if LINK_ID in playing:
-            ids += (LINK_ID,)
+        ids = self._playing_ids(playing)
         # a paused one is under Paused, not Now playing: a song paused before a
         # Community sound played said it was still playing
         paused = tuple(s for s in ids if playing[s][1])
@@ -1079,6 +1093,7 @@ class PlaybackControl(Controller):
             mw.playing_row.setContentsMargins(lead, PILL_PAD, PILL_PAD, PILL_PAD)
             mw.playing_row.setVisible(bool(ids or queue or links or preview or autos))
             mw.transctl._show_transport()   # the card round it, on every tab
+            self.tell_up_next()
         for p in mw.editctl.players():
             p.mark_chip(mw.current)
         for sid, chip in mw._chips.items():
@@ -1123,26 +1138,28 @@ class PlaybackControl(Controller):
         return chip
 
     def _up_next_items(self) -> list[Waiting]:
-        """Everything waiting to play, in order: web search / link songs, then the
-        board's queued sounds; each with what clicking its name and its ✕ do."""
+        """Everything waiting to play, in order: the board's queued sounds, then web
+        search / link songs, which wait for them (TickControl); each with what clicking
+        its name and its ✕ do."""
         mw = self.mw
         links = tuple(mw.linkbar.up_next())
         queue = tuple(self._queue)
-        waiting: list[Waiting] = [
-            Waiting(title,   # its name plays it now, as its ▶ does: never over a sound
-                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
-                    lambda __=False, i=i, q=links: mw.linkbar.drop_up_next(i, q),
-                    lambda __=False, i=i, q=links: self._play_link_now(i, q),
-                    lambda to, i=i, q=links: self._move_link(i, to, q), "links")
-            for i, title in enumerate(links)]
+        waiting: list[Waiting] = []
         for i, sid in enumerate(queue):
             m = mw.meta(sid)
             waiting.append(Waiting(
                 m.name if m else sid,
-                lambda __=False, s=sid: self.select(s),
-                lambda __=False, i=i, q=queue: self._unqueue(i, q),
-                lambda __=False, i=i, q=queue: self._play_queued_now(i, q),
-                lambda to, i=i, q=queue: self._move_queued(i, to, q), "board"))
+                lambda s=sid: self.select(s),
+                lambda i=i: self._unqueue(i, queue),
+                lambda i=i: self._play_queued_now(i, queue),
+                lambda to, i=i: self._move_queued(i, to, queue), "board", sid))
+        for i, title in enumerate(links):
+            waiting.append(Waiting(   # its name plays it now, as its ▶ does: never over a sound
+                title,
+                lambda i=i: self._play_link_now(i, links),
+                lambda i=i: mw.linkbar.drop_up_next(i, links),
+                lambda i=i: self._play_link_now(i, links),
+                lambda to, i=i: self._move_link(i, to, links), "links"))
         return waiting
 
     def _make_way(self):
@@ -1208,7 +1225,7 @@ class PlaybackControl(Controller):
             return
         usage.used("upnext-opened")
         if mw._up_next_popup is None:
-            mw._up_next_popup = UpNextPopup(mw, self.clear_up_next)
+            mw._up_next_popup = UpNextPopup(mw, self.clear_up_next, mw.tabctl.open_up_next)
         mw._up_next_popup.open_at(chip, self._up_next_items())
 
     def clear_up_next(self):

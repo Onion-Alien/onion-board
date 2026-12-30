@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} staat uit: {why}.",
   "{name} stopped (code {code})": "{name} is gestopt (code {code})",
   "● ON: a station is playing (only you hear it)": "● AAN: er speelt een zender (alleen jij hoort die)",
-  "● ON: a station is playing, others hear it": "● AAN: er speelt een zender, anderen horen die"
+  "● ON: a station is playing, others hear it": "● AAN: er speelt een zender, anderen horen die",
+  "Change it": "Pas hem aan",
+  "Drag a sound to another place, play it now or take it out.": "Sleep een geluid naar een andere plek, speel het nu af of haal het eruit.",
+  "Every sound waiting to play, from the first to the last.": "Elk geluid dat wacht, van het eerste tot het laatste.",
+  "Nothing waiting": "Niets in de wachtrij",
+  "Open in a tab": "Openen in een tabblad",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik met rechts op een geluid en kies Hierna afspelen, of start Automatisch afspelen. Wat hierna speelt, staat hier op volgorde.",
+  "See what's playing and what plays next, in order.": "Bekijk wat er speelt en wat er hierna komt, op volgorde.",
+  "The sounds it has picked next, shuffled ones too.": "De volgende geluiden die het heeft gekozen, ook in willekeurige volgorde.",
+  "Your queue": "Je wachtrij"
 }

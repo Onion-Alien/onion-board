@@ -523,6 +523,8 @@ def features_now(cfg) -> list[str]:
         out.append("mic-helper-off")
     if cfg.autoplays:
         out.append("autoplay-configured")
+    if "upnext" not in cfg.tabs_off:   # (it starts off)
+        out.append("upnext-tab-on")
     if cfg.ram_release_interval:
         out.append("resource-auto-release")
     if cfg.save_edits_on_disk and cfg.save_edits_over_original:

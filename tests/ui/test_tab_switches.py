@@ -17,15 +17,18 @@ from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 from soundboard.features.triggers.triggerstab import TriggersTab
 from soundboard.features.autoplay.tab import AutoplayTab
 from soundboard.features.pocket.pockettab import PocketTab
+from soundboard.features.upnext.tab import UpNextTab
 from soundboard.features.voice.voicepanel import VoicePanel
 
 REAL = {"radio": RadioTab, "apps": AppsTab, "triggers": TriggersTab, "voice": VoicePanel,
-        "store": StoreTab, "pocket": PocketTab, "autoplay": AutoplayTab}
+        "store": StoreTab, "pocket": PocketTab, "autoplay": AutoplayTab,
+        "upnext": UpNextTab}
 
 
 def test_saved_tab_numbers_keep_their_original_meaning():
     # Config.tab stores an integer even when the user reorders the rail.
-    saved = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
+    saved = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay",
+             "upnext")
     for index, key in enumerate(saved):
         assert TAB_INDEX[key] == index
 
@@ -124,7 +127,7 @@ def test_a_switched_off_tab_is_never_built(qapp, app_dir, monkeypatch):
         assert w.cfg.tabs_off == list(taboff.KEYS)
         assert w.tabs.isTabVisible(w.tabs.currentIndex())   # not the saved, hidden one
         assert [w.tabs.isTabVisible(i) for i in range(w.tabs.count())] == [
-            True, False, False, False, False, True, False, False, False]
+            True, False, False, False, False, True, False, False, False, False]
         assert w.engine.voice_chain is w.voice_chain and not w.voice_chain.changes_voice
     finally:
         w.close()
@@ -535,7 +538,7 @@ def test_off_from_the_start_then_on_and_off_again(qapp, app_dir, monkeypatch, fa
 def test_a_new_user_starts_with_the_basic_tabs():
     cfg = Config.first_start()
     # Sounds, Voice, Store and Setup
-    assert cfg.tabs_off == ["radio", "apps", "triggers", "pocket", "chat"]
+    assert cfg.tabs_off == ["radio", "apps", "triggers", "pocket", "upnext", "chat"]
     assert Config().tabs_off == []   # settings saved before keep every tab they had
 
 

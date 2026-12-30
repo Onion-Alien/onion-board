@@ -271,6 +271,8 @@ class WindowBuilder(Controller, PlayerBuild, SoundsPageBuild, SetupPageBuild):
         mw.tabs.addTab(mw.pocket, "")
         mw.autoplay = mw._make_tab("autoplay")
         mw.tabs.addTab(mw.autoplay, "")
+        mw.upnext = mw._make_tab("upnext")   # (features/upnext/tab.py)
+        mw.tabs.addTab(mw.upnext, "")
         for i, (text, _tip) in enumerate(TABS):   # no hover tip: the name says it
             mw.tabs.setTabText(i, text)
             icons.set_tab_icon(mw.tabs, i, TAB_KEYS[i])

@@ -70,17 +70,18 @@ def test_up_next_refilled_fifty_times_frees_its_rows(qapp):
 
     parent = QWidget()
     pop = UpNextPopup(parent, on_clear=lambda: None)
-    items = [Waiting(f"sound {i}", lambda: None, lambda: None, lambda: None,
-                     lambda to: None) for i in range(ROWS)]
-    pop.show_items(items)
+    # other sounds each time (one still waiting keeps its row)
+    lists = [[Waiting(f"{name} {i}", lambda: None, lambda: None, lambda: None,
+                      lambda to: None) for i in range(ROWS)] for name in ("sound", "song")]
+    pop.show_items(lists[0])
     _settle()
     before = _wrappers()
-    for _ in range(ROUNDS):
-        pop.show_items(items)
+    for n in range(ROUNDS):
+        pop.show_items(lists[1 - n % 2])
         _settle()
     assert _wrappers() - before <= 1
-    old = _items(pop.rows_v)
-    pop.show_items(items)
+    old = _items(pop.rows.v)[:ROWS]   # (the stretch under them stays)
+    pop.show_items(lists[1 - ROUNDS % 2])
     _settle()
     assert old and not any(shiboken6.isValid(it) for it in old)
     parent.deleteLater()

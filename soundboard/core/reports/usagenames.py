@@ -9,8 +9,9 @@ from soundboard.core.reports.usagetags import DL_SITES, SEARCH_SITES
 
 
 # the tabs whose use is counted (tabinfo.TAB_KEYS); anything else is never sent
-TABS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay")
-_TOGGLE_TABS = ("radio", "apps", "triggers", "voice", "store", "pocket", "autoplay")
+TABS = ("sounds", "radio", "apps", "triggers", "voice", "setup", "store", "pocket", "autoplay",
+        "upnext")
+_TOGGLE_TABS = ("radio", "apps", "triggers", "voice", "store", "pocket", "autoplay", "upnext")
 # the Onion Watch add-on's feature names (onionwatch/core/usage.py USED + SET_UP)
 TRIGGERS_FEATURES = (
     "watching", "went-off", "test", "cut-from-window", "picture-file", "paste-picture",
@@ -460,6 +461,9 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # switch's "muted a long time" ring
             "upnext-opened", "upnext-cleared", "upnext-play-now", "upnext-reordered",
             "muted-ring",
+            # Up next as a tab: opened from the list's button, and on the rail at all
+            # (features_now); its rows count as the list's do
+            "upnext-tab-opened", "upnext-tab-on",
             # the first close's question: Keep running or Close fully
             "close-ask-keep", "close-ask-quit",
             # the tray's Voice changer menu: switched on / off, a voice picked, Clean mic
@@ -664,7 +668,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
 STEPS = ("added-sound", "played-sound", "sent-to-others",
          # a tab a new user starts without (+ More tabs, Settings > Tabs)
          "added-radio-tab", "added-apps-tab", "added-triggers-tab", "added-pocket-tab",
-         "added-autoplay-tab")
+         "added-autoplay-tab", "added-upnext-tab")
 ROUTES = ("cable", "device", "off", "mic")   # library.ROUTES
 # the Apps tab's own categories (features/apps/approw.py APP_CATEGORIES + "Other"): any other
 # name in Config.apps_categories is one the user made (counted as apps-own-categories)

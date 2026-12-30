@@ -44,7 +44,7 @@ SIDE_KEYS = PRIVACY_KEYS + ("whats_new_seen",)
 CONFIG_VERSION = 4
 LOAD_TRIES = 12      # ~10 s of retries while config.json is locked
 # a new user's first window: Sounds, Voice and Setup; the rest wait under + More tabs
-BASIC_TABS_OFF = ("radio", "apps", "triggers", "pocket")
+BASIC_TABS_OFF = ("radio", "apps", "triggers", "pocket", "upnext")
 
 AUDIO_EXTS = {".wav", ".mp3", ".ogg", ".flac", ".opus", ".m4a", ".aac", ".wma",
               ".aiff", ".aif", ".webm", ".mp4", ".mkv", ".mov"}
@@ -597,6 +597,9 @@ class Config:
     # Settings > Tabs: the tabs switched off ("radio", "apps", "triggers", "voice"), gone
     # from the window and never built (a new user starts with BASIC_TABS_OFF)
     tabs_off: list[str] = field(default_factory=list)
+    # tabs_off knows the Up next tab. Settings from before it start with it off (from_raw):
+    # it's added from the Up next list or + More tabs
+    upnext_tab: bool = True
     # the Store tab's random id for this install (soundboard.online.services.store: one vote
     # per sound); "" until the store is first used
     store_id: str = ""
@@ -1123,6 +1126,11 @@ class Config:
         if "chat_rules" not in raw:
             off = raw.get("tabs_off")
             raw["tabs_off"] = [*(off if isinstance(off, list) else []), "chat"]
+        # ...and from before the Up next tab: it waits under + More tabs
+        if "upnext_tab" not in raw:
+            off = raw.get("tabs_off")
+            raw["tabs_off"] = [*(off if isinstance(off, list) else []), "upnext"]
+            raw["upnext_tab"] = True
         # ...and from before the usage count: they installed an app that sent nothing,
         # so it starts switched off for them (new installs: on, unless the installer's
         # box was unticked)

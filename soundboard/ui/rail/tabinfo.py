@@ -22,6 +22,7 @@ _TABS = {
     ),
     "pocket": (_("Pocket"), _("Play your pads from your phone (Onion Pocket)")),
     "autoplay": (_("Autoplay"), _("Play sounds on a schedule or after an event.")),
+    "upnext": (_("Up next"), _("See what's playing and what plays next, in order.")),
 }
 TAB_KEYS = tuple(_TABS)
 TABS = tuple(_TABS.values())
@@ -43,6 +44,8 @@ def rail_order(saved: list[str]) -> list[str]:
             keys.insert(keys.index("setup"), k)
         elif k == "autoplay" and "triggers" in keys:  # (with what plays by itself)
             keys.insert(keys.index("triggers"), k)
+        elif k == "upnext" and "sounds" in keys:   # (what the board plays: right under it)
+            keys.insert(keys.index("sounds") + 1, k)
         else:
             keys.append(k)
     return keys
@@ -50,6 +53,7 @@ def rail_order(saved: list[str]) -> list[str]:
 
 # what each tab is good for, said to sell it (the tab's own tooltip is the plain one)
 PITCH = {
+    "upnext": _("See what's playing and what plays next, in order."),
     "autoplay": _("Play sounds on a schedule or after an event."),
     "radio": _(
         "Thousands of live stations from all over the world. Listen yourself, or "

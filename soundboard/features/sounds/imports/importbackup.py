@@ -269,6 +269,8 @@ class BackupImport(_Ctl):
             # the window shows another left the Voice tab unreachable, and Settings
             # crashed reaching into a stand-in
             off, mw.cfg.tabs_off = mw.cfg.tabs_off, was_off
+            if "upnext_tab" not in raw and "upnext" in was_off:   # (a backup from before it)
+                off = [*off, "upnext"]
             for key in taboff.KEYS:
                 mw.tabctl.set_tab_on(key, key not in off)
             mw.set_option("tabs_off", off)   # with a newer version's keys

@@ -807,7 +807,7 @@ def test_up_next_is_one_chip_whose_list_reaches_every_queued_sound(window, monke
     pop = w._up_next_popup
     assert pop.isVisible() and pop.count.text() == "13"
     assert_breathing_room(pop.card)   # 14 px inside the card, 8 px before the scroll bar
-    rows = [pop.rows_v.itemAt(i).widget() for i in range(pop.rows_v.count())]
+    rows = [pop.rows.v.itemAt(i).widget() for i in range(pop.rows.v.count())]
     rows = [r for r in rows if r is not None]
     assert len(rows) == 13
     tenth = rows[9]
@@ -879,7 +879,7 @@ def test_up_next_list_shrinks_when_sounds_are_taken_out_while_open(window, monke
 
 def up_next_rows(w):
     pop = w._up_next_popup
-    return [r for r in (pop.rows_v.itemAt(i).widget() for i in range(pop.rows_v.count()))
+    return [r for r in (pop.rows.v.itemAt(i).widget() for i in range(pop.rows.v.count()))
             if r is not None]
 
 
@@ -917,7 +917,7 @@ def test_an_up_next_row_dragged_by_its_grip_moves_in_the_queue(window, monkeypat
     QTest.mousePress(grip, Qt.MouseButton.LeftButton, pos=QPoint(4, 4))
     top = rows[0].mapToGlobal(QPoint(4, 2))
     QTest.mouseMove(grip, grip.mapFromGlobal(top))
-    w._up_next_popup._drag_move(top)   # (offscreen: a move without buttons isn't sent)
+    w._up_next_popup.rows.drag_move(top)   # (offscreen: a move without buttons isn't sent)
     assert up_next_rows(w)[0] is rows[2]   # it moved as the mouse went
     QTest.mouseRelease(grip, Qt.MouseButton.LeftButton, pos=grip.mapFromGlobal(top))
     assert w.playctl._queue == ["s1", "s0", "s0"]

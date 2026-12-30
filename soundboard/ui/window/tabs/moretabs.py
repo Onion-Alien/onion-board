@@ -23,7 +23,7 @@ GAP = 8   # px between the + More tabs button and its menu, beside it
 # the menu's groups, in order, each with its tabs
 GROUPS = (
     (_("More sounds"), ("radio", "apps", "store")),
-    (_("Plays by itself"), ("triggers", "autoplay")),
+    (_("Plays by itself"), ("upnext", "triggers", "autoplay")),
     (_("Voice and phone"), ("voice", "pocket")),
 )
 BETA = ("store", "autoplay")   # new and still changing: a Beta tag after the name

@@ -276,7 +276,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   `step/played-sound`, `step/sent-to-others` (one played while something carries your
   sounds to others: the mic effect, a cable or a device; a copy counted before these
   existed never sends them), and switching on a tab a new install starts without:
-  `step/added-radio-tab`, `step/added-apps-tab`, `step/added-triggers-tab`.
+  `step/added-radio-tab`, `step/added-apps-tab`, `step/added-triggers-tab`,
+  `step/added-upnext-tab`.
 - Events that couldn't be sent yet wait in `config.json` (`stats_events`) for the next
   send. So does what the app sends as it closes, any send that got no answer, and a
   once-only event, a feedback pick or a thumb (with what was typed under it) that the
@@ -502,7 +503,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     setup's name or the language); a Voice tab setup
     saved or renamed (`used/voice-setup-saved`, `voice-setup-renamed`); the *Up next*
     list opened and cleared, a row played now or dragged (`used/upnext-opened`,
-    `upnext-cleared`, `upnext-play-now`, `upnext-reordered`); the Live switch's
+    `upnext-cleared`, `upnext-play-now`, `upnext-reordered`) or opened as a tab, and
+    whether that tab is on (`used/upnext-tab-opened`, `upnext-tab-on`); the Live switch's
     "muted a long time" ring shown (`used/muted-ring`); the tray's Voice changer menu
     used (`used/tray-voice-toggle`, `tray-voice-pick`: never which voice); the answer to the first close's question (`used/close-ask-keep`, `close-ask-quit`); *What's new*
     shown after an update and its Settings button (`used/whats-new-shown`,

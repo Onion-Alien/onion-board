@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} ki van kapcsolva: {why}.",
   "{name} stopped (code {code})": "{name}: leállt (kód: {code})",
   "● ON: a station is playing (only you hear it)": "● BE: szól egy állomás (csak te hallod)",
-  "● ON: a station is playing, others hear it": "● BE: szól egy állomás, mások is hallják"
+  "● ON: a station is playing, others hear it": "● BE: szól egy állomás, mások is hallják",
+  "Change it": "Módosítsd",
+  "Drag a sound to another place, play it now or take it out.": "Húzz egy hangot máshová, játszd le most, vagy vedd ki.",
+  "Every sound waiting to play, from the first to the last.": "Minden várakozó hang, az elsőtől az utolsóig.",
+  "Nothing waiting": "Semmi sem vár",
+  "Open in a tab": "Megnyitás lapon",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Kattints jobb gombbal egy hangra, és válaszd ezt: Következőként lejátszás, vagy indíts el egy Automatikus lejátszás listát. Ami következik, itt látszik sorrendben.",
+  "See what's playing and what plays next, in order.": "Nézd meg, mi szól most és mi jön utána, sorrendben.",
+  "The sounds it has picked next, shuffled ones too.": "A következőnek kiválasztott hangok, a kevertek is.",
+  "Your queue": "A te sorod"
 }

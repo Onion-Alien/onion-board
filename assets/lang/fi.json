@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} on pois päältä: {why}.",
   "{name} stopped (code {code})": "{name} pysähtyi (koodi {code})",
   "● ON: a station is playing (only you hear it)": "● PÄÄLLÄ: asema soi (vain sinä kuulet sen)",
-  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen"
+  "● ON: a station is playing, others hear it": "● PÄÄLLÄ: asema soi, muut kuulevat sen",
+  "Change it": "Muuta sitä",
+  "Drag a sound to another place, play it now or take it out.": "Vedä ääni toiseen paikkaan, soita se nyt tai ota se pois.",
+  "Every sound waiting to play, from the first to the last.": "Kaikki odottavat äänet ensimmäisestä viimeiseen.",
+  "Nothing waiting": "Mikään ei odota",
+  "Open in a tab": "Avaa välilehdessä",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Napsauta ääntä oikealla ja valitse Soita seuraavaksi, tai käynnistä Automaattitoisto. Seuraavaksi soivat näkyvät täällä järjestyksessä.",
+  "See what's playing and what plays next, in order.": "Katso, mitä soi nyt ja mitä seuraavaksi, järjestyksessä.",
+  "The sounds it has picked next, shuffled ones too.": "Sen seuraavaksi valitsemat äänet, sekoitetutkin.",
+  "Your queue": "Oma jonosi"
 }

@@ -51,6 +51,13 @@ def tab_card(key: str) -> tuple[str, list[tuple[str, str, str]]] | None:
             ("star", _("On an event"), _("React to a full-screen app, your mic or a sound.")),
             ("stop", _("Stop all"), _("Stop all sounds also stops autoplay.")),
         ]),
+        "upnext": (_("See what's playing and what plays next, in order."), [
+            ("list", _("Your queue"),
+             _("Every sound waiting to play, from the first to the last.")),
+            ("autoplay", _("Autoplay"), _("The sounds it has picked next, shuffled ones too.")),
+            ("grip", _("Change it"),
+             _("Drag a sound to another place, play it now or take it out.")),
+        ]),
         "voice": (_("Change how you sound, live."), [
             ("voice", _("Voice changer"),
              _("Pick a voice to turn it on for whoever you send sounds to.")),

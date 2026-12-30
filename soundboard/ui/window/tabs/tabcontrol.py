@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # made only when first opened (a circle going round until then: taboff.TabLoading), so
 # a board that never opens them never pays for them. Voice actions can also load the panel
 # from another tab. Triggers stays ready so Onion Watch can run in the background.
-LAZY = ("radio", "apps", "store", "pocket", "voice", "autoplay")
+LAZY = ("radio", "apps", "store", "pocket", "voice", "autoplay", "upnext")
 # ...and when it's waiting on something (Radio's stations and map), it looks again this
 # often, at most this long: then it comes on as it is (its own "finding stations" shows)
 WAIT_MS = 16
@@ -241,6 +241,13 @@ class TabControl(Controller):
         self.set_tab_on(key, True)
         mw.tabs.setCurrentIndex(TAB_INDEX[key])
 
+    def open_up_next(self):
+        """The Up next pop-up's Open in a tab: its tab, added to the rail if it's off."""
+        usage.used("upnext-tab-opened")
+        log.info("Up next opened in its tab (%s)",
+                 "it was there" if self.tab_on("upnext") else "added")
+        self._add_tab("upnext")
+
     def tab_menu(self, i: int) -> QMenu:
         mw = self.mw
         key = TAB_KEYS[i]
@@ -383,7 +390,7 @@ class TabControl(Controller):
         """The live badge on the Voice, Triggers or Apps tab (Store has none)."""
         mw = self.mw
         achievements.live(key, on)   # (voice and apps count time: Settings > Achievements)
-        if key in ("store", "pocket", "autoplay"):
+        if key in ("store", "pocket", "autoplay", "upnext"):
             return
         page = getattr(mw, key)
         if key == "voice":   # the active voice's picture, when there is one
@@ -477,7 +484,7 @@ class TabControl(Controller):
         tab = getattr(self.mw, key, None)
         if key in DROPPABLE:
             return type(tab).__name__ == DROPPABLE[key]
-        if key in ("apps", "voice", "autoplay"):
+        if key in ("apps", "voice", "autoplay", "upnext"):
             return not isinstance(tab, taboff.TabOff)
         return self.tab_on(key)
 

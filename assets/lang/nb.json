@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} er av: {why}.",
   "{name} stopped (code {code})": "{name} stoppet (kode {code})",
   "● ON: a station is playing (only you hear it)": "● PÅ: en stasjon spilles (bare du hører den)",
-  "● ON: a station is playing, others hear it": "● PÅ: en stasjon spilles, andre hører den"
+  "● ON: a station is playing, others hear it": "● PÅ: en stasjon spilles, andre hører den",
+  "Change it": "Endre den",
+  "Drag a sound to another place, play it now or take it out.": "Dra en lyd til et annet sted, spill den nå eller ta den ut.",
+  "Every sound waiting to play, from the first to the last.": "Alle lyder som venter, fra den første til den siste.",
+  "Nothing waiting": "Ingenting venter",
+  "Open in a tab": "Åpne i en fane",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Høyreklikk på en lyd og velg Spill neste, eller start Autoavspilling. Det neste vises her i rekkefølge.",
+  "See what's playing and what plays next, in order.": "Se hva som spilles nå og hva som kommer, i rekkefølge.",
+  "The sounds it has picked next, shuffled ones too.": "De neste lydene den har valgt, også de tilfeldige.",
+  "Your queue": "Køen din"
 }

@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "Το {name} είναι κλειστό: {why}.",
   "{name} stopped (code {code})": "το {name} σταμάτησε (κωδικός {code})",
   "● ON: a station is playing (only you hear it)": "● ΝΑΙ: παίζει ένας σταθμός (τον ακούς μόνο εσύ)",
-  "● ON: a station is playing, others hear it": "● ΝΑΙ: παίζει ένας σταθμός, τον ακούν και οι άλλοι"
+  "● ON: a station is playing, others hear it": "● ΝΑΙ: παίζει ένας σταθμός, τον ακούν και οι άλλοι",
+  "Change it": "Άλλαξέ την",
+  "Drag a sound to another place, play it now or take it out.": "Σύρε έναν ήχο σε άλλη θέση, παίξε τον τώρα ή βγάλ' τον.",
+  "Every sound waiting to play, from the first to the last.": "Κάθε ήχος που περιμένει, από τον πρώτο ως τον τελευταίο.",
+  "Nothing waiting": "Τίποτα σε αναμονή",
+  "Open in a tab": "Άνοιγμα σε καρτέλα",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Κάνε δεξί κλικ σε έναν ήχο και διάλεξε «Παίξε μετά» ή ξεκίνα την «Αυτόματη αναπαραγωγή». Ό,τι παίζει μετά φαίνεται εδώ με τη σειρά.",
+  "See what's playing and what plays next, in order.": "Δες τι παίζει τώρα και τι παίζει μετά, με τη σειρά.",
+  "The sounds it has picked next, shuffled ones too.": "Οι επόμενοι ήχοι που διάλεξε, και οι τυχαίοι.",
+  "Your queue": "Η ουρά σου"
 }

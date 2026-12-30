@@ -6495,5 +6495,14 @@
   "{name} is off: {why}.": "{name} dimatikan: {why}.",
   "{name} stopped (code {code})": "{name} berhenti (kod {code})",
   "● ON: a station is playing (only you hear it)": "● HIDUP: stesen sedang dimainkan (hanya anda mendengarnya)",
-  "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya"
+  "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya",
+  "Change it": "Ubah",
+  "Drag a sound to another place, play it now or take it out.": "Seret bunyi ke tempat lain, mainkan sekarang atau keluarkannya.",
+  "Every sound waiting to play, from the first to the last.": "Semua bunyi yang menunggu, dari yang pertama hingga terakhir.",
+  "Nothing waiting": "Tiada yang menunggu",
+  "Open in a tab": "Buka dalam tab",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan.",
+  "See what's playing and what plays next, in order.": "Lihat apa yang sedang dimainkan dan seterusnya, mengikut susunan.",
+  "The sounds it has picked next, shuffled ones too.": "Bunyi seterusnya yang dipilihnya, termasuk yang rawak.",
+  "Your queue": "Barisan anda"
 }

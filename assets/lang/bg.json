@@ -6613,5 +6613,14 @@
   "{name} is off: {why}.": "{name} е изключено: {why}.",
   "{name} stopped (code {code})": "{name} спря (код {code})",
   "● ON: a station is playing (only you hear it)": "● ВКЛ.: свири станция (само ти я чуваш)",
-  "● ON: a station is playing, others hear it": "● ВКЛ.: свири станция и другите я чуват"
+  "● ON: a station is playing, others hear it": "● ВКЛ.: свири станция и другите я чуват",
+  "Change it": "Промени я",
+  "Drag a sound to another place, play it now or take it out.": "Плъзни звук на друго място, пусни го сега или го махни.",
+  "Every sound waiting to play, from the first to the last.": "Всички звуци, които чакат, от първия до последния.",
+  "Nothing waiting": "Нищо не чака",
+  "Open in a tab": "Отвори в раздел",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Щракни с десен бутон върху звук и избери „Пусни следващ“ или стартирай „Автопускане“. Следващите звуци се показват тук по ред.",
+  "See what's playing and what plays next, in order.": "Виж какво се пуска сега и какво следва, по ред.",
+  "The sounds it has picked next, shuffled ones too.": "Следващите звуци, които е избрало, и разбърканите.",
+  "Your queue": "Твоята опашка"
 }
