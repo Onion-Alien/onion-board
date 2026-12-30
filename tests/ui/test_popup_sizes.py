@@ -52,14 +52,17 @@ def steps(qapp, monkeypatch):
         d.show()
         settle()
         d.installEventFilter(watch)
+        width = d.width()
 
         def step(change) -> int:
             watch.seen.clear()
             change()
             settle()
             assert watch.seen in ([], [d.height()])   # one resize at most, to where it stays
+            assert d.width() == width   # (in a low window it stretched across all of it)
             lay = (d.property(fit.INSIDE) or d).layout()   # (what scrolls, once it does)
-            need = lay.totalHeightForWidth(d.width())
+            need = fit.needed_height(d, d.width()) if d.property(fit.SCROLLS) \
+                else lay.totalHeightForWidth(d.width())
             assert d.height() == min(need, fit.room(d).height())
             return d.height()
         return d, step
@@ -67,6 +70,41 @@ def steps(qapp, monkeypatch):
     for w in kept:
         w.close()
         w.deleteLater()
+
+
+@pytest.mark.parametrize("tall", [1000, 380])
+def test_a_card_whose_words_come_later(steps, tall):
+    """In a low window the card scrolls and its button stays, as when it opens too tall;
+    fewer words again: no room kept for the others."""
+    from PySide6.QtWidgets import QDialog, QVBoxLayout
+    from soundboard.ui.kit.dialogs.modalframe import ModalFrame
+
+    def make(above):
+        d = QDialog(above)
+        fit.watch(d)
+        lay = QVBoxLayout(d)
+        lay.setContentsMargins(0, 0, 0, 0)
+        d.frame = ModalFrame("A card", "What it does.")
+        lay.addWidget(d.frame)
+        d.words = d.frame.add_text("Short.")
+        d.more = d.frame.add_text("Words that wrap onto many lines. " * 40)
+        d.more.hide()
+        d.done_btn = d.frame.add_button("Done")
+        d.setMinimumWidth(480)
+        fit.only_refit(d)
+        return d
+    d, step = steps(make, tall)
+
+    def show_more(on):
+        d.more.setVisible(on)
+        fit.refit(d, d.words)
+    opened = d.height()
+    for _ in range(2):
+        assert step(lambda: show_more(True)) > opened
+        assert (d.frame.body_scroll is not None) == (tall == 380)
+        foot = d.done_btn.mapToGlobal(d.done_btn.rect().bottomLeft()).y()
+        assert foot <= d.parentWidget().geometry().bottom()
+        assert step(lambda: show_more(False)) == opened
 
 
 @pytest.mark.parametrize("tall", [1000, 420])

@@ -301,18 +301,7 @@ class RecordDialog(QDialog):
 
     def _refit(self):
         """As tall as the parts showing now need, in one go."""
-        if not self.isVisible():
-            return
-        inner, root = self.frame.layout(), self.layout()
-        if inner is not None and root is not None:
-            inner.activate()   # (hiding a part tells only the frame: the window's layout
-            root.invalidate()  # kept the height with that part in it)
-        fit.fit(self)   # (taller, or scrolling in a short window)
-        if self.property(fit.SCROLLS) or self.property(fit.INSIDE) is not None:
-            return
-        need = fit.needed_height(self, self.width())
-        if need < self.height():
-            fit.shrink(self, need)
+        fit.refit(self, self.review)
 
     # ------------------------------------------------------------------ recording
     def _rec_clicked(self):
