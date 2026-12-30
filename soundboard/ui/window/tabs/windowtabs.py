@@ -16,6 +16,7 @@ from soundboard.core.reports import usage
 from soundboard.ui.kit import busy
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.layout.steps import finish
+from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 from soundboard.ui.window import taboff
 from soundboard.sounds.linkids import PLAY_ID as LINK_ID
 from soundboard.ui.kit.widgets import Meter
@@ -51,9 +52,9 @@ class WindowTabs(WindowParts):
             tab.setParent(here)
 
     def _new_tab(self, key: str):
-        """The Radio, Apps, Voice, Store or Pocket tab, bare (not wired to the window yet), made
-        a piece at a time: a generator that yields between pieces and returns the tab
-        (TabControl.load_tab drives it a few pieces a frame)."""
+        """The Radio, Apps, Voice, Store, Pocket or Autoplay tab, bare (not wired to the
+        window yet), made a piece at a time: a generator that yields between pieces and
+        returns the tab (TabControl.load_tab drives it a few pieces a frame)."""
         if key == "radio":
             from soundboard.features.radio.radiopanel import RadioTab
             yield
@@ -72,6 +73,10 @@ class WindowTabs(WindowParts):
             yield
             # (self is the MainWindow this mixin makes)
             tab = PocketTab(self, steps=True)  # pyright: ignore[reportArgumentType]
+        elif key == "autoplay":
+            from soundboard.features.autoplay.tab import AutoplayTab
+            yield
+            tab = AutoplayTab(self, steps=True)
         else:
             from soundboard.features.store.storetab import StoreTab
             yield
@@ -131,13 +136,15 @@ class WindowTabs(WindowParts):
                                                          | taboff.TabOff): ...
 
     def _make_tab(self, key: str, now: bool = False):
-        """The Apps, Triggers, Voice, Store or Pocket tab, wired to the window; or, switched off in
-        Settings > Tabs, its stand-in (nothing of the tab is made or loaded). Apps, Store,
-        Voice and Pocket are only made when first opened (or `now`): until then a
-        taboff.TabLoading stands in (TabControl.LAZY)."""
+        """The Apps, Triggers, Voice, Store, Pocket or Autoplay tab, wired to the window; or,
+        switched off in Settings > Tabs, its stand-in (nothing of the tab is made or loaded).
+        Apps, Store, Voice, Pocket and Autoplay are only made when first opened (or `now`):
+        until then a taboff.TabLoading stands in (TabControl.LAZY)."""
         enabled = self.tabctl.tab_on(key)
         if not enabled:
             self.tab_info.pop(key, None)
+        elif key == "autoplay":
+            self.tab_info[key] = TABS[TAB_INDEX[key]]
         if not enabled or (key in self.tabctl.LAZY and not now):
             if key == "voice":
                 # Sound effects use add-ons even with Voice off or still unopened.
@@ -146,13 +153,10 @@ class WindowTabs(WindowParts):
                 return taboff.VoiceLoading(key) if enabled else taboff.VoiceOff()
             return taboff.TabLoading(key) if enabled else taboff.TabOff()
         if key == "autoplay":
-            from soundboard.features.autoplay.tab import AutoplayTab
             from soundboard.features.autoplay.wording import stop_message
             from soundboard.ui.window.tabs.livedot import set_tab_live
-            from soundboard.ui.rail.tabinfo import TAB_INDEX, TABS
 
-            auto = AutoplayTab(self)
-            self.tab_info[key] = TABS[TAB_INDEX[key]]
+            auto = self._made_tab(key)
             auto.to_triggers.connect(lambda: self.tabs.setCurrentIndex(TAB_INDEX["triggers"]))
 
             def update_autoplay():

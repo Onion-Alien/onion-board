@@ -49,7 +49,7 @@ log = logging.getLogger(__name__)
 # made only when first opened (a circle going round until then: taboff.TabLoading), so
 # a board that never opens them never pays for them. Voice actions can also load the panel
 # from another tab. Triggers stays ready so Onion Watch can run in the background.
-LAZY = ("radio", "apps", "store", "pocket", "voice")
+LAZY = ("radio", "apps", "store", "pocket", "voice", "autoplay")
 # ...and when it's waiting on something (Radio's stations and map), it looks again this
 # often, at most this long: then it comes on as it is (its own "finding stations" shows)
 WAIT_MS = 16
@@ -477,7 +477,7 @@ class TabControl(Controller):
         tab = getattr(self.mw, key, None)
         if key in DROPPABLE:
             return type(tab).__name__ == DROPPABLE[key]
-        if key in ("apps", "voice"):
+        if key in ("apps", "voice", "autoplay"):
             return not isinstance(tab, taboff.TabOff)
         return self.tab_on(key)
 
