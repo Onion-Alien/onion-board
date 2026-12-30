@@ -2872,9 +2872,8 @@ def test_clicks_on_the_voice_tab_dont_check_the_disk_each_time(panel, monkeypatc
     for _i in range(5):
         assert p.speech.translating() is lang
     assert sorted(asked) == ["live", "zh"]
-    p.speech.installs._refresh_module()        # installed / repaired / rescanned
-    asked.clear()
-    assert p.speech.translating() is lang and sorted(asked) == ["live", "zh"]
+    p.speech.installs._refresh_module()        # installed / repaired (not the languages)
+    assert p.speech.translating() is lang and "live" in asked[2:] and "zh" not in asked[2:]
     p.speech._ready[id(lang)] = False          # a language removed: _fill_langs asks again
     asked.clear()
     p.speech._fill_langs()
