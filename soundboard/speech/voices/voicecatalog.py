@@ -36,7 +36,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from soundboard.core.upkeep import updates
+from soundboard.i18n import _
 from soundboard.sounds import library
+from soundboard.speech.voices.tts import told
 
 log = logging.getLogger(__name__)
 
@@ -186,7 +188,8 @@ def _catalog_asset(api: str, own: str, cancelled) -> tuple[str, str, int]:
 def _fetch_one(api: str, own: str, kept: str, engine: str, cancelled) -> list[Voice]:
     url, sha, size = _catalog_asset(api, own, cancelled)
     if not url:
-        raise updates.UpdateError("there's no voice list here the app can check")
+        raise told(updates.UpdateError,
+                   lambda: _("there's no voice list here the app can check"))
     path = updates.fetch(url, sha, cache_dir() / kept, (own,), MAX_CATALOG, "list",
                          size, None, cancelled, FEATURE)
     return parse(json.loads(path.read_text(encoding="utf-8")), engine)
@@ -240,6 +243,10 @@ def _about(v: Voice) -> dict:
     return about
 
 
+def not_a_voice() -> updates.UpdateError:
+    return told(updates.UpdateError, lambda: _("the download isn't a voice"))
+
+
 def _take_out(zip_path: Path, into: Path, names: tuple[str, ...], optional: str) -> None:
     """Only `names` out of the zip, by their exact names: nothing else is taken out, so
     no path in the zip can land elsewhere."""
@@ -251,9 +258,9 @@ def _take_out(zip_path: Path, into: Path, names: tuple[str, ...], optional: str)
                         shutil.copyfileobj(src, dst, 1 << 20)
                 except KeyError:
                     if name != optional:
-                        raise updates.UpdateError("the download isn't a voice") from None
+                        raise not_a_voice() from None
     except (zipfile.BadZipFile, EOFError, NotImplementedError) as e:
-        raise updates.UpdateError("the download isn't a voice") from e
+        raise not_a_voice() from e
 
 
 def download(v: Voice, progress: Callable[[int, int], object] | None = None,
@@ -315,7 +322,7 @@ def _download_kokoro(v: Voice, progress, cancelled) -> Path:
                             MAX_KOKORO_VOICE, "voice", v.size, step(first), cancelled, FEATURE)
         size = got.stat().st_size
         if not size or size % (256 * 4):    # rows of 256 float32s: anything else isn't one
-            raise updates.UpdateError("the download isn't a voice")
+            raise not_a_voice()
         (tmp / ABOUT).write_text(json.dumps(_about(v), ensure_ascii=False), encoding="utf-8")
         updates.swap_folder(tmp, dest)
     finally:
@@ -340,7 +347,7 @@ def remove(key: str) -> None:
     shutil.rmtree(d.with_name(d.name + ".new"), ignore_errors=True)
     shutil.rmtree(d.with_name(d.name + ".bak"), ignore_errors=True)
     if d.exists():
-        raise OSError(f"couldn't delete {d.name}: it may be in use")
+        raise told(OSError, lambda: _("couldn't delete {name}: it may be in use", name=d.name))
     if key.startswith(KOKORO) and not _kokoro_voices():
         model = model_dir()
         shutil.rmtree(model, ignore_errors=True)

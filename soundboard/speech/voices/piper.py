@@ -30,7 +30,9 @@ import numpy as np
 import soundfile as sf
 
 from soundboard.core.runtime import quitclock
-from soundboard.speech.voices.tts import TTS_RATE, LineError, _pump, _remove
+from soundboard.i18n import _
+from soundboard.speech.voices.tts import (TTS_RATE, LineError, _pump, _remove, cant_read,
+                                          no_answer, told)
 
 log = logging.getLogger(__name__)
 
@@ -80,6 +82,11 @@ def can_read_kokoro(module) -> bool:
         return False
 
 
+def too_old() -> str:
+    return _("the language voices need the newest AI voices: press Update AI voices under "
+             "More options on the AI voices tab")
+
+
 def reader_command() -> tuple[list[str], Path] | None:
     """The AI voices add-on's reader (argv, its folder), or None when that add-on
     isn't installed. Raises RuntimeError for one from before the reader came."""
@@ -89,8 +96,7 @@ def reader_command() -> tuple[list[str], Path] | None:
     if m is None or not m.installed:
         return None
     if not can_read(m):
-        raise LineError("the language voices need the newest AI voices: press Update AI "
-                        "voices under More options on the AI voices tab", "too-old")
+        raise told(LineError, too_old, "too-old")
     return m.resolved_command()[:1] + [str(m.path / "reader.py")], m.path
 
 
@@ -144,11 +150,12 @@ class PiperReader:
         if self._proc is not None and self._proc.poll() is None:
             return
         if _away:
-            raise LineError("AI voices is being updated: try again when it's done", "updating")
+            raise told(LineError, lambda: _("AI voices is being updated: try again when it's "
+                                            "done"), "updating")
         found = self._command()
         if found is None:
-            raise LineError("the language voices need AI voices: install AI voices on "
-                            "the AI voices tab", "not-installed")
+            raise told(LineError, lambda: _("the language voices need AI voices: install AI "
+                                            "voices on the AI voices tab"), "not-installed")
         argv, cwd = found
         env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
         self._proc = subprocess.Popen(
@@ -162,7 +169,11 @@ class PiperReader:
         ans = self._answer(START_TIMEOUT_S)
         if not ans.get("ready"):
             self._end()
-            raise LineError(ans.get("error") or "the language voices didn't start", "no-start")
+            why = str(ans.get("error") or "")
+            # (reader.py's words for an environment without Piper)
+            raise told(LineError, too_old if why.startswith("the language voices aren't")
+                       else lambda: _("the language voices didn't start"), "no-start",
+                       english=why)
         log.info("language voice reader ready")
         self._used = time.monotonic()
         if self._idle is None:
@@ -176,11 +187,12 @@ class PiperReader:
         except queue.Empty:
             log.warning("the language voice reader didn't answer in %.0f s", timeout)
             self._end(kill=True)
-            raise _Gone("the language voice stopped answering. It restarts on its "
-                        "own; try again.", "no-answer") from None
+            raise told(_Gone, no_answer, "no-answer",
+                       english="the language voice stopped answering. It restarts on its "
+                               "own; try again.") from None
         if line is None:
             self._end(kill=True)
-            raise _Gone(STOPPED, "stopped")
+            raise told(_Gone, no_answer, "stopped", english=STOPPED)
         try:
             ans = json.loads(line)
         except ValueError:
@@ -194,13 +206,13 @@ class PiperReader:
         # the app closing), so the reader can be gone or going by now
         p = self._proc
         if p is None or p.stdin is None:
-            raise _Gone(STOPPED, "stopped")
+            raise told(_Gone, no_answer, "stopped", english=STOPPED)
         try:
             p.stdin.write(line + "\n")
             p.stdin.flush()
         except (OSError, ValueError):   # its pipe closed under us
             self._end(kill=True)
-            raise _Gone(STOPPED, "stopped") from None
+            raise told(_Gone, no_answer, "stopped", english=STOPPED) from None
         return self._answer(LINE_TIMEOUT_S)
 
     def synth(self, text: str, model: Path, rate: int = 0) -> tuple[np.ndarray, int]:
@@ -225,8 +237,8 @@ class PiperReader:
                     ans = self._ask(ask)
                 self._used = time.monotonic()
             if not ans.get("ok"):
-                raise LineError(ans.get("error") or "the language voice couldn't read it",
-                                "voice-error")
+                raise told(LineError, cant_read, "voice-error", english=str(
+                    ans.get("error") or "the language voice couldn't read it"))
             data, sr = sf.read(path, dtype="float32", always_2d=False)
             return level(np.ascontiguousarray(data, np.float32)), int(sr)
         finally:

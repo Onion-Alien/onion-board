@@ -28,12 +28,13 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from soundboard.core.runtime import quitclock
+from soundboard.i18n import _
 from soundboard.sounds import library
 from soundboard.online.network import net
 from soundboard.addons.modules import ModuleInfo, runtime_step
 from soundboard.speech.voices.customvoices import VoiceSet
 from soundboard.speech.realtime.service import ServiceHost
-from soundboard.speech.voices.tts import Speaker
+from soundboard.speech.voices.tts import Speaker, told
 from engine.dsp import voicefx
 from engine.dsp.voicefx import VoiceChain
 from engine.dsp.voicefx.linehelper import LineHelper
@@ -170,7 +171,7 @@ class SpeechController:
         the UI thread. Raises when the voice can't say it."""
         mono, rate = self.tts.synth(text, self.speaker.voice, self.speaker.rate)
         if not len(mono):
-            raise RuntimeError("this voice can't read that text")
+            raise told(RuntimeError, lambda: _("this voice can't read that text"))
         mono = self._effects(mono, rate)
         from engine.playback.engine import resample
         mono = resample(np.asarray(mono, np.float32), rate, library.SR)
@@ -210,7 +211,8 @@ class SpeechController:
         # "overlap": the Speaker already spaces lines out; this never cuts one short
         if self.engine.play(TTS_SID, stereo, self.gain, mode="overlap", src_rate=rate) is None:
             # nothing open to play it on: say so rather than "speak" to nobody
-            raise RuntimeError(NO_OUTPUT)
+            raise told(RuntimeError, lambda: _("No audio device is open, pick one in Setup."),
+                       english=NO_OUTPUT)
 
     # ------------------------------------------------------------ live voice
     @property
