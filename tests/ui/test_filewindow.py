@@ -26,6 +26,7 @@ class Windows:
         self.answer = threading.Event()
         self.asked, self.sent, self.counted, self.untied = [], [], [], []
         self.shown, self.hung = [], False
+        self.replaced = self.other_in_front = False
         self.error: Exception | None = None
         self.picked = ["C:/sounds/a.mp3"]
         self.user32 = types.SimpleNamespace(
@@ -35,8 +36,10 @@ class Windows:
             EnableWindow=lambda hwnd, on: self.sent.append(("on", hwnd, on)))
         self.k32 = types.SimpleNamespace(GetDriveTypeW=lambda root: 3)
 
-    def ask(self, *a):
+    def ask(self, *a, replaced=lambda: None):
         self.asked.append((threading.get_ident(), *a))
+        if self.replaced:
+            replaced()
         if self.error:
             raise self.error
         self.answer.wait(20)
@@ -51,6 +54,8 @@ def win(qapp, monkeypatch):
     monkeypatch.setattr(filewindow, "_threaded", lambda: True)
     monkeypatch.setattr(filewindow, "_user32_k32", lambda: [w.user32, w.k32])
     monkeypatch.setattr(filewindow, "_windows", lambda tid: list(w.shown))
+    monkeypatch.setattr(filewindow, "_another_in_front", lambda: w.other_in_front,
+                        raising=False)
     monkeypatch.setattr(filewindow, "_stuck", [])
     monkeypatch.setattr(filewindow, "LOOK_MS", 20)
     monkeypatch.setattr(filedialog, "ask", w.ask)
@@ -123,8 +128,8 @@ def test_one_that_never_shows_is_left_for_the_apps_own(qapp, win, monkeypatch, t
     assert filewindow.open_file(None, "Add", str(tmp_path), "Sounds (*.mp3)") == \
         str(f).replace("\\", "/")
     assert time.monotonic() - began < 5 and len(seen) == 1
-    (what, how, *_where), = win.counted
-    assert (what, how) == ("file-window", "not-shown")
+    (what, how, *_where, whose), = win.counted
+    assert (what, how, whose) == ("file-window", "not-shown", "windows-own")
     # while that one is still stuck, the next opens the app's own at once
     keep = own_window(qapp, lambda d: d.reject(), seen)
     assert filewindow.pick_folder(None, "Folder", str(tmp_path)) == ""
@@ -135,6 +140,59 @@ def test_one_that_never_shows_is_left_for_the_apps_own(qapp, win, monkeypatch, t
     assert filewindow.open_file(None, "Add") == "C:/sounds/a.mp3"
     assert len(win.asked) == 2
     del keep
+
+
+def test_another_programs_file_window_is_waited_for(qapp, win, monkeypatch):
+    """A file manager's own, in the place of Windows': none of its windows are ours to see."""
+    monkeypatch.setattr(filewindow, "UNSHOWN_S", 0.2)
+    win.replaced = win.other_in_front = True
+    QTimer.singleShot(900, win.answer.set)
+    seen = []
+    keep = own_window(qapp, lambda d: d.reject(), seen)
+    assert filewindow.open_file(None, "Add") == "C:/sounds/a.mp3"
+    assert not seen and not win.counted
+    del keep
+
+
+@pytest.mark.parametrize("replaced,in_front", [(True, False), (False, True)])
+def test_another_programs_that_never_comes_is_given_up_on(qapp, win, monkeypatch, replaced,
+                                                          in_front):
+    """...and Windows' own that never shows is too, whatever else is in front."""
+    monkeypatch.setattr(filewindow, "UNSHOWN_S", 0.2)
+    win.replaced, win.other_in_front = replaced, in_front
+    keep = own_window(qapp, lambda d: d.reject())
+    assert filewindow.open_file(None, "Add") == ""
+    (_what, how, *_where, whose), = win.counted
+    assert (how, whose) == ("not-shown", "replaced" if replaced else "windows-own")
+    del keep
+
+
+def test_whose_file_window_it_is():
+    """Told from the file its code is in. (Made, never opened.)"""
+    import ctypes
+    from soundboard.win import filedialog as fd
+    got = []
+
+    def job():
+        ole = ctypes.WinDLL("ole32")
+        ole.CoCreateInstance.argtypes = (*(ctypes.c_void_p,) * 2, ctypes.c_ulong,
+                                         *(ctypes.c_void_p,) * 2)
+        ole.CoInitializeEx(None, fd.STA)
+        try:
+            ptr = ctypes.c_void_p()
+            if ole.CoCreateInstance(ctypes.byref(fd.CLSID_OPEN), None, fd.CLSCTX_ALL,
+                                    ctypes.byref(fd.IID_OPEN), ctypes.byref(ptr)) >= 0:
+                with fd.Com(ptr.value) as dlg:
+                    got.append(fd._is_windows(dlg))
+        finally:
+            ole.CoUninitialize()
+    t = threading.Thread(target=job)
+    t.start()
+    t.join(20)
+    calls = (ctypes.c_void_p * 3)()   # an object whose code isn't in that file
+    thing = ctypes.c_void_p(ctypes.addressof(calls))
+    other = types.SimpleNamespace(ptr=ctypes.addressof(thing))
+    assert got == [True] and not fd._is_windows(other)
 
 
 def test_one_that_stops_answering_lets_go_of_the_app(qapp, win, monkeypatch):

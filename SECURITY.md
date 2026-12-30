@@ -782,7 +782,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   Windows' own open, save or folder window that got stuck (`file-window`), how
   (`not-shown`, `silent`, `closing`, with `-back` when it answered again), and the Windows
   function and the program file it was stuck in (`NtWaitForSingleObject`, `shell32.dll`),
-  never the folder or the files in it. For a MIDI device a hotkey uses that Windows won't
+  and whether it was Windows' own or another program's in its place (`windows-own`,
+  `replaced`, never which program), never the folder or the files in it. For a MIDI device a hotkey uses that Windows won't
   open (`midi-open`), Windows' reason as one word (`error`, `bad-device`, `not-enabled`,
   `invalid-handle`, `no-driver`, `no-memory`, `not-supported`, `bad-number`, `invalid-flag`,
   `invalid-param`, `not-ready`, `other`, or `no-helper`: the MIDI helper didn't start), never
