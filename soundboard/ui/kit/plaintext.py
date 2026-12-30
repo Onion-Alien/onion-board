@@ -10,12 +10,21 @@ from __future__ import annotations
 
 import html
 
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPainter
+
 
 def isolated(text: str) -> str:
     """Text in another script kept apart from the words around it, and read its own way:
     in a right-to-left line "Boo!" came out as "!Boo", and an Arabic name turned a whole
     left-to-right line around."""
     return f"\u2068{text}\u2069"
+
+
+def painted(p: QPainter, text: str) -> str:
+    """`text`, a name, as painter `p` should write it: read its own way in a right-to-left
+    app, `text` itself in any other."""
+    return isolated(text) if p.layoutDirection() == Qt.LayoutDirection.RightToLeft else text
 
 
 def plain_tip(text: str) -> str:

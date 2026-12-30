@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QToolTip, QWidget
 
 from soundboard.i18n import _
+from soundboard.ui.kit.plaintext import painted
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 
@@ -174,13 +175,13 @@ class ClipRowDelegate(QStyledItemDelegate):
         fm = QFontMetrics(name_font)
         name = index.data(Qt.ItemDataRole.DisplayRole) or ""
         align = Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-        p.drawText(L.name, align, fm.elidedText(name, Qt.TextElideMode.ElideRight,
-                                                L.name.width()))
+        p.drawText(L.name, align, painted(p, fm.elidedText(
+            name, Qt.TextElideMode.ElideRight, L.name.width())))
         small = QFont(option.font)
         small.setPointSizeF(max(7.5, option.font.pointSizeF() * 0.85))
         p.setFont(small)
         p.setPen(QColor(T["muted"]))
-        sub = " · ".join(x for x in ((c.src if c else ""), (when_text(c.made) if c else "")) if x)
+        sub = " · ".join(painted(p, x) for x in ((c.src, when_text(c.made)) if c else ()) if x)
         p.drawText(L.sub, align, QFontMetrics(small).elidedText(
             sub, Qt.TextElideMode.ElideRight, L.sub.width()))
         # the waveform: the played part in the accent
@@ -223,8 +224,9 @@ class ClipRowDelegate(QStyledItemDelegate):
         f.setBold(True)
         p.setFont(f)
         p.setPen(QColor(theme.T["muted"]))
+        name, bracket, count = (index.data(Qt.ItemDataRole.DisplayRole) or "").rpartition(" (")
         p.drawText(text, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                   index.data(Qt.ItemDataRole.DisplayRole) or "")
+                   (painted(p, name) if name else "") + bracket + count)
 
     def _paint_wave(self, p: QPainter, rect: QRect, peaks: list[float], played: float):
         T = theme.T

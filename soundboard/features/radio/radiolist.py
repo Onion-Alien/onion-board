@@ -27,6 +27,7 @@ from soundboard.features.radio.radio import Station
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.panels.panel import Flow as _Flow
 from soundboard.ui.kit.panels.panel import EmptyList, RoundedFrame
+from soundboard.ui.kit.plaintext import painted
 from soundboard.ui.kit.appearance.restyled import on_restyle
 from soundboard.ui.kit.layout.steps import finish
 from soundboard.ui.kit.layout.steadyscroll import sided
@@ -249,13 +250,13 @@ class _StationDelegate(QStyledItemDelegate):
         p.setPen(QColor(t["accent_hi"] if playing else t["text_hi"]))
         name = name_fm.elidedText(s.name, Qt.TextElideMode.ElideRight, width)
         p.drawText(QRect(left, card.top() + 7, width, 21), Qt.AlignmentFlag.AlignLeft
-                   | Qt.AlignmentFlag.AlignVCenter, name)
+                   | Qt.AlignmentFlag.AlignVCenter, painted(p, name))
         p.setFont(sub_f)
         p.setPen(QColor(t["muted"]))
         sub = " · ".join(b for b in (_country(s), ", ".join(s.tags[:3])) if b)
         sub = sub_fm.elidedText(sub, Qt.TextElideMode.ElideRight, width)
         p.drawText(QRect(left, card.top() + 27, width, 18), Qt.AlignmentFlag.AlignLeft
-                   | Qt.AlignmentFlag.AlignVCenter, sub)
+                   | Qt.AlignmentFlag.AlignVCenter, painted(p, sub))
         p.restore()
 
     def editorEvent(self, ev, model, opt, idx):
