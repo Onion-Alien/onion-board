@@ -6420,5 +6420,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>ปุ่มบน Ulanzi</b> ไฟล์ปลั๊กอินเดียวกันนี้ใช้ได้ใน <a href='{url}'>Taurilanzi</a> แอปฟรีสำหรับ Ulanzi D200 และ D200X (เราไม่ได้เป็นผู้สร้าง) ในแอปนั้นให้คลิก <b>Install plugin → Install by hand → Install from a file</b> แล้วเลือกไฟล์ จากนั้นคลิกปุ่มว่างแล้วเลือก <b>Onion Board → Play sound</b> ส่วน Ulanzi Studio แอปของ Ulanzi เองเปิดไฟล์นี้ไม่ได้",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "มี Ulanzi อยู่ใช่ไหม ไฟล์เดียวกันนี้ใช้ได้ในแอปฟรี <a href='{url}'>Taurilanzi</a> ในแอปนั้นให้คลิก <b>Install plugin → Install by hand → Install from a file</b>",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "ตอนนี้ {name} มีผู้ใช้มาก ลองใหม่ในอีกไม่กี่นาที หรือเลือกบริการ AI อื่นด้านบน",
-  "{name} is busy. Still trying…": "{name} กำลังมีผู้ใช้มาก ยังลองอยู่…"
+  "{name} is busy. Still trying…": "{name} กำลังมีผู้ใช้มาก ยังลองอยู่…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "คัดลอกไม่ได้: โปรแกรมอื่นกำลังใช้คลิปบอร์ดอยู่ ลองใหม่อีกสักครู่",
+  "✗ Couldn't copy": "✗ คัดลอกไม่ได้"
 }

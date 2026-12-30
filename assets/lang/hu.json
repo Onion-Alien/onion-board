@@ -6538,5 +6538,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Egy gomb az Ulanzin.</b> Ugyanez a bővítményfájl működik a <a href='{url}'>Taurilanzi</a> alkalmazásban is, amely ingyenes az Ulanzi D200-hoz és D200X-hez (nem mi készítjük). Ott kattints ide: <b>Install plugin → Install by hand → Install from a file</b>, és válaszd ki a fájlt. Aztán kattints egy üres gombra, és válaszd ezt: <b>Onion Board → Play sound</b>. Az Ulanzi saját alkalmazása, az Ulanzi Studio nem tudja megnyitni.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Ulanzi van nálad? Ugyanez a fájl működik az ingyenes <a href='{url}'>Taurilanzi</a> alkalmazásban is. Ott kattints ide: <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "A(z) {name} most túlterhelt. Próbáld újra pár perc múlva, vagy válassz fent egy másik MI-szolgáltatást.",
-  "{name} is busy. Still trying…": "A(z) {name} túlterhelt. Még próbálkozunk…"
+  "{name} is busy. Still trying…": "A(z) {name} túlterhelt. Még próbálkozunk…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nem sikerült másolni: egy másik program használja a vágólapot. Próbáld újra egy pillanat múlva.",
+  "✗ Couldn't copy": "✗ Nem sikerült másolni"
 }

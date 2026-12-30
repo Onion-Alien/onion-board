@@ -6656,5 +6656,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Klawisz na Ulanzi.</b> Ten sam plik wtyczki działa w <a href='{url}'>Taurilanzi</a>, darmowej aplikacji do Ulanzi D200 i D200X (nie jest nasza). Kliknij tam <b>Install plugin → Install by hand → Install from a file</b> i wybierz plik. Potem kliknij pusty klawisz i wybierz <b>Onion Board → Play sound</b>. Własna aplikacja Ulanzi, Ulanzi Studio, nie potrafi go otworzyć.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Masz Ulanzi? Ten sam plik działa w darmowej aplikacji <a href='{url}'>Taurilanzi</a>. Kliknij tam <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "Usługa {name} jest teraz przeciążona. Spróbuj ponownie za kilka minut albo wybierz wyżej inną usługę AI.",
-  "{name} is busy. Still trying…": "Usługa {name} jest przeciążona. Wciąż próbujemy…"
+  "{name} is busy. Still trying…": "Usługa {name} jest przeciążona. Wciąż próbujemy…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nie udało się skopiować: inny program używa schowka. Spróbuj ponownie za chwilę.",
+  "✗ Couldn't copy": "✗ Nie udało się skopiować"
 }

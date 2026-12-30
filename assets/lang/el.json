@@ -6538,5 +6538,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Ένα πλήκτρο σε Ulanzi.</b> Το ίδιο αρχείο του πρόσθετου δουλεύει στο <a href='{url}'>Taurilanzi</a>, μια δωρεάν εφαρμογή για τα Ulanzi D200 και D200X (δεν είναι δική μας). Εκεί, κάνε κλικ στο <b>Install plugin → Install by hand → Install from a file</b> και διάλεξε το αρχείο. Μετά κάνε κλικ σε ένα άδειο πλήκτρο και διάλεξε <b>Onion Board → Play sound</b>. Η εφαρμογή της ίδιας της Ulanzi, το Ulanzi Studio, δεν μπορεί να το ανοίξει.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Έχεις Ulanzi; Το ίδιο αρχείο δουλεύει στη δωρεάν εφαρμογή <a href='{url}'>Taurilanzi</a>. Εκεί, κάνε κλικ στο <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "Το {name} είναι απασχολημένο αυτή τη στιγμή. Δοκίμασε ξανά σε λίγα λεπτά ή διάλεξε άλλη υπηρεσία AI παραπάνω.",
-  "{name} is busy. Still trying…": "Το {name} είναι απασχολημένο. Συνεχίζουμε να προσπαθούμε…"
+  "{name} is busy. Still trying…": "Το {name} είναι απασχολημένο. Συνεχίζουμε να προσπαθούμε…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Δεν έγινε αντιγραφή: ένα άλλο πρόγραμμα χρησιμοποιεί το πρόχειρο. Δοκίμασε ξανά σε λίγο.",
+  "✗ Couldn't copy": "✗ Δεν έγινε αντιγραφή"
 }

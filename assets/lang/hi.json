@@ -6538,5 +6538,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Ulanzi डेक की एक कुंजी।</b> यही प्लगइन फ़ाइल <a href='{url}'>Taurilanzi</a> में भी चलती है, जो Ulanzi D200 और D200X के लिए एक मुफ़्त ऐप है (इसे हमने नहीं बनाया)। वहाँ <b>Install plugin → Install by hand → Install from a file</b> पर क्लिक करें और फ़ाइल चुनें। फिर किसी खाली कुंजी पर क्लिक करें और <b>Onion Board → Play sound</b> चुनें। Ulanzi का अपना ऐप, Ulanzi Studio, इसे नहीं खोल सकता।",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "आपके पास Ulanzi है? यही फ़ाइल मुफ़्त ऐप <a href='{url}'>Taurilanzi</a> में भी चलती है। वहाँ <b>Install plugin → Install by hand → Install from a file</b> पर क्लिक करें।",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} अभी व्यस्त है। कुछ मिनट बाद फिर कोशिश करें, या ऊपर कोई दूसरी AI सेवा चुनें।",
-  "{name} is busy. Still trying…": "{name} अभी व्यस्त है। कोशिश जारी है…"
+  "{name} is busy. Still trying…": "{name} अभी व्यस्त है। कोशिश जारी है…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "कॉपी नहीं हो सका: कोई दूसरा प्रोग्राम क्लिपबोर्ड उपयोग कर रहा है। थोड़ी देर में फिर कोशिश करें।",
+  "✗ Couldn't copy": "✗ कॉपी नहीं हो सका"
 }

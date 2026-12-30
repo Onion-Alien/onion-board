@@ -15,7 +15,7 @@ from soundboard.core.community import achievements
 from soundboard.core import langnames
 from soundboard.core.reports import usage
 from soundboard.speech.voices import customvoices, tts
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.features.voice.speech import saybig, sayhistory
 from soundboard.ui.kit.widgets import widget_at
 from soundboard.core.diagnostics import errors
@@ -154,7 +154,7 @@ class SpeechSay(_Panel):
         self.ed.setFocus()
 
     def _copy_line(self, text: str):
-        QGuiApplication.clipboard().setText(text)
+        copying.copy_text(text, self)
 
     def _clear_history(self):
         self.history.clear()

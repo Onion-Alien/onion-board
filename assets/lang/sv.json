@@ -6538,5 +6538,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>En knapp på en Ulanzi.</b> Samma pluginfil fungerar i <a href='{url}'>Taurilanzi</a>, en gratisapp för Ulanzi D200 och D200X (inte gjord av oss). Klicka på <b>Install plugin → Install by hand → Install from a file</b> där och välj filen. Klicka sedan på en tom knapp och välj <b>Onion Board → Play sound</b>. Ulanzis egen app, Ulanzi Studio, kan inte öppna den.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Har du en Ulanzi? Samma fil fungerar i gratisappen <a href='{url}'>Taurilanzi</a>. Klicka på <b>Install plugin → Install by hand → Install from a file</b> där.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} är överbelastad just nu. Försök igen om några minuter eller välj en annan AI-tjänst ovanför.",
-  "{name} is busy. Still trying…": "{name} är överbelastad. Försöker fortfarande…"
+  "{name} is busy. Still trying…": "{name} är överbelastad. Försöker fortfarande…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Kunde inte kopiera: ett annat program använder urklipp. Försök igen om en stund.",
+  "✗ Couldn't copy": "✗ Kunde inte kopiera"
 }

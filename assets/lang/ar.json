@@ -7010,5 +7010,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>زر على جهاز Ulanzi.</b> ملف الإضافة نفسه يعمل في <a href='{url}'>Taurilanzi</a>، وهو تطبيق مجاني لجهازي Ulanzi D200 وD200X (ليس من صنعنا). هناك، انقر على <b>Install plugin → Install by hand → Install from a file</b> واختر الملف. ثم انقر على زر فارغ واختر <b>Onion Board → Play sound</b>. تطبيق Ulanzi نفسه، Ulanzi Studio، لا يستطيع فتحه.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "لديك جهاز Ulanzi؟ الملف نفسه يعمل في التطبيق المجاني <a href='{url}'>Taurilanzi</a>. هناك، انقر على <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} مشغول الآن. حاول مرة أخرى بعد بضع دقائق، أو اختر خدمة ذكاء اصطناعي أخرى أعلاه.",
-  "{name} is busy. Still trying…": "{name} مشغول. ما زلنا نحاول…"
+  "{name} is busy. Still trying…": "{name} مشغول. ما زلنا نحاول…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "تعذّر النسخ: برنامج آخر يستخدم الحافظة. حاول مرة أخرى بعد لحظة.",
+  "✗ Couldn't copy": "✗ تعذّر النسخ"
 }

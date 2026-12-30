@@ -6656,5 +6656,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Klávesa na Ulanzi.</b> Stejný soubor pluginu funguje v aplikaci <a href='{url}'>Taurilanzi</a>, která je zdarma pro Ulanzi D200 a D200X (není od nás). Klikni v ní na <b>Install plugin → Install by hand → Install from a file</b> a vyber soubor. Pak klikni na prázdnou klávesu a zvol <b>Onion Board → Play sound</b>. Vlastní aplikace Ulanzi, Ulanzi Studio, ho otevřít neumí.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Máš Ulanzi? Stejný soubor funguje v bezplatné aplikaci <a href='{url}'>Taurilanzi</a>. Klikni v ní na <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "Služba {name} je teď přetížená. Zkus to znovu za pár minut, nebo nahoře vyber jinou AI službu.",
-  "{name} is busy. Still trying…": "Služba {name} je přetížená. Pořád to zkoušíme…"
+  "{name} is busy. Still trying…": "Služba {name} je přetížená. Pořád to zkoušíme…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Nepodařilo se zkopírovat: schránku používá jiný program. Zkus to za chvilku znovu.",
+  "✗ Couldn't copy": "✗ Nepodařilo se zkopírovat"
 }

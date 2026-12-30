@@ -6538,5 +6538,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Una tecla de un Ulanzi.</b> El mismo archivo del plugin funciona en <a href='{url}'>Taurilanzi</a>, una aplicación gratuita para los Ulanzi D200 y D200X (no la hacemos nosotros). Ahí, haz clic en <b>Instalar plugin → Instalar a mano → Instalar desde un archivo</b> y elige el archivo. Luego haz clic en una tecla vacía y elige <b>Onion Board → Reproducir sonido</b>. La aplicación de la propia Ulanzi, Ulanzi Studio, no puede abrirlo.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "¿Tienes un Ulanzi? El mismo archivo funciona en la aplicación gratuita <a href='{url}'>Taurilanzi</a>. Ahí, haz clic en <b>Instalar plugin → Instalar a mano → Instalar desde un archivo</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} está saturado en este momento. Vuelve a intentarlo en unos minutos o elige otro servicio de IA arriba.",
-  "{name} is busy. Still trying…": "{name} está saturado. Seguimos intentando…"
+  "{name} is busy. Still trying…": "{name} está saturado. Seguimos intentando…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "No se pudo copiar: otro programa está usando el portapapeles. Vuelve a intentarlo en un momento.",
+  "✗ Couldn't copy": "✗ No se pudo copiar"
 }

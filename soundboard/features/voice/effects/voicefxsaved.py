@@ -8,7 +8,7 @@ import logging
 import uuid
 from typing import TYPE_CHECKING
 
-from PySide6.QtGui import QGuiApplication, QIcon, QPixmap
+from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QMenu, QWidget
 
 from engine.dsp import voicefx
@@ -16,7 +16,7 @@ from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.voices import savedvoices
 from soundboard.online.network import net
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.ui.kit.visuals import art
@@ -213,13 +213,16 @@ class VoiceFxSaved(_Base):
         if effects is None:
             return ""
         code = savedvoices.share_code(name, effects)
-        QGuiApplication.clipboard().setText(code)
-        usage.used("voice-code-shared")
-        if self.dlg.isVisible() and name == self._preset:
-            busy.flash(self.btn_share, _("✓ Copied"))
-        else:
-            self.undo_bar.finish()
-            self._note(_("Copied “{name}” as a share code", name=name))
+        on_share = self.dlg.isVisible() and name == self._preset
+
+        def done():
+            usage.used("voice-code-shared")
+            if on_share:
+                busy.flash(self.btn_share, _("✓ Copied"))
+            else:
+                self.undo_bar.finish()
+                self._note(_("Copied “{name}” as a share code", name=name))
+        copying.copy_text(code, self._parent(), done, btn=self.btn_share if on_share else None)
         return code
 
     def _note(self, text: str):

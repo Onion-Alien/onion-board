@@ -6,14 +6,16 @@ and asks the user to send it to the developer: *Copy report*, *Report on GitHub*
 for them) and *Open folder* for the saved report and the log."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import quote
 
 from PySide6.QtCore import Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QFont, QGuiApplication
+from PySide6.QtGui import QDesktopServices, QFont
 from PySide6.QtWidgets import QDialog, QPlainTextEdit
 import shiboken6
 
+from soundboard.ui.kit import copying
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.core.upkeep.updates import REPO
@@ -110,11 +112,16 @@ class CrashDialog(ModalDialog):
         return text
 
     def copy(self):
-        QGuiApplication.clipboard().setText(self.report_text())
-        self._say(_("Report copied: paste it into your message (Ctrl+V)."))
+        self._copy(lambda: self._say(_("Report copied: paste it into your message (Ctrl+V).")))
+
+    def _copy(self, done: Callable[[], object]):
+        copying.copy_text(self.report_text(), self, done,
+                          failed=lambda: self._say(copying.why_not()))
 
     def open_issue(self):
-        self.copy()
+        self._copy(self._open_issue)
+
+    def _open_issue(self):
         if QDesktopServices.openUrl(QUrl(issue_url(self.rep.title))):
             self._say(_("Report copied. Paste it into the issue that just opened in "
                         "your browser (Ctrl+V)."))

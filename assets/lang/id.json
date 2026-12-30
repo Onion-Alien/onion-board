@@ -6420,5 +6420,7 @@
   "<b>An Ulanzi deck key.</b> The same plugin file works in <a href='{url}'>Taurilanzi</a>, a free app for the Ulanzi D200 and D200X (not made by us). There, click <b>Install plugin → Install by hand → Install from a file</b> and pick the file. Then click an empty key and choose <b>Onion Board → Play sound</b>. Ulanzi's own app, Ulanzi Studio, can't open it.": "<b>Tombol di Ulanzi.</b> File plugin yang sama jalan di <a href='{url}'>Taurilanzi</a>, aplikasi gratis untuk Ulanzi D200 dan D200X (bukan buatan kami). Di sana, klik <b>Install plugin → Install by hand → Install from a file</b> lalu pilih filenya. Setelah itu klik tombol kosong dan pilih <b>Onion Board → Play sound</b>. Aplikasi milik Ulanzi sendiri, Ulanzi Studio, tidak bisa membukanya.",
   "Got an Ulanzi deck? The same file works in the free app <a href='{url}'>Taurilanzi</a>. There, click <b>Install plugin → Install by hand → Install from a file</b>.": "Punya Ulanzi? File yang sama jalan di aplikasi gratis <a href='{url}'>Taurilanzi</a>. Di sana, klik <b>Install plugin → Install by hand → Install from a file</b>.",
   "{name} is busy right now. Try again in a few minutes, or pick another AI service above.": "{name} sedang sibuk. Coba lagi beberapa menit lagi, atau pilih layanan AI lain di atas.",
-  "{name} is busy. Still trying…": "{name} sedang sibuk. Masih mencoba…"
+  "{name} is busy. Still trying…": "{name} sedang sibuk. Masih mencoba…",
+  "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Gagal menyalin: program lain sedang memakai papan klip. Coba lagi sebentar lagi.",
+  "✗ Couldn't copy": "✗ Gagal menyalin"
 }

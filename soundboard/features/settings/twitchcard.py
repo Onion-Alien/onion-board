@@ -9,7 +9,7 @@ import html
 
 from PySide6.QtCore import QEvent, QObject, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QApplication, QGridLayout, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel,
                                QPushButton, QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
 
@@ -17,7 +17,7 @@ from soundboard.control.api import streamapi, twitchlink
 from soundboard.core.reports import usage
 from soundboard.i18n import _
 from soundboard.online.services import twitch
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.controls.wrapbutton import WrapCheck
@@ -185,12 +185,8 @@ class TwitchCard(QObject):
 
     def _copy_prompt(self, btn):
         from soundboard.features.settings.twitchguide import copy_twitch_prompt
-        copy_twitch_prompt(self.mw)
+        copy_twitch_prompt(self.mw, self.page.dlg, btn)
         usage.used("twitch-prompt-copied")
-        busy.flash(btn, _("✓ Copied"))
-        busy.toast(self.page.dlg, html.escape(_(
-            "Copied. Paste it into ChatGPT, Claude or any AI chat and say what you want "
-            "your stream to do.")), "ok")
 
     # ------------------------------------------------------------------ rows
 
@@ -332,8 +328,8 @@ class TwitchCard(QObject):
             QDesktopServices.openUrl(QUrl(self._url))
 
     def _copy(self):
-        QApplication.clipboard().setText(self.code.text())
-        busy.flash(self.btn_copy, _("✓ Copied"))
+        copying.copy_text(self.code.text(), self.btn_copy,
+                          lambda: busy.flash(self.btn_copy, _("✓ Copied")), btn=self.btn_copy)
 
     def _cancel(self):
         self.link.cancel_login()

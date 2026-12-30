@@ -9,7 +9,6 @@ import threading
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (QComboBox, QDialog, QGridLayout, QHBoxLayout, QLineEdit,
                                QPushButton, QVBoxLayout, QWidget)
 
@@ -21,7 +20,7 @@ from soundboard.features.store.storeshare import error_text
 from soundboard.i18n import _
 from soundboard.online.network import net
 from soundboard.online.services import store, storevoices as sv
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.dialogs.modalframe import ModalFrame
 from soundboard.ui.kit.layout import fit
@@ -230,10 +229,12 @@ class ShareLayoutDialog(QDialog):
     def copy_code(self) -> str:
         """The layout, under the name typed, as a share code on the clipboard."""
         code = share.share_code(self.name.text(), self.items[self.pick.currentIndex()][2])
-        QGuiApplication.clipboard().setText(code)
-        log.info("overlay layout copied as a code")
-        usage.used("overlay-code-shared")
-        busy.flash(self.btn_code, _("✓ Copied"))
+
+        def done():
+            log.info("overlay layout copied as a code")
+            usage.used("overlay-code-shared")
+            busy.flash(self.btn_code, _("✓ Copied"))
+        copying.copy_text(code, self, done, btn=self.btn_code)
         return code
 
     def send(self):

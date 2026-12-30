@@ -14,7 +14,7 @@ from engine.mic import directmic
 from soundboard.features.setup import discordcfg
 from engine.playback import engine as eng
 from soundboard.core.runtime.pollthread import PollThread
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.bun.alive.bunnywidget import BunnyWidget
 from soundboard.ui.kit.controls.choicetile import FoldPill
@@ -333,5 +333,5 @@ class DiscordStep(WizardStep):
         show_guide(which, self, self.win, self._vm)
 
     def copy_name(self):
-        QApplication.clipboard().setText(self._vm)
-        busy.flash(self.btn_copy, _("✓  Copied"))
+        copying.copy_text(self._vm, self.btn_copy,
+                          lambda: busy.flash(self.btn_copy, _("✓  Copied")), btn=self.btn_copy)

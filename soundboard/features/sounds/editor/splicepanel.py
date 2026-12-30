@@ -14,7 +14,7 @@ from pathlib import Path
 import soundfile as sf
 from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import (QApplication, QDialog, QHBoxLayout,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout,
                                QLabel, QLineEdit, QMenu, QPushButton,
                                QVBoxLayout, QWidget)
 from shiboken6 import isValid as qt_valid
@@ -25,7 +25,7 @@ from soundboard.core.reports import usage
 from soundboard.i18n import _, ngettext
 from soundboard.ui.kit.dialogs import modalframe
 from soundboard.sounds.library import load_original
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
@@ -285,10 +285,15 @@ class SpliceBar(QWidget):
         if not path:
             self.d._say(_("Couldn't copy it: {why}", why=err), 4000)
             return
-        data = QMimeData()
-        data.setUrls([QUrl.fromLocalFile(path)])
-        QApplication.clipboard().setMimeData(data)
-        self.d._say(_("✓ Copied: paste it into a chat or a folder"), 3000)
+
+        def make() -> QMimeData:
+            data = QMimeData()
+            data.setUrls([QUrl.fromLocalFile(path)])
+            return data
+        copying.copy_data(
+            make, self.d,
+            lambda: self.d._say(_("✓ Copied: paste it into a chat or a folder"), 3000),
+            failed=lambda: self.d._say(copying.why_not(), 4000))
 
     def ask_combine(self):
         """Combine splices: ask new pad or this one, then join them and save that way."""

@@ -7,16 +7,17 @@ them through whatever tools they use.
 from __future__ import annotations
 
 import html
+from collections.abc import Callable
 from urllib.parse import quote
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QApplication, QComboBox, QDialog, QHBoxLayout, QLabel,
+from PySide6.QtWidgets import (QComboBox, QDialog, QHBoxLayout, QLabel,
                                QPushButton)
 
 from soundboard.control.api import remote
 from soundboard.control.api.remoteprompt import STREAM_DECK_PLUGIN, TAURILANZI
 from soundboard.ui.kit.appearance import theme
-from soundboard.ui.kit import busy
+from soundboard.ui.kit import busy, copying
 from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.layout.steadyscroll import sided
 from soundboard.ui.kit.visuals import icons
@@ -33,17 +34,22 @@ def link(cfg, action: str, query: str = "") -> str:
             f"token={cfg.api_token}")
 
 
-def copy_prompt(mw, with_key: bool) -> str:
-    """Put the AI setup prompt on the clipboard; returns what to say about it."""
+def copy_prompt(mw, with_key: bool, btn: QPushButton, say: Callable[[str], object]) -> None:
+    """Put the AI setup prompt on the clipboard. `say(text)` gets what to say about it."""
     cfg = mw.cfg
     token = cfg.api_token if with_key and cfg.api_enabled else ""
     voices = remote.voice_names(mw) if mw.tabctl.tab_on("voice") else None
-    QApplication.clipboard().setText(remote.setup_prompt(cfg, cfg.api_port, token, voices))
     if token:
-        return _("Copied, with your key in it. Paste it into ChatGPT, Claude or any AI "
+        said = _("Copied, with your key in it. Paste it into ChatGPT, Claude or any AI "
                  "chat and say which tools you use.")
-    return _("Copied (without your key: the AI will tell you where it goes). Paste it into "
-             "ChatGPT, Claude or any AI chat and say which tools you use.")
+    else:
+        said = _("Copied (without your key: the AI will tell you where it goes). Paste it into "
+                 "ChatGPT, Claude or any AI chat and say which tools you use.")
+
+    def done():
+        say(said)
+        busy.flash(btn, _("✓ Copied"))
+    copying.copy_text(remote.setup_prompt(cfg, cfg.api_port, token, voices), btn, done, btn=btn)
 
 
 class StreamerGuide(QDialog):
@@ -180,8 +186,7 @@ class StreamerGuide(QDialog):
         icons.set_icon(ai, "copy")
         ai.setToolTip(_("A message for ChatGPT / Claude that explains Onion Board's links and "
                         "lists your sounds, so it can set up your tools with you"))
-        ai.clicked.connect(lambda: (self.state.setText(copy_prompt(mw, False)),
-                                    busy.flash(ai, _("✓  Copied"))))
+        ai.clicked.connect(lambda: copy_prompt(mw, False, ai, self.state.setText))
         actions(f, *more, ai)
         aligned(f, self.state)
         f.add_button(_("Done")).clicked.connect(self.accept)
@@ -212,7 +217,8 @@ class StreamerGuide(QDialog):
         self.refresh()
 
     def _copy(self, btn, action: str, query: str):
-        QApplication.clipboard().setText(link(self.mw.cfg, action, query))
-        busy.flash(btn, _("✓  Copied"))
-        busy.toast(self, html.escape(_("Copied. It holds your key: paste it only into your "
-                                       "own tools, never into chat.")), "ok")
+        def done():
+            busy.flash(btn, _("✓  Copied"))
+            busy.toast(self, html.escape(_("Copied. It holds your key: paste it only into your "
+                                           "own tools, never into chat.")), "ok")
+        copying.copy_text(link(self.mw.cfg, action, query), self, done, btn=btn)
