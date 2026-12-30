@@ -79,7 +79,8 @@ Watch (the Triggers tab) has the same ones, with the same words for shared thing
   A `{placeholder}` that holds a name (`i18n.NAMES`) gets marks around it there too, so the
   name is read its own way; `i18n.unmarked()` takes them out of text that's copied or logged.
   A text whose result is saved goes in `i18n.SAVED_NAMES`: it gets none.
-  Check painted widgets (bars, meters, icons) in Arabic: they don't flip by themselves.
+  Check painted widgets (bars, meters) in Arabic: they don't flip by themselves. Arrow
+  icons do (`icons.MIRRORED`); one drawn with `icons.pixmap` needs `icons.reading(name)`.
 - **Fonts**: the themes name one font (Segoe UI, Consolas, Tahoma, Comic Sans MS);
   Windows falls back for letters it hasn't got. `i18n.use_fonts()` points that
   fallback at the language's own font (`i18n.FONTS`: Microsoft YaHei UI / JhengHei UI,

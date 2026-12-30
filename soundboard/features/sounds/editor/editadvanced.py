@@ -269,12 +269,12 @@ class AdvancedView(QWidget):
         bar = self.bar = QHBoxLayout()
         bar.setSpacing(8)
         self.btn_undo = QPushButton(_("Undo"))
-        icons.set_icon(self.btn_undo, "back")
+        icons.set_icon(self.btn_undo, "undo_line")
         self.btn_undo.setToolTip(_("Undo ({keys})",
                                    keys=key_names(QKeySequence.StandardKey.Undo)))
         self.btn_undo.clicked.connect(d.undo)
         self.btn_redo = QPushButton(_("Redo"))
-        icons.set_icon(self.btn_redo, "forward")
+        icons.set_icon(self.btn_redo, "redo_line")
         self.btn_redo.setToolTip(_("Redo ({keys})",
                                    keys=key_names(QKeySequence.StandardKey.Redo)))
         self.btn_redo.clicked.connect(d.redo)

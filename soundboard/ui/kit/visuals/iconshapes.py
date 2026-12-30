@@ -1190,6 +1190,8 @@ SHAPES = {
     "clock": _clock, "person": _person, "lock": _lock, "lock_open": _lock_open,
     "live_off": _live_off,
     "back": _arrow("back"), "forward": _arrow("forward"),
+    # undo / redo drawn as the same arrows, but never mirrored (icons.MIRRORED)
+    "undo_line": _arrow("back"), "redo_line": _arrow("forward"),
     "panel_close": _panel("left", "left"), "panel_open": _panel("left", "right"),
     "panel_close_rtl": _panel("right", "right"), "panel_open_rtl": _panel("right", "left"),
     "nav_back": _nav_arrow("back"), "nav_next": _nav_arrow("forward"), "reload": _reload,

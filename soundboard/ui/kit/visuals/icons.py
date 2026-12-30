@@ -153,11 +153,26 @@ def resolve(c: str) -> str:
     return theme.T.get({"accent": "accent_text", "accent_hi": "accent_hi_text"}.get(c, c), c)
 
 
+# the icons that point the way reading goes ("back", "opens a page") -> the one shown in
+# Arabic. Not play, skip ("next") or undo ("undo_line"): those point the same way everywhere
+MIRRORED = {"back": "forward", "forward": "back", "nav_back": "nav_next",
+            "nav_next": "nav_back", "fold": "fold_back",
+            "panel_open": "panel_open_rtl", "panel_close": "panel_close_rtl"}
+
+
+def reading(name: str) -> str:
+    """Icon `name`, or the one pointing the other way when the app reads right to left.
+    icon() does this itself; only a caller of pixmap() has to ask."""
+    return MIRRORED.get(name, name) if QGuiApplication.isRightToLeft() else name
+
+
 def icon(name: str, color: str | None = None, checked_color: str | None = None,
          selected: str = "accent", pad: int = 0, rtl: bool = False) -> QIcon:
     """`color`/`checked_color` are theme token names (e.g. "text", "on_accent") or
     literal colours ("#ff4d4f"). `selected` colours the current tab / a highlighted
-    list item (accent, not Qt's washed-out tint)."""
+    list item (accent, not Qt's washed-out tint). An arrow points the way the app reads
+    (reading())."""
+    name = reading(name)
     normal = resolve(color or "text")
     on = resolve(checked_color or "on_accent")
     sel = resolve(selected)
