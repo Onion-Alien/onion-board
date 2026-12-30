@@ -74,9 +74,10 @@ def test_your_queue_plays_before_a_links_song_as_the_list_says(tab, monkeypatch)
     w = tab.mw
     b, c = sids(tab, 2)
     started = []
-    monkeypatch.setattr(w.playctl, "play", lambda s, now=False: (
+    monkeypatch.setattr(w.playctl, "play", lambda s, now=False, after=None: (
         started.append(w.meta(s).name), tab.on.update({s: (0.0, False)})))
-    monkeypatch.setattr(w.linkbar, "_start_playing", lambda d, g, title, url, solo=False: (
+    monkeypatch.setattr(w.linkbar, "_start_playing", lambda d, g, title, url, solo=False,
+                        after=None: (
         started.append(title), tab.on.update({LINK_ID: (0.0, False)})))
     w.linkbar._up_next = [("A song", None, 1.0, "u")]
     queue(tab, [b, c])

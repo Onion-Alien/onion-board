@@ -347,8 +347,8 @@ def test_sounds_only_toggle_leaves_the_mic_open(window, monkeypatch):
     assert window.engine.mic_enabled is True
 
 
-# (480 x 510: every tab on, Pocket and Autoplay too, is nine buttons on the rail)
-@pytest.mark.parametrize("size", [(480, 510), (800, 600)])
+# (480 x 540: every tab on, Pocket, Autoplay and Up next too, is ten buttons on the rail)
+@pytest.mark.parametrize("size", [(480, 540), (800, 600)])
 def test_window_shrinks_and_still_fits(window, size, qapp):
     """The less important controls give way and what's left fits (every tab counts:
     the tab widget's minimum is the largest page's)."""
@@ -653,10 +653,9 @@ def test_the_tabs_are_a_rail_down_the_left(window, qapp):
     assert rail.is_open() and window.cfg.sidebar_open   # open by default: names, not just icons
     rail.toggle.click()
     assert not rail.is_open() and rail.width() == main.sidebar.SHUT_W
-    b = rail.buttons[1]
+    b = next(b for b in rail.buttons if b.accessibleName() == "Radio")
     # shut, the icon is all there is: the hover tip gives its name and its Ctrl+number
-    assert b.text() == "" and b.toolTip().startswith("Radio  (Ctrl+") and \
-        b.accessibleName() == "Radio"
+    assert b.text() == "" and b.toolTip().startswith("Radio  (Ctrl+")
     assert not rail.buttons[0].icon().isNull()
     assert rail.buttons[0].isChecked() == (window.tabs.currentIndex() == 0)
     assert window.wordmark.isHidden()
@@ -667,7 +666,7 @@ def test_the_tabs_are_a_rail_down_the_left(window, qapp):
     rail.buttons[5].click()
     assert window.tabs.currentIndex() == rail.buttons[5].index and rail.buttons[5].isChecked()
     window.tabs.setTabVisible(2, False)
-    assert rail.buttons[2].isHidden()
+    assert next(b for b in rail.buttons if b.index == 2).isHidden()
     window.tabs.setTabVisible(2, True)
     rail.squeeze(True)   # a narrow window
     assert not rail.is_open() and rail.width() == main.sidebar.SHUT_W
@@ -1651,9 +1650,9 @@ def test_medium_footer_uses_the_width_without_empty_control_gaps(window, qapp):
     seek_left = window.seek.mapTo(window.btn_skip.parentWidget(), QPoint()).x()
     assert seek_left - window.btn_skip.geometry().right() <= 24
     buttons = window.rail.buttons
-    # (folded, the rail is the taller one: smaller rows, further apart)
+    # (folded, the rail is the taller one: smaller rows, further apart; ten with every tab on)
     assert all(b.height() >= (34 if window.rail.is_open() else 27) for b in buttons)
-    assert all(b.y() - a.y() >= 34 for a, b in zip(buttons, buttons[1:]))
+    assert all(b.y() - a.y() >= 30 for a, b in zip(buttons, buttons[1:]))
 
 
 def test_narrow_levels_strip_shows_one_group_and_icons_for_the_others(window, qapp):
@@ -1718,7 +1717,8 @@ def test_others_hear_it_keeps_its_words_in_the_tightest_levels_strip(window, qap
     assert squeezed   # the % boxes went at the tightest width: the case is reached
 
 
-@pytest.mark.parametrize("page", [0, -1])   # Sounds, and the last tab (Setup)
+# (not Up next, the last one: empty, it has nothing to press)
+@pytest.mark.parametrize("page", ["sounds_page", "autoplay"])
 def test_the_tab_key_goes_from_the_side_rail_into_the_page(window, qapp, page):
     """Tab walked the rail and its buttons, then stuck on the rail's last button (the
     hidden tab bar was the next stop): a keyboard user never reached the page."""
@@ -1726,7 +1726,7 @@ def test_the_tab_key_goes_from_the_side_rail_into_the_page(window, qapp, page):
     from PySide6.QtWidgets import QApplication
     window.resize(1100, 750)
     window.show()
-    window.tabs.setCurrentIndex(page % window.tabs.count())
+    window.tabs.setCurrentWidget(getattr(window, page))
     qapp.processEvents()
     window.rail.toggle.setFocus(Qt.TabFocusReason)
     QTest.keyClick(window.rail.toggle, Qt.Key_Tab)
