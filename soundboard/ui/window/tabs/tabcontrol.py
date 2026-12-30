@@ -569,7 +569,7 @@ class TabControl(Controller):
 
     def _tell_wanted(self, key: str):
         """What waited for the tab, in the order it was asked for. Now, not in a moment:
-        whoever made load_tab hurry (a voice picked in the tray) comes after them."""
+        whoever made load_tab hurry (a phone's request) comes after them."""
         for then in self._wanted.pop(key, []):
             try:
                 then()

@@ -62,7 +62,7 @@ SWAP_QUIT_S = 60.0     # closing the app waits this long for a file being replac
 PLAYHEAD_MS = 100      # the trim's playhead moves this often while a sound plays
 
 
-def _favorites(saved) -> list[str]:
+def saved_favorites(saved) -> list[str]:
     """The Favorites in one of the Voice tab's saved settings (they may be damaged)."""
     favs = saved.get("favorites") if isinstance(saved, dict) else None
     return list(favs) if isinstance(favs, list) else []
@@ -600,11 +600,11 @@ class EditControl(Controller):
             from soundboard.addons import modules
             from soundboard.features.voice.ai.aivoicelook import read_voices
             from soundboard.voices import savedvoices
-            mine, cat.fx_favs = savedvoices.Store().voices, _favorites(mw.cfg.voice_fx)
+            mine, cat.fx_favs = savedvoices.Store().voices, saved_favorites(mw.cfg.voice_fx)
             mod = next((m for m in modules.discover()
                         if m.id == aivoice.MODULE_ID and not m.error), None)
             ai_voices, speech = read_voices(mod), mw.cfg.speech
-            ai_favs = _favorites(speech.get("ai") if isinstance(speech, dict) else None)
+            ai_favs = saved_favorites(speech.get("ai") if isinstance(speech, dict) else None)
         else:
             mine = {}
         cat.fx += [(n, n, dict(e), None, True) for n, e in mine.items()

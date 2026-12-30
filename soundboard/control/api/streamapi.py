@@ -465,13 +465,29 @@ def _say(mw: MainWindow, text: str) -> tuple[int, dict]:
     from soundboard.control.api import remote
     if not mw.tabctl.tab_on("voice"):
         return 409, remote.VOICE_OFF
-    remote._voice_tab(mw).speech.say_line(text, "chat")
+    def say():
+        if mw.tabctl.tab_on("voice"):   # (not switched off while the tab was made)
+            remote._voice_tab(mw).speech.say_line(text, "chat")
+    if not mw.tabctl.when_made("voice", say):   # (made a piece at a time first)
+        say()
     return 200, {"saying": text}
 
 
 def voice_for(mw: MainWindow, name: str, seconds: float) -> dict:
     """Turn the voice changer on with `name`; after `seconds` (0: never) put back what
-    was on before, unless something else changed the voice meanwhile."""
+    was on before, unless something else changed the voice meanwhile. The Voice tab not
+    made yet: a piece at a time first, and the answer says what goes on then."""
+    def go():
+        if mw.tabctl.tab_on("voice"):
+            _voice_for(mw, name, seconds)
+    if mw.tabctl.when_made("voice", go):
+        return {"voice": True, "voice_name": name,
+                **({"for_seconds": seconds} if seconds > 0 else {})}
+    return _voice_for(mw, name, seconds)
+
+
+def _voice_for(mw: MainWindow, name: str, seconds: float) -> dict:
+    """voice_for, the Voice tab there."""
     from soundboard.control.api import remote
     fx = remote._voice_tab(mw).fx
     st = state(mw)
@@ -486,8 +502,8 @@ def voice_for(mw: MainWindow, name: str, seconds: float) -> dict:
     st.voice_turn = turn
 
     def back():
-        if st.voice_turn is not turn or not mw.tabctl.tab_on("voice"):
-            return
+        if st.voice_turn is not turn or not mw.tabctl.loaded("voice"):
+            return   # (let go to save memory: no voice was on by then)
         st.voice_turn = None
         f = remote._voice_tab(mw).fx
         if f.waiting == name:   # still downloading: it doesn't go on after its time

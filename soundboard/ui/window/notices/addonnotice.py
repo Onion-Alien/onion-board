@@ -9,12 +9,12 @@ worker, everything else runs on the UI thread."""
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Signal
 
-from soundboard.ui.window.taboff import require_voice
-from soundboard.addons import addonmarks
+from soundboard.addons import addonmarks, modules
 from soundboard.core import langnames
 from soundboard.i18n import _
 from soundboard.ui.kit import busy
@@ -29,12 +29,14 @@ VOICE_KEYS = (addonmarks.AI_VOICES, addonmarks.LIVE_VOICE)   # on the Voice tab
 
 class AddonNotice(Controller):
     """The cut-off add-on install bar of one MainWindow (``mw``)."""
-    _found = Signal(list)   # the marks a closed app left, read on a worker
+    _found = Signal(list, list)   # the marks a closed app left, and the add-ons when one
+    #                               is a language's: read on a worker
 
     def __init__(self, mw: MainWindow):
         super().__init__(mw)
         self.left: list[str] = []   # still to ask about, oldest first
         self.key = ""               # the one the bar asks about now
+        self._langs: list[modules.ModuleInfo] = []   # the languages, for the bar's words
         self._found.connect(self._on_found)
 
     def build_bar(self) -> TopBar:
@@ -49,11 +51,14 @@ class AddonNotice(Controller):
 
     def start(self):
         """Look for cut-off installs (a folder listing, on a worker)."""
-        threading.Thread(target=lambda: busy.emit(self._found, addonmarks.cut_off()),
-                         daemon=True, name="addon-marks").start()
+        def look():
+            keys = addonmarks.cut_off()
+            langs = any(k.startswith(addonmarks.TRANSLATION) for k in keys)
+            busy.emit(self._found, keys, modules.discover() if langs else [])
+        threading.Thread(target=look, daemon=True, name="addon-marks").start()
 
-    def _on_found(self, keys: list):
-        self.left = list(keys)
+    def _on_found(self, keys: list, langs: list):
+        self.left, self._langs = list(keys), langs
         self._next()
 
     def _words(self, key: str) -> str:
@@ -77,18 +82,18 @@ class AddonNotice(Controller):
         if key == addonmarks.POCKET:
             return _("Last time Onion Board closed while installing Onion Pocket. Install "
                      "it again?")
-        m = self._language(key)
+        m = self._language(key, self._langs)
         if m is not None:
             return _("Last time Onion Board closed while downloading {language}. "
                      "Download it again?", language=langnames.of(m))
         return ""
 
-    def _language(self, key: str):
+    @staticmethod
+    def _language(key: str, found: Iterable[modules.ModuleInfo]) -> modules.ModuleInfo | None:
         if not key.startswith(addonmarks.TRANSLATION):
             return None
         mid = key[len(addonmarks.TRANSLATION):]
-        return next((m for m in getattr(require_voice(self.mw), "modules", ())
-                     if m.id == mid and m.kind == "translation"), None)
+        return next((m for m in found if m.id == mid and m.kind == "translation"), None)
 
     def _next(self):
         """Ask about the next one, or hide the bar when none is left."""
@@ -121,12 +126,17 @@ class AddonNotice(Controller):
         key = self.key
         if not key:
             return
-        addonmarks.forget(key)   # (one tiny file; the install writes it again)
         self._go(key)
         self._next()
 
     def _go(self, key: str):
         mw = self.mw
+        if key in VOICE_KEYS or key.startswith(addonmarks.TRANSLATION):
+            mw.tabs.setCurrentWidget(mw.voice)   # (not made yet: its circle, then the tab)
+            if not mw.tabctl.when_made("voice", lambda: self._on_voice_tab(key)):
+                self._on_voice_tab(key)
+            return
+        addonmarks.forget(key)   # (one tiny file; the install writes it again)
         if key == addonmarks.WATCH:
             mw.tabs.setCurrentWidget(mw.triggers)
             if not getattr(mw.triggers, "_busy", True):
@@ -139,9 +149,15 @@ class AddonNotice(Controller):
             get = getattr(pocket, "get", None)
             if callable(get):
                 get()
+
+    def _on_voice_tab(self, key: str):
+        """Install `key` on the Voice tab, once that's in (closed before: asked again at the
+        next start). Another tab opened meanwhile stays open."""
+        mw = self.mw
+        if not mw.tabctl.loaded("voice"):   # switched off while it was made
             return
-        v = require_voice(mw)
-        mw.tabs.setCurrentWidget(v)
+        addonmarks.forget(key)
+        v = mw.voice
         if key == addonmarks.AI_VOICES:
             v._open_card("ai")
             ai = v.ai
@@ -156,6 +172,6 @@ class AddonNotice(Controller):
             if v.speech.module is not None and not v.speech.module.installed:
                 inst._install()
             return
-        m = self._language(key)
+        m = self._language(key, v.modules)
         if m is not None and not m.installed:
             inst._download(m)
