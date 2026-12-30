@@ -1,0 +1,1 @@
+- On a PC short of memory, keeping the app's busy part in memory takes about 3 MB less.
