@@ -17,6 +17,7 @@ import shiboken6
 
 from soundboard.ui.kit import copying
 from soundboard.ui.kit.dialogs.modalframe import ModalDialog
+from soundboard.ui.kit.layout import fit
 from soundboard.ui.kit.panels.panel import icon_button
 from soundboard.core.upkeep.updates import REPO
 from soundboard.i18n import _
@@ -41,6 +42,7 @@ class CrashDialog(ModalDialog):
         super().__init__(parent, _("Sorry, something went wrong.") if not rep.fatal
                          else _("Sorry, Onion Board couldn't start."),
                          icon="alert", tone="error", width=560)
+        fit.only_refit(self)
         self.setWindowModality(Qt.WindowModality.NonModal)   # (exec makes it modal itself)
         self.rep, self.log_path = rep, log_path
         self.setWindowTitle(_("Onion Board hit a problem"))
@@ -98,11 +100,12 @@ class CrashDialog(ModalDialog):
     def _say(self, text: str):
         self.status.setText(text)
         self.status.setVisible(bool(text))
+        fit.refit(self, self.frame)
 
     def _show_details(self, on: bool):
         self.details.setVisible(on)
         self.show_btn.setText(_("Hide the report") if on else _("Show the report"))
-        self.adjustSize()
+        fit.refit(self, self.frame)
 
     def report_text(self) -> str:
         text = self.rep.text
