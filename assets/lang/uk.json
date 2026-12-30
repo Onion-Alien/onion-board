@@ -6664,5 +6664,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Це звичайний пристрій колонок чи навушників, тож звуки чуєте тільки ви.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Не встановлено.</b> Увімкнено офлайн-режим, тому завантажити тут не можна. Вимкніть офлайн-режим або встановіть кабель самі з vb-audio.com/Cable. Потім натисніть <b>Перевірити ще раз</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Не вдалося скопіювати: буфер обміну зайнятий іншою програмою. Спробуй ще раз за мить.",
-  "✗ Couldn't copy": "✗ Не вдалося скопіювати"
+  "✗ Couldn't copy": "✗ Не вдалося скопіювати",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Поки що свої звуки чутимете лише ви.</span> Натисніть <b>Назад</b> і скористайтеся віртуальним кабелем, або завершіть зараз і зробіть це пізніше."
 }

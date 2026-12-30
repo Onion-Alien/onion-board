@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Itu perangkat speaker/headphone biasa, jadi hanya Anda yang mendengar suaranya.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Belum terpasang.</b> Mode luring aktif, jadi tidak bisa diunduh di sini. Matikan Mode luring, atau instal sendiri kabelnya dari vb-audio.com/Cable. Lalu klik <b>Periksa lagi</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Gagal menyalin: program lain sedang memakai papan klip. Coba lagi sebentar lagi.",
-  "✗ Couldn't copy": "✗ Gagal menyalin"
+  "✗ Couldn't copy": "✗ Gagal menyalin",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Untuk saat ini hanya Anda yang akan mendengar suara Anda.</span> Tekan <b>Kembali</b> lalu pakai kabel virtual, atau selesaikan sekarang dan lakukan nanti."
 }

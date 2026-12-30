@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>일반 스피커/헤드폰 장치라서 사운드는 나만 들어요.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>설치되지 않았습니다.</b> 오프라인 모드가 켜져 있어서 여기서는 내려받을 수 없습니다. 오프라인 모드를 끄거나 vb-audio.com/Cable에서 케이블을 직접 설치하세요. 그런 다음 <b>다시 확인</b>을 클릭하세요.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "복사하지 못했어요: 다른 프로그램이 클립보드를 사용 중이에요. 잠시 후 다시 시도하세요.",
-  "✗ Couldn't copy": "✗ 복사하지 못했어요"
+  "✗ Couldn't copy": "✗ 복사하지 못했어요",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>지금은 나만 사운드를 듣게 됩니다.</span> <b>뒤로</b>를 눌러 가상 케이블을 사용하거나, 지금 마치고 나중에 하세요."
 }

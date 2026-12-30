@@ -6428,5 +6428,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>これは普通のスピーカー/ヘッドホンのデバイスなので、サウンドが聞こえるのはあなただけです。</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>インストールされていません。</b>オフラインモードがオンなので、ここではダウンロードできません。オフラインモードをオフにするか、vb-audio.com/Cable から自分でケーブルをインストールしてください。そのあと <b>もう一度確認</b> をクリックしてください。",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "コピーできませんでした：別のプログラムがクリップボードを使用中です。少し待ってからもう一度お試しください。",
-  "✗ Couldn't copy": "✗ コピーできませんでした"
+  "✗ Couldn't copy": "✗ コピーできませんでした",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>今のところ、サウンドが聞こえるのは自分だけです。</span><b>戻る</b>を押して仮想ケーブルを使うか、いまは終了して後でやってください。"
 }

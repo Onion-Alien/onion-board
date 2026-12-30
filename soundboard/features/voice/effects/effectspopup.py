@@ -335,8 +335,11 @@ class EffectsPopup(InfoCard):
             picked = m.exec(button.mapToGlobal(QPoint(0, button.height())))
             m.deleteLater()
             if picked is not None:   # its row shows once the sound's loop is made
+                usage.used("voice-background-sounds")
                 QTimer.singleShot(300, self, lambda: self.isVisible() and self._again())
         else:
+            if key in backdrop.LAYERS:   # (another voice takes it off: no daily count sees it)
+                usage.used("voice-background")
             self.panel.set_on_top(key, START if key in backdrop.LAYERS
                                   else extra_param(key).default)
         self._again()

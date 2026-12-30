@@ -192,7 +192,9 @@ running; also once when you click *Update now*, and once at the end of a new ins
 for the next count (tabs opened and features used since the last one, one-off and problem
 events, `run.end`) goes then, so a last day of use isn't lost: the same
 names the next count would send (and `first-start` if the app is closed before its
-first daily count, marked `at_quit`), never the daily count itself, and the close waits
+first daily count, marked `at_quit`), never the daily count itself. With them goes a
+`closing` event: the same buckets and fixed names as the daily count (below), as they are
+then, and the features set up since it. The close waits
 2 s at most (if it can't send, they wait for the next count as before).
 
 **Where and how:** one HTTPS POST to `onion-board-count.onion-alien.workers.dev/v2/events`,
@@ -280,7 +282,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   once-only event, a feedback pick or a thumb (with what was typed under it) that the
   server was too busy for or that couldn't reach it (`stats_unsent`): it's sent again
   exactly as it was, so it can be told from a new one. At most 6 once-only ones wait. Picks
-  and thumbs have no run ID, so one that may have arrived is dropped instead. An opt-out and
+  and thumbs have no run ID, so one that may have arrived is dropped instead, and so is any
+  the server says it can't accept. An opt-out and
   an uninstall are never kept, and what waits when the count is switched off is never sent.
 
 **The daily count also says, each as a bucket or a name from a fixed list:**

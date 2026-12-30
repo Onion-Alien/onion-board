@@ -2406,3 +2406,34 @@ def test_offline_mode_with_no_cable_says_what_works_on_this_pc(wizard, devices, 
     devices["cable"] = True
     wiz.recheck_cable(rescan=False)
     assert wiz.cable_ok() and "connected" in wiz.cable_status.text()
+
+
+@pytest.mark.parametrize("processor_name", ["arm64", "x64"])
+@pytest.mark.parametrize("route", ["cable", "mic"])
+def test_the_last_step_names_the_way_that_works_on_this_pc(mic_wizard_again, devices,
+                                                           monkeypatch, route, processor_name):
+    """Nothing set up, walked to the last step with Next and Skip: an ARM PC isn't sent Back
+    for the driver, which can't work there. On the mic route it gets there when the send
+    step came up while the driver was being taken off."""
+    from engine.mic import directmic, micring, processor
+    w, wiz = mic_wizard_again
+    monkeypatch.setattr(processor, "native", lambda: processor_name)
+    monkeypatch.setattr(micring, "effect_ever_ran", lambda path=None: False)
+    monkeypatch.setattr(directmic, "status", lambda name=None: "missing")
+    devices["cable"] = False
+    w.cfg.route, w.cfg.main_device = route, None
+    w._attaching = route == "mic"
+    wiz.go(wiz.send_index)
+    w._attaching = False
+    wiz._tick()
+    while wiz.stack.currentIndex() != wiz.discord_index:
+        (wiz.skip_clicked if wiz._mic_action() else wiz.next_clicked)()
+    assert w.cfg.route == route
+    said = wiz.discord_text.text()
+    assert "nly you will hear your sounds" in said
+    if processor_name == "x64":
+        assert "press <b>Install driver</b>" in said
+        assert ("driver isn't on your mic yet" in said) == (route == "mic")
+    else:
+        assert "driver" not in said.lower()
+        assert "Go <b>Back</b> and use the virtual cable" in said

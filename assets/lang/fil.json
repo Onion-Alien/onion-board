@@ -6546,5 +6546,6 @@
   "<span style='color:{status}'>That's a normal speaker/headphone device, so only you will hear the sounds.</span>": "<span style='color:{status}'>Karaniwang speaker/headphone device iyan, kaya ikaw lang ang makakarinig ng mga sound.</span>",
   "<b style='color:{colour}'>Not installed.</b> Offline mode is on, so it can't be downloaded here. Switch Offline mode off, or install the cable yourself from vb-audio.com/Cable. Then click <b>Check again</b>.": "<b style='color:{colour}'>Hindi naka-install.</b> Naka-on ang Offline mode, kaya hindi ito ma-download dito. I-off ang Offline mode, o ikaw na ang mag-install ng cable mula sa vb-audio.com/Cable. Pagkatapos, i-click ang <b>I-check ulit</b>.",
   "Couldn't copy: another program is using the clipboard. Try again in a moment.": "Hindi makopya: ginagamit ng ibang program ang clipboard. Subukan ulit maya-maya.",
-  "✗ Couldn't copy": "✗ Hindi makopya"
+  "✗ Couldn't copy": "✗ Hindi makopya",
+  "<span style='color:{colour}'>Only you will hear your sounds for now.</span> Go <b>Back</b> and use the virtual cable, or finish now and do it later.": "<span style='color:{colour}'>Ikaw lang ang makakarinig ng mga sound mo sa ngayon.</span> Pindutin ang <b>Bumalik</b> at gamitin ang virtual cable, o tapusin na ngayon at gawin ito mamaya."
 }

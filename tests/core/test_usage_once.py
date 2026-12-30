@@ -13,7 +13,8 @@ import pytest
 from soundboard.core.reports import usage
 from soundboard.online.network import net
 from soundboard.sounds.config import Config
-from conftest import closed_port
+from conftest import closed_port, process_events
+from test_mainwindow import window  # noqa: F401  (the real MainWindow fixture)
 
 
 class Counter:
@@ -24,18 +25,20 @@ class Counter:
         self.refused: list[dict] = []
         self.answers = True
         self.status = 200   # what it says; from 400 on it kept nothing
+        self.never: list[dict] = []   # these get a 400, whatever `status` is
         self._go = threading.Event()
         counter = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = self.rfile.read(int(self.headers["Content-Length"]))
-                (counter.got if counter.status < 400 else counter.refused).append(
-                    json.loads(body))
+                message = json.loads(body)
+                status = 400 if message in counter.never else counter.status
+                (counter.got if status < 400 else counter.refused).append(message)
                 if not counter.answers:
                     counter._go.wait(10)
                 try:
-                    self.send_response(counter.status)
+                    self.send_response(status)
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                 except OSError:   # it didn't wait
@@ -337,3 +340,139 @@ def test_an_uninstall_isnt_kept(counter):
     assert not usage.send_now(cfg, usage.uninstall_event())
     usage.remember(cfg)
     assert cfg.stats_unsent == []
+
+
+def waiting_message(n: int, run: str = "r-0123456789ab") -> dict:
+    [m] = usage._messages([usage.event("step", step=f"n{n}")], "u-0123456789ab", run)
+    return m
+
+
+@pytest.mark.parametrize("run", ["r-0123456789ab", ""])   # "": feedback has none
+def test_a_message_the_counter_never_takes_holds_up_nothing(counter, run):
+    bad, good = waiting_message(1, run), waiting_message(2)
+    counter.never = [bad]
+    cfg = board()
+    cfg.stats_sent = 1.0   # the daily count is due
+    cfg.stats_unsent = [bad, good]
+    next_start(cfg, counter)
+    assert counter.got[0] == good and cfg.stats_unsent == []
+    assert count_of(counter.once(), usage.DAILY) == 1 and cfg.stats_sent > 1.0
+    usage.maybe_send(cfg)
+    ended()
+    quit_app(cfg)
+    assert counter.refused == [bad] and counter.got.count(good) == 1
+
+
+def test_a_quit_drops_what_the_counter_never_takes(counter, monkeypatch):
+    monkeypatch.setattr(usage, "QUIT_WAIT_S", 5.0)
+    bad, good = waiting_message(1), waiting_message(2)
+    counter.never = [bad]
+    cfg = board()
+    cfg.stats_tabs, cfg.stats_unsent = [], [bad, good]
+    cfg = quit_app(cfg)
+    assert counter.got == [good] and cfg.stats_unsent == []
+
+
+@pytest.mark.parametrize("status", [403, 404, 408, 429, 500, 503, None])
+def test_waiting_messages_a_later_send_may_deliver_all_stay(counter, monkeypatch, status):
+    """`status` None: nothing answers at that address at all."""
+    first, second = waiting_message(1), waiting_message(2)
+    cfg = board()
+    cfg.stats_unsent = [first, second]
+    with monkeypatch.context() as m:
+        if status is None:
+            m.setattr(usage, "ENDPOINT", f"http://127.0.0.1:{closed_port()}/")
+        else:
+            counter.status = status
+        next_start(cfg, counter)
+    assert counter.got == [] and cfg.stats_unsent == [first, second]
+    counter.status = 200
+    next_start(cfg, counter)
+    assert counter.got[:2] == [first, second] and cfg.stats_unsent == []
+
+
+def test_nothing_goes_after_a_refused_one_once_switched_off(counter, monkeypatch):
+    bad, good = waiting_message(1), waiting_message(2)
+    counter.never = [bad]
+    cfg = board()
+    cfg.stats_unsent = [bad, good]
+    post = usage._post
+
+    def then_off(message, timeout):
+        answer = post(message, timeout)
+        net.configure_features(off=[usage.FEATURE])   # while the refusal comes in
+        monkeypatch.setattr(net, "is_loopback", lambda host: False)   # (this PC has no switch)
+        return answer
+    monkeypatch.setattr(usage, "_post", then_off)
+    next_start(cfg, counter)
+    assert counter.refused == [bad] and counter.got == []
+
+
+SENDS = {   # each has two messages or more to go
+    "waiting": lambda cfg: usage.maybe_send(cfg),
+    "daily": lambda cfg: usage.maybe_send(cfg),
+    "one-off": lambda cfg: usage.improve(cfg, ["sounds", "bugs"]),
+}
+
+
+@pytest.mark.parametrize("again", [False, True])
+@pytest.mark.parametrize("what", SENDS)
+def test_unticking_count_me_in_stops_a_send_on_its_way(counter, window, qapp,  # noqa: F811
+                                                       monkeypatch, what, again):
+    """The box in Settings, while the counter still holds its first answer. `again`: ticked
+    once more before that answer comes."""
+    from soundboard.features.settings.settings import SettingsDialog
+    monkeypatch.setattr(window, "_save_later", lambda: None)
+    monkeypatch.setattr(usage, "MAX_EVENTS", 1)
+    opted, opt_out = threading.Event(), usage.opt_out
+
+    def slow_opt_out(where):   # its answer takes a while: until then net still allows the count
+        opt_out(where)
+        opted.wait(10)
+    monkeypatch.setattr(usage, "opt_out", slow_opt_out)
+    cfg = window.cfg
+    cfg.net_off, cfg.stats_problems_seen, cfg.stats_sent = [], 1.0, 1e18
+    cfg.stats_unsent = [waiting_message(1), waiting_message(2)] if what == "waiting" else []
+    if what == "daily":
+        cfg.stats_sent, cfg.stats_tabs = 1.0, ["radio"]
+    d = SettingsDialog(window)
+    try:
+        counter.answers = False
+        SENDS[what](cfg)
+        counter.wait_for(1)
+        first = counter.got[0]
+        box = d.net_boxes[usage.FEATURE]
+        box.setChecked(False)
+        counter.wait_for(2)
+        if again:
+            box.setChecked(True)
+        assert net.allowed(usage.FEATURE)
+        counter.let_go()
+        ended()
+        usage._keep_ones(cfg)
+        opted.set()
+        ended("usage-opt-out")
+        assert process_events(qapp, lambda: net.allowed(usage.FEATURE) == again)
+        assert [m for m in counter.got if m != first] == [counter.got[1]]
+        assert [e["name"] for e in counter.got[1]["events"]] == ["opt_out"]
+        assert counter.got.count(first) == 1 and cfg.stats_unsent == []
+    finally:
+        opted.set()
+        d.close()
+
+
+@pytest.mark.parametrize("off", [{"off": [usage.FEATURE]}, {"offline": True}])
+def test_a_quits_send_stops_once_its_not_allowed(counter, monkeypatch, off):
+    """What it had left waits: only Count me in's own switch drops it (remember)."""
+    first, second = waiting_message(1), waiting_message(2)
+    counter.answers = False
+    cfg = board()
+    cfg.stats_tabs, cfg.stats_unsent = [], [first, second]
+    going = usage.at_quit(cfg)
+    going.start()
+    counter.wait_for(1)
+    net.configure_features(**off)
+    counter.let_go()
+    going.thread.join(5)
+    going.finish()
+    assert counter.got == [first] and cfg.stats_unsent == [second]

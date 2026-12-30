@@ -1,0 +1,1 @@
+- The problem report, Send feedback and Report a problem windows change height in one step when something in them opens, closes or fails to send. The problem report no longer keeps empty space after Hide the report.

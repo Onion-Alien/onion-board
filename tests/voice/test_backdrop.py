@@ -875,3 +875,23 @@ def test_closing_or_stopping_a_pending_background_preview_discards_it(qapp, monk
 def test_background_tweaks_keep_peak_headroom(layer):
     loop = backdrop.render_layer(layer, {"bass": 8})
     assert np.isfinite(loop).all() and np.max(np.abs(loop)) <= 8.0001
+
+
+def test_adding_a_background_sound_is_counted(qapp, monkeypatch):
+    """Another voice takes the Background off again, so the daily count hardly ever saw it on."""
+    from soundboard.core.reports import usage
+    counted = []
+    monkeypatch.setattr(usage, "used", counted.append)
+    p = _voice_panel(monkeypatch)
+    try:
+        p.fx.open_effects()
+        pop = p.fx.effects_pop
+        pop._add("rain", pop.adds["rain"])
+        assert "voice-background" in counted
+        counted.clear()
+        pop._add("extra_echo", pop.adds["extra_echo"])
+        assert "voice-background" not in counted
+        pop.close()
+    finally:
+        p.shutdown()
+        p.deleteLater()

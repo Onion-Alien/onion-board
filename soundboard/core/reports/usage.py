@@ -97,9 +97,9 @@ from threading import Lock
 from soundboard import __version__, i18n
 from soundboard.core.community import achievements, enjoy
 from soundboard.core.reports import usageevents
-from soundboard.core.reports.usageevents import (DAILY, event, FEATURE_ON, FEATURE_USED, merged,  # noqa: F401  (usage.X keeps working)
-                                                 older, place, RUN, RUN_READY, set_context, TAB,
-                                                 TIMING)
+from soundboard.core.reports.usageevents import (CLOSING, DAILY, event, FEATURE_ON,  # noqa: F401  (usage.X keeps working)
+                                                 FEATURE_USED, merged, older, place, RUN, RUN_READY,
+                                                 set_context, TAB, TIMING)
 from soundboard.core.runtime import quitclock
 from soundboard.core.reports.usagetrace import exc_trace, thread_tag
 from soundboard.core.reports.usagereports import (ALL_HELD_MARK, BUSY, GC_SWEEP_MARK,  # noqa: F401  (usage.X keeps working)
@@ -414,6 +414,7 @@ def remember(cfg) -> None:
         _ones.clear()
         cfg.stats_used, cfg.stats_pending, cfg.stats_tabs = [], [], []
         cfg.stats_events, cfg.stats_use_counts, cfg.stats_unsent = [], {}, []
+        cfg.stats_on_said = []
         cfg.stats_problems_seen = max(cfg.stats_problems_seen or 0, time.time())
         return
     _keep_ones(cfg)
@@ -1044,7 +1045,8 @@ def _post(message: dict, timeout: float) -> bool | str | None:
         log.info("usage count not sent: %s", e)
         if e.code == 503 and not message.get("run"):   # "try later": see _Sending._all
             return False
-        return None if e.code >= 500 else False if e.code == 429 else REFUSED
+        # only these two are about the message itself; any other may be over next time
+        return None if e.code >= 500 else REFUSED if e.code in (400, 413) else False
     except (urllib.error.URLError, net.ProxyError) as e:   # never connected, or switched off
         log.info("usage count not sent: %s", e)
         return False
@@ -1064,6 +1066,18 @@ def _unsent(cfg) -> list[dict]:
     return [m for m in have if isinstance(m, dict) and isinstance(m.get("events"), list)]
 
 
+_switched_off = 0   # how often Count me in went off since the app started
+
+
+def switched_off() -> None:
+    """Count me in was just unticked: a send on its way stops before its next message, for
+    good (ticked again meanwhile too). net only hears of it once the opt-out has gone, so
+    it can't stop them itself. Call it on the thread that owns cfg."""
+    global _switched_off
+    _switched_off += 1
+    _ones.clear()
+
+
 class _Sending:
     """Messages on their way, on a thread of their own: `waiting` (from cfg.stats_unsent)
     first, then the new ones `build()` makes there. The thread never touches cfg: settle()
@@ -1074,10 +1088,11 @@ class _Sending:
         self.cfg, self.waiting, self.timeout = cfg, waiting, timeout
         self.build, self.clear = build, clear   # clear(): take what build() took out of cfg
         self.on_done = on_done
+        self.began = _switched_off
         self.new: list[dict] = []
         self.taken: list[dict] = []    # the counter said yes
         self.unsure = False            # the last one may have arrived
-        self.refused = False           # the last one is never wanted
+        self.refused: list[dict] = []  # never wanted: dropped, so they don't hold up the rest
         self.done = self.settled = self.cleared = False
         self.lock = Lock()   # between build()'s answer and settle()
         self.thread = threading.Thread(target=self.run, daemon=True, name="usage-count")
@@ -1096,11 +1111,17 @@ class _Sending:
                 self._all(new)
         finally:
             self.done = True
-        if self.on_done and (self.taken or self.unsure):
+        if self.on_done and (self.taken or self.refused or self.unsure):
             self.on_done(self.settle)
+
+    def _dropped(self) -> bool:
+        """Count me in went off since this began: nothing more of it goes, now or later."""
+        return self.began != _switched_off
 
     def _all(self, messages: list[dict]) -> bool:
         for m in messages:
+            if self._dropped() or not net.allowed(FEATURE):
+                return False
             # without a run ID (feedback) one that came again couldn't be told from a new
             # one: it's gone from when it's sent, unless it surely didn't arrive
             once = not m.get("run")
@@ -1109,9 +1130,11 @@ class _Sending:
             answer = _post(m, self.timeout)
             if not answer:
                 self.unsure = answer is None
-                self.refused = answer == REFUSED
                 if once and answer is not None:
                     self.taken.remove(m)
+                if answer == REFUSED:   # the ones behind it still go
+                    self.refused.append(m)
+                    continue
                 return False
             if not once:
                 self.taken.append(m)
@@ -1119,7 +1142,7 @@ class _Sending:
 
     def left(self) -> list[dict]:
         """What is worth sending again of `waiting`, as far as anyone knows by now."""
-        return [] if self.refused else _without(self.waiting, self.taken)
+        return _without(self.waiting, [*self.taken, *self.refused])
 
     def going(self) -> list[dict]:
         """What's still being sent."""
@@ -1127,9 +1150,10 @@ class _Sending:
                                      if m not in self.taken]
 
     def settle(self) -> None:
-        """Put how it went in cfg (save it after): what arrived is gone, what may have
-        arrived waits as it is, and what surely didn't stays counted as before. Again
-        later is fine: a send that was still going then is brought up to date."""
+        """Put how it went in cfg (save it after): what arrived is gone, so is one that
+        waited and is never wanted, what may have arrived waits as it is, and what surely
+        didn't stays counted as before. Again later is fine: a send that was still going
+        then is brought up to date."""
         with self.lock:
             self.settled = True
         cfg = self.cfg
@@ -1140,8 +1164,9 @@ class _Sending:
                 self.cleared = True
                 if self.clear is not None:
                     self.clear()
-                cfg.stats_unsent = [*_unsent(cfg), *left]
-        cfg.stats_unsent = _without(cfg.stats_unsent, taken)
+                if not self._dropped():
+                    cfg.stats_unsent = [*_unsent(cfg), *left]
+        cfg.stats_unsent = _without(cfg.stats_unsent, [*taken, *self.refused])
 
 
 _going: _Sending | None = None   # maybe_send's last one
@@ -1226,6 +1251,7 @@ def maybe_send(cfg, on_sent=None, one: dict | None = None, app_dir: Path | None 
     daily = bool(base) and base[0]["name"] == DAILY
     tabs = [e["attrs"]["tab"] for e in base if e["name"] == TAB]
     uses = {e["attrs"]["feature"]: e.get("count", 1) for e in base if e["name"] == FEATURE_USED}
+    on = [e["attrs"]["feature"] for e in base if e["name"] == FEATURE_ON]
     plays = total_plays(cfg)
     opened = cfg.stats_open_s or 0
     launches = cfg.stats_launches or 0
@@ -1243,6 +1269,7 @@ def maybe_send(cfg, on_sent=None, one: dict | None = None, app_dir: Path | None 
             cfg.stats_sent = now
             cfg.stats_tabs = [t for t in cfg.stats_tabs if t not in tabs]
             _forget_uses(cfg, uses)
+            cfg.stats_on_said = on
             cfg.stats_plays = plays
             cfg.stats_open_s = max(0.0, (cfg.stats_open_s or 0) - opened)   # since then
             cfg.stats_launches = max(0, (cfg.stats_launches or 0) - launches)
@@ -1315,11 +1342,15 @@ QUIT_WAIT_S = 2.0   # the longest a quit waits for at_quit's send (it runs while
 def at_quit(cfg, app_dir: Path | None = None):
     """At a real quit: what's waiting for the next count, sent now, so the last day
     someone used the app isn't lost when they never start it again (or closed it
-    within a minute of starting). Only the events the next count would carry anyway:
-    the features used (not features_now, which the daily count adds), the tabs opened and
-    the one-off and problem events waiting, and the first-start event when the app is
-    closed before its first daily count. Never the daily count
-    itself or its buckets, and nothing when nothing waits.
+    within a minute of starting): the features used, the tabs opened, the one-off and
+    problem events waiting, and the first-start event when the app is closed before its
+    first daily count. Nothing when nothing waits, and never the daily count itself.
+
+    With those, a `closing` event: the daily event's picture (about()) as it is now, and
+    the features set up since that one (cfg.stats_on_said: said already). The daily count
+    goes a minute into the day's first start, so for someone new it says no sounds and
+    nothing set up, and many never send another. Its `played`, `open`, `downloads` and
+    `launches` are since the last daily count, and the next one has them again.
 
     What goes moves from cfg's counts to cfg.stats_unsent here, as the message it will be
     sent as. Returns None when nothing goes, else the send: save cfg, then start() it, and
@@ -1349,6 +1380,12 @@ def at_quit(cfg, app_dir: Path | None = None):
                *(event(FEATURE_USED, at=now, count=n, feature=k) for k, n in uses.items()),
                *(event(TAB, at=now, tab=t) for t in tabs), *extra]
     if payload and len(_unsent(cfg)) < MAX_UNSENT:   # else they stay counted for later
+        attrs, on = about(cfg, now)
+        said = cfg.stats_on_said if isinstance(cfg.stats_on_said, list) else []
+        new = [k for k in FEATURES if k in on and k not in uses and k not in said]
+        payload += [event(CLOSING, at=now, **attrs),
+                    *(event(FEATURE_ON, at=now, feature=k) for k in new)]
+        cfg.stats_on_said = [*said, *new]
         cfg.stats_unsent = [*_unsent(cfg), *_messages(payload, **_tagged(cfg))]
         _forget_uses(cfg, uses)
         cfg.stats_tabs = [k for k in cfg.stats_tabs if k not in tabs]
