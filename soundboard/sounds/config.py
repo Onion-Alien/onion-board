@@ -774,6 +774,8 @@ class Config:
     stats_steps: list[str] = field(default_factory=list)
     stats_used: list[str] = field(default_factory=list)
     stats_use_counts: dict[str, int] = field(default_factory=dict)   # how many times, of those
+    # features set up that were said since the last daily count, by it or by a close
+    stats_on_said: list[str] = field(default_factory=list)
     stats_plays: int = 0
     # seconds the app was open since the last daily count (usage.open_tick)
     stats_open_s: float = 0.0

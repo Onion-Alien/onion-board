@@ -20,7 +20,7 @@ from soundboard.core.userdata import reset
 from soundboard.core.reports import usage, usageevents
 from soundboard.sounds import library
 from soundboard.online.network import net
-from soundboard.sounds.library import Config
+from soundboard.sounds.library import Config, SoundMeta
 from test_mainwindow import window  # noqa: F401 - the real window, offscreen
 from usage_flat import name, names
 from test_voicepanel import panel  # noqa: F401 - the Voice tab, offscreen
@@ -1303,6 +1303,58 @@ def test_a_slow_quit_is_out_of_sight_and_no_freeze(window, sent, qapp):  # noqa:
     finally:
         qapp.hangwatch.stop()
         del qapp.hangwatch
+
+
+def _of(req, kind: str) -> list[dict]:
+    return [e.get("attrs") or {} for e in _body(req)["events"] if e["name"] == kind]
+
+
+def test_a_quit_says_how_the_app_is_set_up_by_then(sent, app_dir):
+    """The daily count goes a minute into a new install's first start: no sounds yet, nothing
+    set up. Someone who never starts it on another day stayed at that."""
+    cfg = Config(stats_problems_seen=1.0)
+    usage.maybe_send(cfg)
+    [daily] = _of(sent[-1][0], "daily")
+    assert (daily["sounds"], daily["played"]) == ("0", "0")
+    cfg.sounds = [SoundMeta(id=str(i), name=str(i), file="x.wav", plays=1) for i in range(12)]
+    cfg.route, cfg.overlay_on, cfg.stats_tabs = "cable", True, ["radio"]
+    before = cfg.stats_sent, cfg.stats_plays
+    assert _quit(cfg, app_dir) is True
+    [closing] = _of(sent[-1][0], "closing")
+    assert closing["sounds"] == closing["played"] == "11-50" and closing["route"] == "cable"
+    assert closing.keys() == daily.keys()   # the same buckets, nothing new
+    assert _of(sent[-1][0], "daily") == [] and (cfg.stats_sent, cfg.stats_plays) == before
+    cfg.stats_sent = 1.0   # the next day's count still has those plays
+    usage.maybe_send(cfg)
+    assert _of(sent[-1][0], "daily")[0]["played"] == "11-50"
+
+
+def test_a_quit_says_what_was_set_up_since_the_daily_count_once(sent, app_dir, monkeypatch):
+    first, a, b = list(usage.FEATURES)[:3]
+    on = [first]
+    monkeypatch.setattr(usage, "features_now", lambda cfg: list(on))
+    cfg = Config(stats_problems_seen=1.0)
+    usage.maybe_send(cfg)
+    assert [e["feature"] for e in _of(sent[-1][0], "feature.on")] == [first]
+    on += [a]
+    cfg.stats_tabs = ["radio"]
+    assert _quit(cfg, app_dir) is True
+    assert [e["feature"] for e in _of(sent[-1][0], "feature.on")] == [a]
+    on += [b]   # opened and closed again that day: only what's new
+    cfg.stats_tabs = ["radio"]
+    assert _quit(cfg, app_dir) is True
+    assert [e["feature"] for e in _of(sent[-1][0], "feature.on")] == [b]
+    cfg.stats_sent = 1.0
+    usage.maybe_send(cfg)   # the next day: all of it again
+    assert {e["feature"] for e in _of(sent[-1][0], "feature.on")} == {first, a, b}
+
+
+def test_closing_the_real_window_says_the_sounds_added_since(window, sent):  # noqa: F811
+    window.cfg.stats_sent, window.cfg.stats_tabs = 1e18, ["sounds"]
+    window.cfg.sounds = [SoundMeta(id=f"q{i}", name=f"q{i}", file="x.wav") for i in range(3)]
+    window.shutdown()
+    [closing] = [a for r, _ in sent for a in _of(r, "closing")]
+    assert closing["sounds"] == "1-10"
 
 
 def test_what_comes_in_during_a_quit_send_stays(sent, app_dir):
