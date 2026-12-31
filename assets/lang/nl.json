@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Slim app-beheer (Smart App Control) van Windows heeft de installatie van Onion Board gestopt (fout {code}). Probeer het over een minuut nog eens. Blijft het gebeuren, gebruik dan de virtuele kabel: je kiest hem als mic in je games en voicechat.",
   "It asks because adding a driver to your mic needs your OK.": "Windows vraagt dit omdat een driver toevoegen aan je mic jouw toestemming nodig heeft.",
   "Without the driver, your sounds won't go through to Discord or games.": "Zonder de driver komen je geluiden niet door in Discord of games.",
-  "Next: {name}": "Hierna: {name}",
   "See what plays next": "Bekijk wat er hierna speelt",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "We wachten nog tot {devices} start. Je andere geluidsapparaten werken ondertussen.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Haalt Onion Board overal vandaan naar voren, ook als het geminimaliseerd is of het venster gesloten is.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Meer mics en koptelefoons werken",
   "Open the app with a hotkey": "Open de app met een sneltoets",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Stel hem in bij Instellingen → Sneltoetsen. Onion Board komt naar voren, ook vanuit het systeemvak.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Terwijl Automatisch afspelen loopt, staat de naam van het volgende geluid in de spelerbalk. Klik erop om de volgende 8 te zien en hun volgorde te veranderen."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Terwijl Automatisch afspelen loopt, staat de naam van het volgende geluid in de spelerbalk. Klik erop om de volgende 8 te zien en hun volgorde te veranderen.",
+  "Fade between songs": "Nummers in elkaar laten overlopen",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Als het volgende nummer vanzelf begint (Hierna, of Automatisch afspelen op Non-stop), komt het langzaam op terwijl het vorige wegfadet. Een nummer op Herhalen fadet nooit.",
+  "+{n} more": "+{n} meer",
+  "Nothing waiting": "Niets in de wachtrij",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik met rechts op een geluid en kies Hierna afspelen, of start Automatisch afspelen. Wat hierna speelt, staat hier op volgorde.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Kies het bij Instellingen → Algemeen: het ene nummer vervaagt terwijl het volgende opkomt."
 }

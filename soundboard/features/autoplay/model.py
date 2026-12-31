@@ -38,7 +38,7 @@ RULE_MENU = {"count": "Stop after a number of sounds", "time": "Stop after a whi
              "hours": "Only between two times", "volume": "Its own volume"}
 ICONS = ("shuffle", "ear", "clock", "star", "autoplay")
 RUNNING = ("running", "left", "total", "at", "due", "now", "heard", "until", "held", "played",
-           "failed", "ran", "loud", "id", "coming", "drawn")
+           "failed", "ran", "loud", "id", "coming", "drawn", "no_fade")
 _ids = itertools.count(1)
 
 
@@ -81,6 +81,7 @@ class Autoplay:
     ran: float = 0.0
     loud: float = 0.0   # the last time another sound played (monotonic)
     coming: list = field(default_factory=list)   # the next sounds, picked ahead (runner.coming)
+    no_fade: str = ""   # the sound its next one couldn't be faded in from
     drawn: tuple = ()   # the order and sounds they were picked from
 
     def duplicate(self) -> Autoplay:

@@ -578,8 +578,10 @@ class LinkBar(QFrame):
             if all(u != url for *_r, u in self._up_next):
                 self._up_next.append((title or _("Link"), data, gain, url))
                 self.up_next_changed.emit(self.up_next())
-                busy.toast(self.window(), _("Up next: “{name}” · Stop all clears the queue",
-                                            name=html.escape(title or _("Link"))), "ok")
+                chip = getattr(self.window(), "_up_next_chip", None)
+                if chip is None or not chip.on_screen():   # (else the row says it)
+                    busy.toast(self.window(), _("Up next: “{name}” · Stop all clears the queue",
+                                                name=html.escape(title or _("Link"))), "ok")
             return True
         return self._start_playing(data, gain, title, url)
 
@@ -602,17 +604,23 @@ class LinkBar(QFrame):
         if i >= 0:
             self.drop_up_next(i)
 
-    def play_next(self, i: int = 0, shown=None) -> bool:
+    def next_audio(self):
+        """The audio of the Play next in turn (None: none waits)."""
+        return self._up_next[0][1] if self._up_next else None
+
+    def play_next(self, i: int = 0, shown=None,
+                  after: tuple[str, float] | None = None) -> bool:
         """Start Up next's song `i` (the first: the one playing ended or was stopped;
         another: its chip was clicked, so it plays now). `shown`: Up next as the chips
-        showed it; out of date does nothing (a double click hit a moved chip)."""
+        showed it; out of date does nothing (a double click hit a moved chip). `after`:
+        it fades in from that song (engine.play)."""
         if shown is not None and tuple(self.up_next()) != tuple(shown):
             return False
         if not 0 <= i < len(self._up_next):
             return False
         title, data, gain, url = self._up_next.pop(i)
         self.up_next_changed.emit(self.up_next())
-        return self._start_playing(data, gain, title, url)
+        return self._start_playing(data, gain, title, url, after=after)
 
     def move_up_next(self, i: int, to: int, shown=None) -> bool:
         """Up next's song `i` dragged to place `to`. Out of date `shown` does nothing."""
@@ -644,8 +652,10 @@ class LinkBar(QFrame):
         return True
 
     def _start_playing(self, data, gain: float, title: str, url: str,
-                       solo: bool = False) -> bool:
-        v = self.engine.play(PLAY_ID, data, gain, mode="solo" if solo else "restart")
+                       solo: bool = False,
+                       after: tuple[str, float] | None = None) -> bool:
+        more = {"after": after} if after else {}
+        v = self.engine.play(PLAY_ID, data, gain, mode="solo" if solo else "restart", **more)
         if v is None:
             busy.toast(self, html.escape(_("No audio device is open, pick one in Setup.")),
                        "warn")

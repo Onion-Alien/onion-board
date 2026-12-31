@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows 的智慧型應用程式控制（Smart App Control）停止了 Onion Board 的設定（錯誤 {code}）。請過一分鐘再試一次。如果一直這樣，請使用虛擬音源線：在遊戲和語音聊天裡把它選為麥克風。",
   "It asks because adding a driver to your mic needs your OK.": "Windows 會問，是因為替麥克風加上驅動程式需要你的同意。",
   "Without the driver, your sounds won't go through to Discord or games.": "沒有驅動程式，你的音效傳不到 Discord 或遊戲裡。",
-  "Next: {name}": "接下來：{name}",
   "See what plays next": "看看接下來播放什麼",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "仍在等待 {devices} 啟動。其他音訊裝置這段時間可以正常使用。",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "隨時隨地把 Onion Board 叫到最前面，即使它已最小化或視窗已關閉。",
@@ -6503,5 +6502,11 @@
   "More mics and headphones work": "支援更多麥克風和耳機",
   "Open the app with a hotkey": "用快速鍵開啟應用程式",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "在 設定 → 快速鍵 裡設定。就算在系統匣裡，Onion Board 也會來到最前面。",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "自動播放執行時，播放列上會顯示下一個音效的名稱。點一下就能看到接下來的 8 個並調整順序。"
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "自動播放執行時，播放列上會顯示下一個音效的名稱。點一下就能看到接下來的 8 個並調整順序。",
+  "Fade between songs": "歌曲間淡入淡出",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "下一首歌自動開始時（「下一首」，或設為「連續播放」的自動播放），它會淡入，同時上一首淡出。設為「重複」的歌曲不會淡出。",
+  "+{n} more": "還有 {n} 個",
+  "Nothing waiting": "沒有等待播放的聲音",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "在聲音上按右鍵並選擇「下一首播放」，或開始自動播放。接下來要播放的會依序顯示在這裡。",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "在 設定 → 一般 裡選擇：一首歌漸漸變小聲，下一首同時漸漸響起。"
 }

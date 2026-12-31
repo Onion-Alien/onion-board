@@ -6992,7 +6992,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "أوقفت ميزة Smart App Control في Windows إعداد Onion Board (الخطأ {code}). حاول مرة أخرى بعد دقيقة. إذا استمر حدوث ذلك، فاستخدم الكابل الافتراضي: تختاره كميكروفون في ألعابك والدردشة الصوتية.",
   "It asks because adding a driver to your mic needs your OK.": "يسأل Windows لأن إضافة تعريف إلى ميكروفونك تحتاج إلى موافقتك.",
   "Without the driver, your sounds won't go through to Discord or games.": "بدون التعريف لن تصل أصواتك إلى Discord أو الألعاب.",
-  "Next: {name}": "التالي: {name}",
   "See what plays next": "شاهد ما سيُشغَّل بعد ذلك",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "ما زلنا ننتظر بدء تشغيل {devices}. تعمل أجهزة الصوت الأخرى في هذه الأثناء.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "يُظهر Onion Board في المقدمة من أي مكان، حتى لو كان مصغّرًا أو كانت نافذته مغلقة.",
@@ -7093,5 +7092,11 @@
   "More mics and headphones work": "ميكروفونات وسماعات أكثر تعمل",
   "Open the app with a hotkey": "افتح التطبيق باختصار",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "عيّنه في الإعدادات → الاختصارات. يظهر Onion Board في المقدمة، حتى من منطقة الإشعارات.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "أثناء عمل التشغيل التلقائي يظهر اسم الصوت التالي في شريط المشغّل. انقر عليه لرؤية الأصوات الثمانية التالية وتغيير ترتيبها."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "أثناء عمل التشغيل التلقائي يظهر اسم الصوت التالي في شريط المشغّل. انقر عليه لرؤية الأصوات الثمانية التالية وتغيير ترتيبها.",
+  "Fade between songs": "تلاشٍ بين الأغاني",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "عندما تبدأ الأغنية التالية من تلقاء نفسها (من «التالي»، أو «التشغيل التلقائي» على «بلا توقف»)، تظهر تدريجيًا بينما تتلاشى السابقة. الأغنية التي عليها «تكرار» لا تتلاشى أبدًا.",
+  "+{n} more": "+{n} أخرى",
+  "Nothing waiting": "لا شيء في الانتظار",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "انقر بزر الفأرة الأيمن على صوت واختر «شغّل التالي»، أو ابدأ «التشغيل التلقائي». ما سيُشغَّل بعد ذلك يظهر هنا بالترتيب.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "اختره في الإعدادات → عام: تتلاشى أغنية بينما تظهر التالية تدريجيًا."
 }

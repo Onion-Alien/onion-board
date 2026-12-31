@@ -2,8 +2,23 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
-## 2.19.0 — 2026-12-30
+## 2.19.0 — 2026-12-31
 
+- **Fade one song into the next.** Settings → General → *Fade between songs* (off at first):
+  when the next song starts by itself, from Up next or an Autoplay set to Non-stop, shuffled
+  or in order, the one ending fades out while it fades in, for you and for everyone else.
+- Up next is always in the row over the player now, right of what's playing. It names the
+  next sounds, as many as fit, then how many more. Click it for the whole list: play one
+  now, take one out, drag them or clear the queue.
+- What a running Autoplay plays next, shuffled too, is in Up next with your queue.
+- The Up next list shows your queued sounds before songs from a link or a search, the order
+  they really play in.
+- The "Up next: …" message no longer pops up while the row over the player already says it.
+- A long song no longer cuts out while other programs keep the drive busy: the app now
+  reads much more of the song at once, and further ahead.
+- Adding a sound from YouTube leaves less behind in memory: the app no longer loads a second
+  copy of the downloader next to the one its download helper uses.
+- On a PC short of memory, keeping the app's busy part in memory takes about 3 MB less.
 - Trying out voices no longer fills up memory. While your mic runs, the app kept the effects
   of every voice you picked until you closed it: up to about 45 MB after a lot of them. It now
   keeps this voice's and the one before.
@@ -205,9 +220,9 @@ Changes not released yet are in [changelog.d/](changelog.d/), one file per chang
   at once and one of them took many seconds to come back (a wireless headset switched off,
   a slow driver), your mic, headphones and other outputs all waited for it. Now the others
   come back within a few seconds.
-- Autoplay shows which sound comes next, shuffled and random ones too. The next sound's name
-  is in the player bar on every tab; click it, or the list button on the autoplay's card, to
-  see the next 8. Play one now, take one out, or drag them into another order.
+- Autoplay shows which sounds come next, shuffled and random ones too: in Up next, over the
+  player, and behind the list button on the autoplay's card. Play one now, take one out, or
+  drag them into another order.
 - Adding a sound pack no longer fails when a virus scanner or the app itself has one of the
   pack's files open for a moment. The same goes for exporting a backup, playing a sound
   from the store, making your sounds smaller, importing a voice and downloading a language.

@@ -162,8 +162,10 @@ class WindowTabs(WindowParts):
             def update_autoplay():
                 set_tab_live(self.tabs, TAB_INDEX[key], bool(auto.run.running()),
                              _("Autoplay is on"), key)
+                for a in auto.run.running():   # (its next sounds picked, for Up next)
+                    auto.run.coming(a)
                 self.playctl._update_chips(self.engine.playing())
-                if self.playctl._auto_put:   # (its next sound may have changed)
+                if self.playctl._auto_put:   # (what it's doing has changed)
                     self.playctl._auto_put()
 
             auto.run.changed.connect(update_autoplay)

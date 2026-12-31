@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windows' Smart App Control stoppede Onion Boards opsætning (fejl {code}). Prøv igen om et minut. Bliver det ved med at ske, så brug det virtuelle kabel: du vælger det som mikrofon i dine spil og din stemmechat.",
   "It asks because adding a driver to your mic needs your OK.": "Windows spørger, fordi det kræver dit ja at føje en driver til din mikrofon.",
   "Without the driver, your sounds won't go through to Discord or games.": "Uden driveren kommer dine lyde ikke igennem til Discord eller spil.",
-  "Next: {name}": "Næste: {name}",
   "See what plays next": "Se, hvad der afspilles som det næste",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Venter stadig på, at {devices} starter. Dine andre lydenheder virker imens.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Henter Onion Board frem, uanset hvor du er, også når den er minimeret eller vinduet er lukket.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Flere mikrofoner og hovedtelefoner virker",
   "Open the app with a hotkey": "Åbn appen med en genvejstast",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Vælg den under Indstillinger → Genvejstaster. Onion Board kommer frem, også fra proceslinjens bakke.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mens Autoafspilning kører, står den næste lyds navn i afspillerlinjen. Klik på det for at se de næste 8 og ændre rækkefølgen."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mens Autoafspilning kører, står den næste lyds navn i afspillerlinjen. Klik på det for at se de næste 8 og ændre rækkefølgen.",
+  "Fade between songs": "Glidende overgang mellem sange",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Når den næste sang starter af sig selv (Næste i køen, eller Autoafspilning på Uden pause), fader den ind, mens den forrige fader ud. En sang på Gentag fader aldrig.",
+  "+{n} more": "+{n} mere",
+  "Nothing waiting": "Intet venter",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Højreklik på en lyd, og vælg Afspil som næste, eller start Autoafspilning. Det næste vises her i rækkefølge.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Vælg det under Indstillinger → Generelt: den ene sang toner ud, mens den næste toner ind."
 }

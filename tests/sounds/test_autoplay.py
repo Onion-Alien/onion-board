@@ -900,7 +900,7 @@ def test_next_ones_follow_the_settings_and_the_board(board):  # noqa: F811
     assert len(run.coming(a)) == 3
     for _ in range(3):
         run.next_now(a)
-    assert run.coming(a) == [] and run.next_name(a) == ""
+    assert run.coming(a) == [] and run.up_next() == []
     assert "coming" not in a.to_raw() and a.duplicate().coming == []
 
 
@@ -928,7 +928,7 @@ def test_next_list_plays_removes_and_moves(board, qapp):  # noqa: F811
     assert a.coming[:2] == ["s1", "s2"] and len(a.coming) == runner.COMING
     pop._rows[0][2].on_move(1)
     assert a.coming[:2] == ["s2", "s1"]
-    assert run.next_name(a) == board.meta("s2").name
+    assert run.up_next()[0][1][0] == "s2"
     pop._rows[2][2].on_play()
     assert a.now == "s3" and a.coming[:2] == ["s2", "s1"]
     assert pop.isVisible()
@@ -957,31 +957,57 @@ def test_next_list_is_in_the_menu_of_a_narrow_card(board, qapp):  # noqa: F811
     tab.coming.popup.close()
 
 
-def test_chip_says_the_next_sound_and_opens_the_list(board, qapp):  # noqa: F811
-    a, tab, run = add(board, order="random"), board.autoplay, board.autoplay.run
+def test_up_next_says_the_next_sounds_and_opens_the_list(board, qapp):  # noqa: F811
+    a, run, chip = add(board, order="shuffle"), board.autoplay.run, board._up_next_chip
     board.resize(1180, 720)
     board.show()
     run.start(a)
 
-    def after():
+    def coming():
         qapp.processEvents()
-        return next(b for b in board.playing_row.findChildren(QPushButton)
-                    if b.text().startswith("Next: ") and b.isVisible())
-    assert after().text()[:12] == f"Next: {run.next_name(a)}"[:12]   # (a long name is cut)
-    after().click()
-    pop = tab.coming.popup
-    assert pop.isVisible()
+        return [board.meta(s).name for s in a.coming]
+    assert list(chip.names) == coming() and len(chip.names) == runner.COMING
+    assert chip.shown()[1] == chip.names[0]
+    # said once: the autoplay's own chip doesn't name it too
+    assert not any(b.text().startswith("Next: ") for b in
+                   board.playing_row.findChildren(QPushButton))
+    chip.click()
+    pop = board._up_next_popup
+    assert pop.isVisible() and pop.clear.isHidden() and pop.count.text() == a.name
+    assert [r[2].text for r in pop._rows] == coming()
     run.next_now(a)
-    sounds(board, a)   # the chip is made again as the sound starts: the list hangs on it
     board.playctl._update_chips(board.engine.playing())
-    qapp.processEvents()
-    assert pop.isVisible() and pop._anchor is after()
+    assert list(chip.names) == coming() == [r[2].text for r in pop._rows]
+    pop._rows[2][2].on_x()
+    assert list(chip.names) == coming() == [r[2].text for r in pop._rows]
     board.resize(1180, 640)   # the row moves up: the list goes with it, never over it
     qapp.processEvents()
     board.playctl._fit_up_next()   # (what the row calls when it moves)
-    assert pop.geometry().bottom() < after().mapToGlobal(after().rect().topLeft()).y()
-    assert after().text()[:12] == f"Next: {run.next_name(a)}"[:12]   # (a long name is cut)
-    pop.close()
+    assert pop.geometry().bottom() < chip.mapToGlobal(chip.rect().topLeft()).y()
+    board.playctl._queue = ["s0"]   # yours first, then its own; Clear leaves those
+    board.playctl._update_chips(board.engine.playing())
+    assert list(chip.names) == [board.meta("s0").name, *coming()]
+    assert pop.clear.isVisible() and pop.count.text() == f"1 · {a.name}"
+    pop.clear.click()
+    assert list(chip.names) == coming()
+    a.rules["count"] = a.played + 2   # its last two: no "…" after them
+    run.changed.emit()
+    assert chip.total == 2
+    run.stop(a)
+    qapp.processEvents()
+    qapp.processEvents()
+    assert chip.names == () and chip.said == "Nothing waiting"
+
+
+def test_up_next_of_several_autoplays_is_the_next_one_of_each(board, qapp):  # noqa: F811
+    run = board.autoplay.run
+    a, b = add(board, order="random"), add(board, order="random")
+    run.start(a)
+    run.start(b)
+    a.left, b.left = 90.0, 30.0
+    board.playctl._update_chips(board.engine.playing())
+    assert list(board._up_next_chip.names) == [
+        board.meta(x.coming[0]).name for x in (b, a)]   # the soonest first
 
 
 @pytest.mark.parametrize("size", [(1180, 720), (960, 700)])

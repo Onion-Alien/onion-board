@@ -297,7 +297,9 @@ QFrame#transport QPushButton#upnextchip { background:$btn; }
 QFrame#chip QPushButton { background:transparent; border:none; padding:2px 6px; }
 QPushButton#upnextchip { background:$panel; border:1px solid transparent; border-radius:14px;
     padding:0; }
-QPushButton#upnextchip:hover { background:$btn_hover; }
+QPushButton#upnextchip[empty="true"], QFrame#transport QPushButton#upnextchip[empty="true"] {
+    background:transparent; }
+QFrame#transport QPushButton#upnextchip:hover, QPushButton#upnextchip:hover { background:$btn_hover; }
 QPushButton#upnextchip:focus { border-color:$accent; }
 QFrame#chip QPushButton#chipname { font-weight:600; }
 QFrame#chip QPushButton#chipname[stopnext="true"] { padding-right:2px; }

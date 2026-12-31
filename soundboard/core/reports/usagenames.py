@@ -456,10 +456,10 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "live-setup-said-no", "live-setup-cancel",
             # the Voice tab's setups: one saved, one renamed
             "voice-setup-saved", "voice-setup-renamed",
-            # the Up next chip opened, its Clear, a row played now or dragged; the Live
-            # switch's "muted a long time" ring
-            "upnext-opened", "upnext-cleared", "upnext-play-now", "upnext-reordered",
-            "muted-ring",
+            # Up next opened (with nothing waiting too), its Clear, a row played now or
+            # dragged; the Live switch's "muted a long time" ring
+            "upnext-opened", "upnext-opened-empty", "upnext-cleared", "upnext-play-now",
+            "upnext-reordered", "muted-ring",
             # the first close's question: Keep running or Close fully
             "close-ask-keep", "close-ask-quit",
             # the tray's Voice changer menu: switched on / off, a voice picked, Clean mic
@@ -589,6 +589,8 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             # Board & audio settings (features_now, plus overlap toggle): Overlap, Press
             # again to stop, category auto-switch by app, instant replay, MIDI hotkeys,
             # scoped hotkeys, EQ, ducking, mic gate
+            # one song faded into the next; Fade between songs isn't Off (features_now)
+            "song-fade", "song-fade-on",
             "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
             "midi-hotkeys",
             # pads opened by the MIDI helper, once Windows' MIDI service had restarted

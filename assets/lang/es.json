@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "El Control inteligente de aplicaciones (Smart App Control) de Windows ha detenido la configuración de Onion Board (error {code}). Inténtalo de nuevo en un minuto. Si sigue pasando, usa el cable virtual: lo eliges como micro en tus juegos y en el chat de voz.",
   "It asks because adding a driver to your mic needs your OK.": "Pregunta porque añadir un driver a tu micro necesita tu permiso.",
   "Without the driver, your sounds won't go through to Discord or games.": "Sin el driver, tus sonidos no llegarán a Discord ni a los juegos.",
-  "Next: {name}": "Siguiente: {name}",
   "See what plays next": "Mira qué suena después",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Seguimos esperando a que se inicie {devices}. Tus otros dispositivos de sonido funcionan mientras tanto.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Trae Onion Board al frente desde cualquier sitio, aunque esté minimizado o con la ventana cerrada.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Funcionan más micros y auriculares",
   "Open the app with a hotkey": "Abre la app con un atajo",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Elígelo en Ajustes → Atajos. Onion Board pasa al frente, incluso desde la bandeja.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mientras la Reproducción automática está en marcha, el nombre del siguiente sonido está en la barra del reproductor. Haz clic en él para ver los 8 siguientes y cambiar su orden."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mientras la Reproducción automática está en marcha, el nombre del siguiente sonido está en la barra del reproductor. Haz clic en él para ver los 8 siguientes y cambiar su orden.",
+  "Fade between songs": "Fundido entre canciones",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Cuando la siguiente canción empieza sola (A continuación, o Reproducción automática en Sin pausa), entra poco a poco mientras la anterior se apaga. Una canción en Repetir nunca se funde.",
+  "+{n} more": "+{n} más",
+  "Nothing waiting": "Nada en espera",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Haz clic derecho en un sonido y elige Reproducir a continuación, o inicia Reproducción automática. Lo que suena después aparece aquí, en orden.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Elígelo en Ajustes → General: una canción baja mientras la siguiente sube."
 }

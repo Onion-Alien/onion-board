@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Pinahinto ng Smart App Control ng Windows ang setup ng Onion Board (error {code}). Subukan ulit pagkalipas ng isang minuto. Kung paulit-ulit itong mangyari, gamitin ang virtual cable: pipiliin mo ito bilang mic sa games at voice chat mo.",
   "It asks because adding a driver to your mic needs your OK.": "Nagtatanong ito dahil kailangan ang OK mo para magdagdag ng driver sa mic mo.",
   "Without the driver, your sounds won't go through to Discord or games.": "Kung wala ang driver, hindi aabot ang mga sound mo sa Discord o games.",
-  "Next: {name}": "Susunod: {name}",
   "See what plays next": "Tingnan kung ano ang susunod na tutugtog",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Hinihintay pa ring magsimula ang {devices}. Gumagana naman ang iba mong sound device.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Dinadala ang Onion Board sa harap kahit nasaan ka, kahit naka-minimize ito o nakasara ang window nito.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Mas maraming mic at headphones ang gumagana",
   "Open the app with a hotkey": "Buksan ang app gamit ang hotkey",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "I-set ito sa Settings → Mga hotkey. Lalabas sa harap ang Onion Board, kahit galing sa tray.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Habang tumatakbo ang Autoplay, nasa player bar ang pangalan ng susunod na sound. I-click ito para makita ang susunod na 8 at baguhin ang ayos nila."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Habang tumatakbo ang Autoplay, nasa player bar ang pangalan ng susunod na sound. I-click ito para makita ang susunod na 8 at baguhin ang ayos nila.",
+  "Fade between songs": "Fade sa pagitan ng mga kanta",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kapag kusang nagsimula ang susunod na kanta (Susunod, o Autoplay na naka-Tuloy-tuloy), unti-unti itong lumalakas habang humihina ang nauna. Hindi kailanman nagfe-fade ang kantang naka-Ulitin.",
+  "+{n} more": "+{n} pa",
+  "Nothing waiting": "Walang naghihintay",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "I-right-click ang sound at piliin ang Isunod sa pag-play, o magsimula ng Autoplay. Dito lalabas ang mga susunod na tutugtog, ayon sa ayos.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Piliin ito sa Settings → General: humihina ang isang kanta habang lumalakas ang susunod."
 }

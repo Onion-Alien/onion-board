@@ -301,8 +301,8 @@ def test_keyboard_plays_picks_and_moves_focus(window):
 def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qapp):
     """Every pad was its own Tab stop, and the pads sat at the end of the Tab order (after
     the player bar): with 40 sounds, 40 Tabs to reach Stop all or Settings. Now Tab goes
-    categories, the overlay and hotkeys icons, one pad, the player bar; the arrows move between the
-    pads."""
+    categories, the overlay and hotkeys icons, one pad, Live controls, Up next, the player bar; the
+    arrows move between the pads."""
     from PySide6.QtTest import QTest
     w = window
     add_sounds(w, *(f"Pad {i}" for i in range(12)))
@@ -323,14 +323,18 @@ def test_tab_stops_once_on_the_pads_between_categories_and_player_bar(window, qa
     assert between[:2] == [w.btn_overlay, w.btn_keys]
     assert QApplication.focusWidget() is shown[0]
     QTest.keyClick(shown[0], Qt.Key_Tab)
+    # the row right above the player bar, as it reads: Live controls, then Up next
+    above = [w.live_dock.header] if QApplication.focusWidget() is w.live_dock.header else []
+    above.append(w._up_next_chip)
+    for at in above:
+        assert QApplication.focusWidget() is at and at.width() > 0
+        QTest.keyClick(at, Qt.Key_Tab)
     after = QApplication.focusWidget()
-    if after is w.live_dock.header:   # (the Live controls header sits right above it)
-        QTest.keyClick(after, Qt.Key_Tab)
-        after = QApplication.focusWidget()
     assert after.parentWidget() is w.btn_st.parentWidget()   # the player bar
     QTest.keyClick(after, Qt.Key_Backtab)
-    if QApplication.focusWidget() is w.live_dock.header:
-        QTest.keyClick(w.live_dock.header, Qt.Key_Backtab)
+    for back in reversed(above):
+        assert QApplication.focusWidget() is back
+        QTest.keyClick(back, Qt.Key_Backtab)
     assert QApplication.focusWidget() is shown[-1]   # back into the pads: the last one
     QTest.keyClick(shown[-1], Qt.Key_Backtab)
     for back in reversed(between):

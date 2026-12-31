@@ -6402,7 +6402,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control Windows menghentikan persediaan Onion Board (ralat {code}). Cuba lagi dalam seminit. Jika ia terus berlaku, gunakan kabel maya: anda pilihnya sebagai mikrofon dalam permainan dan sembang suara.",
   "It asks because adding a driver to your mic needs your OK.": "Windows bertanya kerana menambah pemacu pada mikrofon anda memerlukan kebenaran anda.",
   "Without the driver, your sounds won't go through to Discord or games.": "Tanpa pemacu, bunyi anda tidak akan sampai ke Discord atau permainan.",
-  "Next: {name}": "Seterusnya: {name}",
   "See what plays next": "Lihat apa yang dimainkan seterusnya",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Masih menunggu {devices} bermula. Peranti bunyi anda yang lain berfungsi sementara itu.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Membawa Onion Board ke hadapan dari mana-mana sahaja, walaupun ia diminimumkan atau tetingkapnya ditutup.",
@@ -6503,5 +6502,11 @@
   "More mics and headphones work": "Lebih banyak mikrofon dan fon kepala berfungsi",
   "Open the app with a hotkey": "Buka aplikasi dengan hotkey",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Tetapkannya di Tetapan → Hotkey. Onion Board muncul di hadapan, walaupun dari dulang.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Semasa Automain berjalan, nama bunyi seterusnya ada pada bar pemain. Klik untuk melihat 8 yang seterusnya dan menukar susunannya."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Semasa Automain berjalan, nama bunyi seterusnya ada pada bar pemain. Klik untuk melihat 8 yang seterusnya dan menukar susunannya.",
+  "Fade between songs": "Fade antara lagu",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade.",
+  "+{n} more": "+{n} lagi",
+  "Nothing waiting": "Tiada yang menunggu",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Pilih di Tetapan → Umum: satu lagu beransur perlahan sementara yang seterusnya beransur kuat."
 }

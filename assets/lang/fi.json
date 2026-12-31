@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Windowsin Smart App Control pysäytti Onion Boardin käyttöönoton (virhe {code}). Yritä uudestaan minuutin päästä. Jos näin käy toistuvasti, käytä virtuaalikaapelia: valitset sen mikiksi peleissä ja puhechatissa.",
   "It asks because adding a driver to your mic needs your OK.": "Windows kysyy, koska ohjaimen lisääminen mikkiisi vaatii lupasi.",
   "Without the driver, your sounds won't go through to Discord or games.": "Ilman ohjainta äänesi eivät mene läpi Discordiin tai peleihin.",
-  "Next: {name}": "Seuraavaksi: {name}",
   "See what plays next": "Katso, mitä soi seuraavaksi",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Odotetaan yhä, että {devices} käynnistyy. Muut äänilaitteesi toimivat sillä välin.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Tuo Onion Boardin etualalle mistä tahansa, myös kun se on pienennetty tai sen ikkuna on suljettu.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Useammat mikit ja kuulokkeet toimivat",
   "Open the app with a hotkey": "Avaa sovellus pikanäppäimellä",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Aseta se kohdassa Asetukset → Pikanäppäimet. Onion Board tulee eteen, myös ilmaisinalueelta.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Kun Automaattitoisto on käynnissä, seuraavan äänen nimi näkyy soitinpalkissa. Napsauta sitä, niin näet seuraavat 8 ja voit vaihtaa niiden järjestystä."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Kun Automaattitoisto on käynnissä, seuraavan äänen nimi näkyy soitinpalkissa. Napsauta sitä, niin näet seuraavat 8 ja voit vaihtaa niiden järjestystä.",
+  "Fade between songs": "Häivytys kappaleiden välillä",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Kun seuraava kappale alkaa itsestään (Seuraavana tai Automaattitoisto tilassa Tauotta), se voimistuu samalla kun edellinen häipyy. Toistettava kappale ei koskaan häivy.",
+  "+{n} more": "+{n} lisää",
+  "Nothing waiting": "Mikään ei odota",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Napsauta ääntä oikealla ja valitse Soita seuraavaksi, tai käynnistä Automaattitoisto. Seuraavaksi soivat näkyvät täällä järjestyksessä.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Valitse se kohdassa Asetukset → Yleiset: kappale häipyy samalla, kun seuraava voimistuu."
 }

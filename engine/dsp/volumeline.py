@@ -18,6 +18,7 @@ import numpy as np
 
 BEND = 2.5          # a curve of 1 raises the part's 0..1 to the power 2 ** BEND
 TAB = 128           # ...looked up at this many even steps along the part (shape)
+JOIN_STEPS = 32     # straight steps a fade into the next song is drawn with (joined)
 MIN_GAP_S = 0.01    # points closer than this in time would make a step
 
 
@@ -127,6 +128,29 @@ def gain_of(pts, at: np.ndarray) -> np.ndarray:
 def level_at(pts, t: float) -> float:
     """One level, of points already placed (`points`)."""
     return float(gain_of(pts, np.array([t]))[0])
+
+
+def joined(line, length: float, secs: float, rising: bool) -> tuple[tuple[float, ...], ...]:
+    """The line with one song's half of a fade into the next on it: over its first
+    (`rising`) or last `secs` seconds it's multiplied by a quarter of a sine, so the two
+    halves together stay as loud as either song. A stored line, its points from the start."""
+    pts = points(line, length)
+    lo, hi = (0.0, secs) if rising else (length - secs, length)
+    inside = np.linspace(lo, hi, JOIN_STEPS + 1)
+    ts = np.unique(np.concatenate([inside, [p[0] for p in pts]]))
+    ts = ts[np.append(True, np.diff(ts) >= MIN_GAP_S / 10)]
+    ts[-1] = length
+    was = gain_of(pts, ts)
+    at = np.clip((ts - lo) / max(hi - lo, 1e-6), 0.0, 1.0) * (math.pi / 2)
+    curve = np.sin(at) if rising else np.cos(at)
+    bends = {p[0]: p[2] for p in pts}
+    out = []
+    for k, (t, lv, g) in enumerate(zip(ts, was, curve)):
+        nxt = ts[k + 1] if k + 1 < len(ts) else length
+        # a bent part keeps its bend outside the fade; inside it the steps are its shape
+        clear = float(t) in bends and nxt in bends and (t >= hi if rising else nxt <= lo)
+        out.append((float(t), float(lv * max(g, 0.0)), bends[float(t)] if clear else 0.0))
+    return tuple(out)
 
 
 def fades(line, length: float) -> tuple[float, float]:

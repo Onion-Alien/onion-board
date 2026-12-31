@@ -43,6 +43,7 @@ def test_features_now_covers_audited_settings():
     tracked = {
         "autoplay-configured", "resource-auto-release", "save-edits-over-original",
         "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
+        "song-fade-on",
         "midi-hotkeys", "scoped-hotkeys", "eq-on", "ducking-on", "mic-gate",
     }
     assert not (tracked & base)
@@ -54,6 +55,7 @@ def test_features_now_covers_audited_settings():
         save_edits_over_original=True,
         overlap_sounds=True,
         press_again_stops=True,
+        song_fade=4.0,
         category_programs={"game.exe": "Memes"},
         category_programs_on=True,
         replay_hotkey="ctrl+alt+r",

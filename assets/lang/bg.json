@@ -6520,7 +6520,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control на Windows спря настройката на Onion Board (грешка {code}). Опитай пак след минута. Ако продължава да се случва, ползвай виртуалния кабел: избираш го като микрофон в игрите и гласовия чат.",
   "It asks because adding a driver to your mic needs your OK.": "Пита, защото добавянето на драйвер към микрофона ти изисква твоето съгласие.",
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера звуците ти няма да стигат до Discord и игрите.",
-  "Next: {name}": "Следва: {name}",
   "See what plays next": "Виж какво следва",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Още чакаме {devices} да стартира. Другите ти звукови устройства работят междувременно.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показва Onion Board най-отпред, където и да си, дори когато е минимизиран или прозорецът му е затворен.",
@@ -6621,5 +6620,11 @@
   "More mics and headphones work": "Повече микрофони и слушалки работят",
   "Open the app with a hotkey": "Отвори приложението с бърз клавиш",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Задай го в Настройки → Бързи клавиши. Onion Board излиза отпред, дори от системния трей.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Докато Автопускане работи, името на следващия звук е в лентата на плейъра. Щракни го, за да видиш следващите 8 и да смениш реда им."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Докато Автопускане работи, името на следващия звук е в лентата на плейъра. Щракни го, за да видиш следващите 8 и да смениш реда им.",
+  "Fade between songs": "Плавен преход между песните",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Когато следващата песен започне сама („Следва“ или „Автопускане“ на „Без паузи“), тя се усилва плавно, докато предишната заглъхва. Песен на „Повторение“ никога не заглъхва.",
+  "+{n} more": "+ още {n}",
+  "Nothing waiting": "Нищо не чака",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Щракни с десен бутон върху звук и избери „Пусни следващ“ или стартирай „Автопускане“. Следващите звуци се показват тук по ред.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Избери го в Настройки → Общи: едната песен заглъхва, докато следващата се усилва."
 }

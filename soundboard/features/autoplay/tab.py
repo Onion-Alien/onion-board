@@ -295,10 +295,10 @@ class AutoplayTab(QWidget):
             c.refresh()
 
 
-def chip(run: Runner, show, coming: ComingList):
+def chip(run: Runner, show):
     """The running autoplays in the Now playing row, on every tab: one by name with its
-    countdown, the sound it plays next (a click lists them), its "next now" and its stop;
-    several share one chip."""
+    countdown, its "next now" and its stop; several share one chip. The sounds it plays
+    next are in Up next, beside it."""
     f = QFrame()
     f.setObjectName("chip")
     h = QHBoxLayout(f)
@@ -313,31 +313,11 @@ def chip(run: Runner, show, coming: ComingList):
     name.setToolTip(_("Open Autoplay"))
     name.clicked.connect(show)
     h.addWidget(name)
-    after = QPushButton()
-    after.setObjectName("chipname")
-    after.setProperty("stopnext", True)
-    icons.set_icon(after, "list", "muted", size=16)
-    after.setToolTip(_("See what plays next"))
-    after.clicked.connect(lambda: one and coming.open(one, after, on_chip=True))
-    after.hide()
-    if one is not None:
-        h.addWidget(after)
-        coming.chip_made(after)
-
-    def put_next():
-        full = run.next_name(one) if one is not None else ""
-        after.setVisible(bool(full))
-        if full:
-            short = after.fontMetrics().elidedText(full, Qt.TextElideMode.ElideRight, 160)
-            text = _("Next: {name}", name=short).replace("&", "&&")
-            if text != after.text():
-                after.setText(text)
 
     def put():
         now = run.running()
         if not now:
             return
-        put_next()
         if len(now) == 1:
             a = now[0]
             when = state(a)

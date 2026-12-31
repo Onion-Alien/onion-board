@@ -6638,7 +6638,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Smart App Control ve Windows zastavil nastavení Onion Board (chyba {code}). Zkus to znovu za minutu. Pokud se to bude opakovat, použij virtuální kabel: vybereš ho jako mikrofon ve hrách a hlasovém chatu.",
   "It asks because adding a driver to your mic needs your OK.": "Ptají se proto, že přidání ovladače k mikrofonu potřebuje tvůj souhlas.",
   "Without the driver, your sounds won't go through to Discord or games.": "Bez ovladače se tvoje zvuky do Discordu ani her nedostanou.",
-  "Next: {name}": "Další: {name}",
   "See what plays next": "Podívat se, co se přehraje dál",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Pořád čekáme, až se spustí {devices}. Tvoje ostatní zvuková zařízení zatím fungují.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Zobrazí Onion Board v popředí, ať jsi kdekoli, i když je minimalizovaný nebo má zavřené okno.",
@@ -6739,5 +6738,11 @@
   "More mics and headphones work": "Funguje více mikrofonů a sluchátek",
   "Open the app with a hotkey": "Otevři aplikaci zkratkou",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Nastav ji v Nastavení → Zkratky. Onion Board přijde do popředí, i z oznamovací oblasti.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Když běží Automatické přehrávání, je název dalšího zvuku v liště přehrávače. Klikni na něj, uvidíš dalších 8 a můžeš změnit jejich pořadí."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Když běží Automatické přehrávání, je název dalšího zvuku v liště přehrávače. Klikni na něj, uvidíš dalších 8 a můžeš změnit jejich pořadí.",
+  "Fade between songs": "Prolínání skladeb",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Když další skladba začne sama (Další na řadě nebo Automatické přehrávání na Bez pauz), postupně zesílí, zatímco ta předchozí doznívá. Skladba na Opakovat se nikdy neprolíná.",
+  "+{n} more": "+{n} dalších",
+  "Nothing waiting": "Nic nečeká",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klikni na zvuk pravým tlačítkem a vyber Přehrát jako další, nebo spusť Automatické přehrávání. Co se přehraje dál, uvidíš tady v pořadí.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Vyber ho v Nastavení → Obecné: jedna skladba se ztišuje a další mezitím zesiluje."
 }

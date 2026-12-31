@@ -6638,7 +6638,6 @@
   "Windows' Smart App Control stopped Onion Board's set-up (error {code}). Try again in a minute. If it keeps happening, use the virtual cable: you pick it as the mic in your games and voice chat.": "Интеллектуальное управление приложениями (Smart App Control) в Windows остановило настройку Onion Board (ошибка {code}). Попробуй ещё раз через минуту. Если это повторяется, используй виртуальный кабель: выбери его как микрофон в играх и голосовом чате.",
   "It asks because adding a driver to your mic needs your OK.": "Windows спрашивает, потому что для добавления драйвера к микрофону нужно твоё разрешение.",
   "Without the driver, your sounds won't go through to Discord or games.": "Без драйвера твои звуки не дойдут до Discord и игр.",
-  "Next: {name}": "Дальше: {name}",
   "See what plays next": "Посмотреть, что будет дальше",
   "Still waiting for {devices} to start. Your other sound devices work meanwhile.": "Всё ещё ждём запуска: {devices}. Остальные звуковые устройства пока работают.",
   "Brings Onion Board to the front from anywhere, even when it's minimized or its window is closed.": "Показывает Onion Board поверх других окон, где бы вы ни были, даже если он свёрнут или его окно закрыто.",
@@ -6739,5 +6738,11 @@
   "More mics and headphones work": "Работает больше микрофонов и наушников",
   "Open the app with a hotkey": "Открывай приложение горячей клавишей",
   "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Задай её в Настройки → Горячие клавиши. Onion Board выйдет на передний план, даже из трея.",
-  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Пока работает Автозапуск, название следующего звука видно на панели плеера. Нажми на него, чтобы увидеть следующие 8 и поменять их порядок."
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Пока работает Автозапуск, название следующего звука видно на панели плеера. Нажми на него, чтобы увидеть следующие 8 и поменять их порядок.",
+  "Fade between songs": "Плавный переход между песнями",
+  "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Когда следующая песня начинается сама («Дальше» или «Автозапуск» в режиме «Без пауз»), она плавно нарастает, а прошлая затихает. Песня на «Повторе» никогда не затихает.",
+  "+{n} more": "+ещё {n}",
+  "Nothing waiting": "Ничего не ждёт",
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Нажми на звук правой кнопкой и выбери «Сыграть следующим» или включи Автозапуск. Что будет дальше, появится здесь по порядку.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Выбери его в Настройки → Общие: одна песня затихает, пока следующая набирает громкость."
 }

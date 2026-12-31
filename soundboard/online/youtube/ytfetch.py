@@ -570,20 +570,40 @@ def _ydl():
 def _download(url, dest, progress, feature: str = FEATURE,
               direct: bool = False, video: bool = False,
               thumbnail: bool = True, again: tuple[str, ...] = ()) -> tuple[Path, str]:
+    args = (url, dest, progress, feature, direct, video, thumbnail, again)
+    if ytworker.enabled:
+        # The helper has its own yt-dlp: imported here too, it was megabytes the app kept
+        # until it closed. (The lock: an update still waits for the download.)
+        with _lock.shared():
+            done = _download_with(None, *args)
+        if done is not None:
+            return done
     with _ydl() as yt_dlp:
-        if dest:
-            return _run(yt_dlp, url, Path(dest), progress, feature, direct, video, thumbnail,
-                        again)
-        # Our own temp folder: the caller only learns it on success, so a failed
-        # download (up to the size cap) must not be left behind in %TEMP%.
-        tmp = temp_folder()
-        try:
-            return _run(yt_dlp, url, tmp, progress, feature, direct, video, thumbnail, again)
-        except Cancelled:
-            pass   # deleted below: while it's being handled, yt-dlp still holds its file
-        except BaseException:
+        done = _download_with(yt_dlp, *args)
+    assert done is not None   # (only without yt_dlp)
+    return done
+
+
+def _download_with(yt_dlp, url, dest, progress, feature, direct, video, thumbnail,
+                   again) -> tuple[Path, str] | None:
+    """_download by `yt_dlp`, here, or with None by the helper process: None when there's
+    no helper to do it."""
+    if dest:
+        return _run(yt_dlp, url, Path(dest), progress, feature, direct, video, thumbnail,
+                    again)
+    # Our own temp folder: the caller only learns it on success, so a failed
+    # download (up to the size cap) must not be left behind in %TEMP%.
+    tmp = temp_folder()
+    try:
+        done = _run(yt_dlp, url, tmp, progress, feature, direct, video, thumbnail, again)
+        if done is None:
             _remove(tmp)
-            raise
+        return done
+    except Cancelled:
+        pass   # deleted below: while it's being handled, yt-dlp still holds its file
+    except BaseException:
+        _remove(tmp)
+        raise
     gc.collect()   # yt-dlp's file is held in a reference cycle till it's collected
     _remove(tmp)
     raise Cancelled
@@ -1017,7 +1037,7 @@ def save_video(path: Path, title: str) -> Path | None:
 
 def _run(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
          direct: bool = False, video: bool = False, thumbnail: bool = True,
-         again: tuple[str, ...] = ()) -> tuple[Path, str]:
+         again: tuple[str, ...] = ()) -> tuple[Path, str] | None:
     args = (yt_dlp, url, dest, progress, feature, direct, video, thumbnail, again)
     try:
         return _run_once(*args)
@@ -1029,7 +1049,7 @@ def _run(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
 
 def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
               direct: bool = False, video: bool = False, thumbnail: bool = True,
-              again: tuple[str, ...] = ()) -> tuple[Path, str]:
+              again: tuple[str, ...] = ()) -> tuple[Path, str] | None:
     _won.url = ""
     began = time.monotonic()
     try:
@@ -1040,8 +1060,10 @@ def _run_once(yt_dlp, url: str, dest: Path, progress, feature: str = FEATURE,
         opts["extract_flat"] = "in_playlist"
         # its card's look-up; not on the second try (it may be what failed)
         kept = None if tuple(again) == RETRY_CLIENTS else _kept_info(url, direct)
-        done = _run_helper(url, opts, progress, kept, video) if ytworker.enabled else None
-        if done is not None:
+        if yt_dlp is None:
+            done = _run_helper(url, opts, progress, kept, video)
+            if done is None:
+                return None
             info, path = done
             _won.url = str(info.get("url") or "")
             return _found(url, dest, path, info)
@@ -1079,7 +1101,7 @@ DOWNLOAD_QUIET_S = 300   # a helper download that says nothing for this long is 
 
 def _run_helper(url: str, opts: dict, progress, kept: dict | None = None,
                 video: bool = False) -> tuple[dict, Path] | None:
-    """_run's yt-dlp part in the helper process (ytworker); None: do it here. `kept`:
+    """_run's yt-dlp part in the helper process (ytworker); None: no helper. `kept`:
     its card's look-up (_kept_info), so it isn't looked up a second time."""
     began = time.monotonic()
     try:

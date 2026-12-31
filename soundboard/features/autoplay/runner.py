@@ -8,6 +8,7 @@ from datetime import datetime
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
+from engine.playback.engine import JOIN_AHEAD_S
 from engine.playback.shuffle import ShuffleBag
 from soundboard.core import tips
 from soundboard.core.community import achievements
@@ -166,14 +167,20 @@ class Runner(QObject):
         return max(0, min(COMING, a.rules.get("count", COMING + a.played) - a.played)
                    if a.running else 0)
 
-    def next_name(self, a: Autoplay) -> str:
-        """Its next sound's name, cheap enough for every tick ("" when nothing follows)."""
-        if not self._to_come(a):
-            return ""
-        m = self.mw.meta(a.coming[0]) if a.coming else None
-        if m is None:   # (not picked yet, or deleted since)
-            m = self.mw.meta(ids[0]) if (ids := self.coming(a)) else None
-        return m.name if m is not None else ""
+    def up_next(self) -> list[tuple[Autoplay, tuple[str, ...], bool]]:
+        """Each running autoplay, the sounds it plays next as picked by coming(), and
+        whether they're its last ones (its sound limit): cheap enough for every tick.
+        Several take turns, so there it's the next one of each, the soonest first."""
+        live = sorted(self.running(),
+                      key=lambda a: (bool(a.now), a.when == "event", a.left))
+        out = []
+        for a in live:
+            n = self._to_come(a)
+            ids = tuple(s for s in a.coming[:n if len(live) == 1 else min(n, 1)]
+                        if self.mw.meta(s) is not None)
+            if ids:
+                out.append((a, ids, len(live) == 1 and len(ids) == n < COMING))
+        return out
 
     def coming(self, a: Autoplay) -> list[str]:
         """The sounds it plays next, the first one first ([] when nothing follows)."""
@@ -223,7 +230,7 @@ class Runner(QObject):
         self._fill(a, pool)
         a.now = a.coming.pop(0)
         a.played += 1
-        a.due, a.held, a.heard = False, "", False
+        a.due, a.held, a.heard, a.no_fade = False, "", False, ""
         a.until = time.monotonic() + LOAD_S
         self._play(a)
 
@@ -242,16 +249,47 @@ class Runner(QObject):
         got = self.mw.playctl.play_auto(a.now, ears="ears" in a.rules,
                                         volume=a.rules.get("volume", 100) / 100)
         if got == "playing":
-            a.heard, a.failed = True, 0
-            usage.used("autoplay-played")
-            if a.when == "event":   # a rule that reacts played (Reflexes)
-                achievements.bump("autoplay_reacted")
-            self._count_silent(a)
+            self._started(a)
         elif got == "making":
             a.until = time.monotonic() + MAKE_S
             a.heard = None
         elif got == "no":
             a.until, a.failed = 0.0, a.failed + 1
+
+    def _started(self, a: Autoplay):
+        a.heard, a.failed = True, 0
+        usage.used("autoplay-played")
+        if a.when == "event":   # a rule that reacts played (Reflexes)
+            achievements.bump("autoplay_reacted")
+        self._count_silent(a)
+
+    def _fade_next(self, a: Autoplay, playing) -> bool:
+        """Non-stop, with Settings' fade between songs on: a.now is nearly over, so the
+        next one starts now, faded in. Any other When has a real pause between sounds."""
+        cfg = self.mw.cfg
+        if (cfg.song_fade <= 0 or a.when != "nonstop" or not a.heard or a.now not in playing
+                or a.no_fade == a.now or a.ran >= a.rules.get("time", 10 ** 9) * 60):
+            return False
+        left = self.mw.engine.time_left(a.now)
+        if left is None or left > cfg.song_fade + JOIN_AHEAD_S:
+            return False
+        nxt = next(iter(self.coming(a)), None)   # (none: its sound limit is reached)
+        if nxt is None:
+            return False
+        secs = self.mw.playctl.fade_time(a.now, nxt)
+        if not secs or self._blocked(a, [s for s in playing if s != a.now]):
+            return False
+        got = self.mw.playctl.play_auto(nxt, ears="ears" in a.rules,
+                                        volume=a.rules.get("volume", 100) / 100,
+                                        after=(a.now, secs))
+        if got != "playing":   # it gets its turn as ever, once this one is over
+            a.no_fade = a.now
+            return False
+        a.coming.pop(0)
+        a.now, a.no_fade = nxt, ""
+        a.played += 1
+        self._started(a)
+        return True
 
     def _ended(self, a: Autoplay, playing) -> bool:
         """Is a.now over (or never going to play)?"""
@@ -367,6 +405,9 @@ class Runner(QObject):
             a.ran += dt
             if a.now:
                 if not self._ended(a, playing):
+                    if self._fade_next(a, playing):
+                        playing = self.mw.engine.playing()
+                        moved = True
                     continue
                 a.now = ""
                 moved = True

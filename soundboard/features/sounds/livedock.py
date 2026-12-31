@@ -13,18 +13,23 @@ else in the window folds it, as a click outside a dialog closes it (kit/modals.p
 the click still does what it does there (a pad still plays)."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import shiboken6
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (QColor, QPainter, QPainterPath, QPen)
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QFrame, QHBoxLayout, QLabel,
-                               QLayout,
-                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+                               QLayout, QPushButton,
+                               QScrollArea, QSizePolicy, QStyle, QVBoxLayout, QWidget)
 
 from soundboard.i18n import _
 from soundboard.ui.kit.visuals import icons
 from soundboard.ui.kit.appearance import theme
 from soundboard.ui.kit.panels.panel import vsep
 from soundboard.ui.kit.visuals.pixels import snap_to_pixels
+
+if TYPE_CHECKING:
+    from soundboard.ui.player.upnext import UpNextChip
 
 HEAD_H = 38         # the pills over the player card: a 30 px chip and PILL_PAD round it
 MIN_BODY = 120      # the open panel never squeezes below this (it scrolls instead)
@@ -34,6 +39,9 @@ STACK_W = 470       # too narrow for the two cards side by side: one card's widt
 PILL_PAD = 4        # a chip's (and the hover's) room inside a pill, all four sides
 PILL_GAP = 8        # between the two pills, and between them and the player card
 TEXT_PAD = 12       # words' room inside a pill's round end (a text button's padding)
+UP_GAP = 4          # after Now playing (+ its own PILL_PAD: 8, as between its chips)
+CHIP_NAME_W = 150   # a playing sound's name is cut to this, unless the row has room
+CHIP_LEAST_W = 90   # ...or to this, when that keeps it and Up next on one line
 BODY_PAD = 2        # the player row's controls as far from the card's top edge as its foot
 
 
@@ -151,19 +159,42 @@ class FoldHeader(QAbstractButton):
         p.end()
 
 
+def _chip_width(chip: QWidget, cut: int) -> int:
+    """A playing sound's chip with its name cut at `cut` px (0: its whole name)."""
+    name = chip.findChild(QPushButton, "chipname")
+    full, shown = chip.property("full_name"), chip.property("shown_name")
+    box = chip.layout()
+    if name is None or full is None or box is None:
+        return chip.sizeHint().width()
+    name.ensurePolished()
+    if chip.property("measured") != shown:   # (a name just changed: its old size is kept)
+        chip.setProperty("measured", shown)
+        box.invalidate()   # only then: it asks for a layout, which measures here again
+    fm = name.fontMetrics()
+    # (+ 2: a name given exactly its own width can still be cut)
+    want = (fm.horizontalAdvance(fm.elidedText(full, Qt.TextElideMode.ElideRight, cut))
+            if cut else fm.horizontalAdvance(full) + 2)
+    return chip.sizeHint().width() - fm.horizontalAdvance(shown) + want
+
+
 class PillRow(QLayout):
     """The player card's top line: the Live controls pill (`dock`), then Now playing
     (`row`) beside it, or under it, at the card's whole width, when its chips don't
-    fit beside it on one line (a narrow window). Measured with each sound's name cut
-    short (its chip's minimum), so a name that grows to fill the room never flips it.
-    PILL_GAP between them and under them; nothing at all while neither shows."""
+    fit beside it on one line (a narrow window). Up next (`up`) gets the room they
+    leave: right of what's playing, or right of Live controls when that's under it.
+    Measured with the sounds' names cut short, so a name that grows to fill the room
+    never flips it. PILL_GAP between them and under them; nothing at all while none
+    shows."""
 
-    def __init__(self, parent: QWidget, dock: QWidget, row: QWidget):
+    def __init__(self, parent: QWidget, dock: QWidget, row: QWidget, up: UpNextChip):
         super().__init__(parent)
         self._items: list = []
+        self._up = up
+        self.beside = False   # Now playing is on the first line
         self.setContentsMargins(0, 0, 0, 0)
         self.addWidget(dock)
         self.addWidget(row)
+        self.addWidget(up)
 
     def addItem(self, item):   # noqa: N802 - Qt API
         self._items.append(item)
@@ -190,8 +221,9 @@ class PillRow(QLayout):
         super().setGeometry(rect)
         self._place(rect, move=True)
 
-    def _one_line(self) -> int:
-        """Now playing's width with all its chips on one line, names cut short."""
+    def _one_line(self, cut: int = CHIP_NAME_W) -> int:
+        """Now playing's width with all its chips on one line, the first sound's name
+        cut at `cut` px (0: whole; the others stay cut short)."""
         row = self._items[1].widget()
         flow = row.layout()
         if flow is None:
@@ -203,47 +235,67 @@ class PillRow(QLayout):
             w = it.widget() if it is not None else None
             if w is None or w.isHidden():
                 continue
-            ws.append(w.minimumSizeHint().width() if w.objectName() == "chip"
-                      else w.sizeHint().width())
+            ws.append(_chip_width(w, cut) if w.property("grows") else w.sizeHint().width())
         gap = getattr(flow, "_gap", 0)
         return m.left() + m.right() + sum(ws) + gap * max(0, len(ws) - 1)
 
     def sizeHint(self):   # noqa: N802 - Qt API
-        dock, row = (it.widget() for it in self._items)
+        dock, row, up = (it.widget() for it in self._items)
         w = (0 if dock.isHidden() else dock.sizeHint().width() + PILL_GAP) + (
-            0 if row.isHidden() else self._one_line())
+            PILL_PAD if row.isHidden() else self._one_line() + UP_GAP) + up.sizeHint().width()
         return QSize(w, self.heightForWidth(w))
 
     def minimumSize(self):   # noqa: N802 - Qt API
-        dock, row = (it.widget() for it in self._items)
+        dock, row, _up = (it.widget() for it in self._items)
         w = max(0 if dock.isHidden() else dock.sizeHint().width(),
                 0 if row.isHidden() else row.minimumSizeHint().width())
         return QSize(w, 0)
 
     def _place(self, rect: QRect, move: bool) -> int:
-        dock_it, row_it = self._items
+        dock_it, row_it, up_it = self._items
         dock, row = dock_it.widget(), row_it.widget()
         x, y, width = rect.x(), rect.y(), rect.width()
         hv, rv = not dock.isHidden(), not row.isHidden()
-        if not hv and not rv:
-            return 0
-        dw = dock.sizeHint().width()
-        h = 0
+
+        def put(it, *at):
+            if move:   # (Arabic: the room beside Live controls fills from the right)
+                it.setGeometry(QStyle.visualRect(
+                    row.layoutDirection(), QRect(left, y, end - left, HEAD_H), QRect(*at)))
+        h, left = HEAD_H, x   # `left`: where the first line's room starts
+        end, least = x + width, self._up.least()
         if hv:
+            dw = dock.sizeHint().width()
             if move:
                 dock_it.setGeometry(QRect(x, y, dw, HEAD_H))
-            h = HEAD_H
-        if rv:
-            if hv and dw + PILL_GAP + self._one_line() <= width:   # beside it
-                rx, ry, rw = x + dw + PILL_GAP, y, width - dw - PILL_GAP
-            elif hv:   # under it
-                rx, ry, rw = x, y + HEAD_H + PILL_GAP, width
-            else:
-                rx, ry, rw = x, y, width
-            rh = max(HEAD_H, row.heightForWidth(rw))
+            left += dw + PILL_GAP
+        up_y = y
+        if not rv:
+            up_x = left + PILL_PAD
+        else:
+            # beside Live controls, with Up next at its smallest after it
+            room = left + self._one_line(CHIP_LEAST_W) + UP_GAP + least <= end
+            beside = not hv or left + self._one_line() <= end and (room or not self._up.names)
             if move:
-                row_it.setGeometry(QRect(rx, ry, rw, rh))
-            h = max(h, ry - y + rh)
+                self.beside = beside and hv
+            up_x = left + PILL_PAD
+            if beside and hv and not room:
+                # full, and nothing waits: not a second line only to say that
+                put(row_it, left, y, end - left, HEAD_H)
+                up_x = end
+            elif beside:
+                # its whole name, as long as Up next still says the next one's
+                rw = min(end - left - UP_GAP - least, self._one_line(0), max(
+                    self._one_line(), end - left - UP_GAP - self._up.one_name()))
+                rh = max(HEAD_H, row.heightForWidth(rw))
+                put(row_it, left, y, rw, rh)
+                h, up_x = rh, left + rw + UP_GAP
+            else:   # under it
+                rh = max(HEAD_H, row.heightForWidth(width))
+                if move:
+                    row_it.setGeometry(QRect(x, y + HEAD_H + PILL_GAP, width, rh))
+                h = HEAD_H + PILL_GAP + rh
+        up_w = self._up.fit(max(0, end - up_x))[0] if up_x < end else 0
+        put(up_it, up_x, up_y + PILL_PAD, up_w, HEAD_H - 2 * PILL_PAD)
         return h + PILL_GAP + BODY_PAD
 
 

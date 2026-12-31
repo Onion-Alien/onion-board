@@ -501,8 +501,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `live-setup-language`, `live-setup-said-no`, `live-setup-cancel`: never the
     setup's name or the language); a Voice tab setup
     saved or renamed (`used/voice-setup-saved`, `voice-setup-renamed`); the *Up next*
-    list opened and cleared, a row played now or dragged (`used/upnext-opened`,
-    `upnext-cleared`, `upnext-play-now`, `upnext-reordered`); the Live switch's
+    list opened (with nothing waiting too) and cleared, a row played now or dragged
+    (`used/upnext-opened`, `upnext-opened-empty`, `upnext-cleared`, `upnext-play-now`, `upnext-reordered`); the Live switch's
     "muted a long time" ring shown (`used/muted-ring`); the tray's Voice changer menu
     used (`used/tray-voice-toggle`, `tray-voice-pick`: never which voice); the answer to the first close's question (`used/close-ask-keep`, `close-ask-quit`); *What's new*
     shown after an update and its Settings button (`used/whats-new-shown`,
@@ -611,7 +611,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
     `combine-failed`), an autoplay's own picture (`used/autoplay-picture`,
     `autoplay-picture-failed`), an autoplay's Up next list opened, a row played now,
     taken out or dragged (`used/autoplay-upnext-opened`, `autoplay-upnext-play-now`,
-    `autoplay-upnext-removed`, `autoplay-upnext-reordered`: never which sound);
+    `autoplay-upnext-removed`, `autoplay-upnext-reordered`: never which sound); one song
+    faded into the next, and *Fade between songs* being on (`used/song-fade`,
+    `song-fade-on`: never which songs or how many seconds);
   - another site picked in Community and what didn't load (`used/store-site-freesound`…,
     `store-site-failed-freesound`…, `store-list-failed`, `store-get-failed`: never what
     you searched), the Twitch card's rules saved, removed or tested, its chat rules saved

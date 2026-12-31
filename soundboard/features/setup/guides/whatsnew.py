@@ -40,6 +40,9 @@ def recent() -> tuple[Note, ...]:
             ("play", _("See what plays next"),
              _("While Autoplay runs, the next sound's name is in the player bar. Click it to see "
                "the next 8 and change their order.")),
+            ("wave", _("Fade between songs"),
+             _("Choose it in Settings → General: one song fades out while the next one fades "
+               "in.")),
             ("star_filled", _("Open the app with a hotkey"),
              _("Set it in Settings → Hotkeys. Onion Board comes to the front, even from the "
                "tray.")),
