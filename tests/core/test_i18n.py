@@ -403,29 +403,106 @@ def test_no_text_the_app_shows_has_a_long_dash():
     assert [t for t in texts if "—" in t] == []
 
 
-def test_qt_standard_buttons_follow_the_language(qapp, langs):
-    from PySide6.QtWidgets import QDialogButtonBox
-    i18n.set_language(i18n.PSEUDO)
+@pytest.fixture
+def qt_buttons(qapp, monkeypatch):
+    """Puts Qt's standard buttons in a language, as at start-up, and takes them out after."""
+    monkeypatch.setattr(i18n, "_translator", None)
+
+    def take_out():
+        if i18n._translator is not None:
+            qapp.removeTranslator(i18n._translator)
+            i18n._translator = None
+
+    def put_in(code):
+        take_out()
+        i18n.set_language(code)
+        return i18n.translate_qt_buttons(qapp)
+
+    yield put_in
+    take_out()
+    i18n.set_language(i18n.ENGLISH)
+
+
+@pytest.mark.parametrize("code", ["de", "ar", "ja", "ru"])
+def test_qt_standard_buttons_in_real_languages(qt_buttons, code):
+    from PySide6.QtWidgets import QDialogButtonBox as Box
+    assert qt_buttons(code)
+    names = {"OK": Box.Ok, "Cancel": Box.Cancel, "Close": Box.Close, "Yes": Box.Yes,
+             "No": Box.No, "Save": Box.Save, "Open": Box.Open, "Apply": Box.Apply}
+    box = Box()
+    shown = {word: box.addButton(which).text() for word, which in names.items()}
+    assert shown == {word: i18n._(word) for word in names}
+    assert shown["Cancel"] != "Cancel"
+
+
+def test_dropping_connections_never_waits_for_the_translator(qt_buttons, qapp):
+    """Qt's network thread translates its error texts. With a translator written in Python
+    it waited there for Python's lock, held by the UI thread, which was waiting for that
+    thread in clearConnectionCache(): the window froze for 5 s per manager."""
+    import socket
+    import threading
+    import time
+
+    from PySide6.QtCore import QUrl
+    from PySide6.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkRequest
+    assert qt_buttons("de")
+    srv = socket.create_server(("127.0.0.1", 0), backlog=256)
+
+    def refuse():
+        while True:
+            try:
+                conn, _addr = srv.accept()
+            except OSError:
+                return   # the test is over
+            try:
+                with conn:
+                    conn.recv(4096)
+                    conn.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+            except OSError:
+                pass
+
+    threading.Thread(target=refuse, daemon=True).start()
+    nam = QNetworkAccessManager()
+    nam.setProxy(QNetworkProxy(QNetworkProxy.ProxyType.HttpProxy, "127.0.0.1",
+                               srv.getsockname()[1]))
     try:
-        assert i18n.translate_qt_buttons(qapp)
-        box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        assert all(i18n.is_pseudo(b.text()) for b in box.buttons())
-        i18n.set_language(i18n.ENGLISH)          # back in English: Qt's own words again
-        box = QDialogButtonBox(QDialogButtonBox.Cancel)
-        assert box.buttons()[0].text() == "Cancel"
-        # and nothing else Qt translates is touched: a PNG still loads from memory
-        # (an empty answer from the translator made every one fail)
-        from PySide6.QtCore import QBuffer, QByteArray
-        from PySide6.QtGui import QImage
-        img = QImage(20, 10, QImage.Format_RGB32)
-        img.fill(0xff3366)
-        data = QByteArray()
-        buf = QBuffer(data)
-        buf.open(QBuffer.WriteOnly)
-        assert img.save(buf, "PNG")
-        assert QImage.fromData(bytes(data)).size() == img.size()
+        for turn in range(12):
+            replies = [nam.get(QNetworkRequest(QUrl(f"https://h{i}.example.com/")))
+                       for i in range(20)]
+            end = time.perf_counter() + 0.002 * turn   # the refusals land at another moment
+            while time.perf_counter() < end:
+                qapp.processEvents()
+            start = time.perf_counter()
+            nam.clearConnectionCache()
+            took = time.perf_counter() - start
+            for reply in replies:
+                reply.abort()
+                reply.deleteLater()
+            assert took < 4, f"stuck for {took:.1f} s on turn {turn}"
     finally:
-        i18n.set_language(i18n.ENGLISH)
+        srv.close()
+        nam.deleteLater()
+
+
+def test_qt_standard_buttons_follow_the_language(qt_buttons, langs):
+    from PySide6.QtWidgets import QDialogButtonBox
+    assert qt_buttons(i18n.PSEUDO)
+    box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+    assert all(i18n.is_pseudo(b.text()) for b in box.buttons())
+    # nothing else Qt translates is touched: a PNG still loads from memory
+    # (an empty answer from the translator made every one fail)
+    from PySide6.QtCore import QBuffer, QByteArray
+    from PySide6.QtGui import QImage
+    img = QImage(20, 10, QImage.Format_RGB32)
+    img.fill(0xff3366)
+    data = QByteArray()
+    buf = QBuffer(data)
+    buf.open(QBuffer.WriteOnly)
+    assert img.save(buf, "PNG")
+    assert QImage.fromData(bytes(data)).size() == img.size()
+    assert not qt_buttons(i18n.ENGLISH)   # English: Qt's own words
+    box = QDialogButtonBox(QDialogButtonBox.Cancel)
+    assert box.buttons()[0].text() == "Cancel"
 
 
 def test_more_plural_rules_and_regions(langs, monkeypatch):

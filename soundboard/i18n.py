@@ -24,6 +24,7 @@ import json
 import locale
 import logging
 import re
+import struct
 import sys
 import threading
 import unicodedata
@@ -454,16 +455,41 @@ def _setting(config: Path) -> object:
     return raw.get("language", WINDOWS) if isinstance(raw, dict) else WINDOWS
 
 
-def _qt_button(source: str) -> str | None:
+def _qt_buttons() -> dict[str, str]:
     """Qt's own words on standard buttons (OK, Cancel… in message boxes and dialogs), in
-    the current language; None for words not here."""
-    key = source.replace("&", "")
-    words = {"OK": _("OK"), "Cancel": _("Cancel"), "Close": _("Close"), "Yes": _("Yes"),
-             "No": _("No"), "Save": _("Save"), "Open": _("Open"), "Apply": _("Apply")}
-    return words.get(key)
+    the current language."""
+    return {"OK": _("OK"), "Cancel": _("Cancel"), "Close": _("Close"), "Yes": _("Yes"),
+            "No": _("No"), "Save": _("Save"), "Open": _("Open"), "Apply": _("Apply")}
+
+
+def _qm(context: str, words: dict[str, str]) -> bytes:
+    """`words` (Qt's text -> ours) as a Qt translation file (.qm): the magic number, then
+    a table of (hash of the source text, where its message is) and the messages."""
+    def part(tag: int, data: bytes) -> bytes:
+        return struct.pack(">BI", tag, len(data)) + data
+
+    def elf_hash(text: bytes) -> int:
+        h = 0
+        for c in text:
+            h = (h << 4) + c
+            g = h & 0xF0000000
+            h = (h ^ (g >> 24)) & ~g & 0xFFFFFFFF
+        return h or 1
+
+    messages, hashes = b"", []
+    for source, text in words.items():
+        key = source.encode()
+        hashes.append((elf_hash(key), len(messages)))
+        # 3 the translation, 6 the source text, 7 the context, 1 the end
+        messages += (part(3, text.encode("utf-16-be")) + part(6, key)
+                     + part(7, context.encode()) + b"\x01")
+    table = b"".join(struct.pack(">II", *h) for h in sorted(hashes))
+    return (bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd")
+            + part(0x42, table) + part(0x69, messages))
 
 
 _translator = None
+_translator_data = b""
 
 
 def translate_qt_buttons(app) -> bool:
@@ -471,26 +497,26 @@ def translate_qt_buttons(app) -> bool:
     own translations aren't shipped. Skipped for English, and when something else
     already translates them (an Onion Watch tab that got there first, say). True once
     it's in place."""
-    global _translator
+    global _translator, _translator_data
     if _lang == ENGLISH or _translator is not None:
         return _translator is not None
     from PySide6.QtCore import QCoreApplication, QTranslator
     if QCoreApplication.translate("QPlatformTheme", "Cancel") != "Cancel":
         return False
 
-    class ButtonWords(QTranslator):
-        def translate(self, context, source, disambiguation=None, n=-1):
-            # None, not "": Qt takes "" as a translation (an empty one) and stops there,
-            # which broke more than buttons: QImage.loadFromData() failed on every PNG
-            # once a language other than English was on
-            if context == "QPlatformTheme" and source:
-                return _qt_button(source)
-            return None
-
-        def isEmpty(self):
-            return False
-
-    _translator = ButtonWords(app)
+    # Qt's own translator with a word table, never a Python subclass: Qt's network thread
+    # asks for error texts too, and would wait there for Python's lock while the UI thread,
+    # holding it, waits for that thread (QNetworkAccessManager.clearConnectionCache():
+    # 5 s frozen for each manager)
+    words = {}
+    for source, text in _qt_buttons().items():
+        words[source] = words["&" + source] = text   # "&Yes": Qt's own shortcut key
+    _translator_data = _qm("QPlatformTheme", words)   # Qt reads from it, doesn't copy it
+    _translator = QTranslator(app)
+    if not _translator.load(_translator_data):
+        log.warning("Qt didn't take the words for its standard buttons")
+        _translator = None
+        return False
     app.installTranslator(_translator)
     # out again before Python shuts down: Qt mustn't call into it while it does
     app.aboutToQuit.connect(lambda: app.removeTranslator(_translator))
