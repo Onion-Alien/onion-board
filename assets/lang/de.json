@@ -6613,9 +6613,18 @@
   "{name} stopped (code {code})": "{name} wurde beendet (Code {code})",
   "● ON: a station is playing (only you hear it)": "● AN: ein Sender läuft (nur du hörst ihn)",
   "● ON: a station is playing, others hear it": "● AN: ein Sender läuft, andere hören ihn",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Ein langsames Laufwerk oder ein hängendes Audiogerät hält das Fenster und deine Sounds weniger auf.",
+  "Autoplay shows what's next, and fewer freezes": "Autoplay zeigt, was als Nächstes kommt, und weniger Einfrieren",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-Mikros, Audio-Interfaces mit vielen Eingängen und Kopfhörer mit einem Kanal laufen jetzt.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Es kann beim Tippen die passenden Sounds zeigen, und du kannst jede Taste zum Halten wählen.",
+  "More mics and headphones work": "Mehr Mikros und Kopfhörer laufen",
+  "Open the app with a hotkey": "Die App per Hotkey öffnen",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Leg ihn unter Einstellungen → Hotkeys fest. Onion Board kommt nach vorn, auch aus dem Infobereich.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Während Autoplay läuft, steht der Name des nächsten Sounds in der Player-Leiste. Klick ihn an, um die nächsten 8 zu sehen und umzusortieren.",
   "Fade between songs": "Songs ineinander überblenden",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Wenn der nächste Song von selbst startet (Als Nächstes oder Autoplay auf Ohne Pause), wird er eingeblendet, während der letzte ausgeblendet wird. Ein Song auf Wiederholen wird nie überblendet.",
   "+{n} more": "+{n} weitere",
   "Nothing waiting": "Nichts wartet",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klick einen Sound mit rechts an und wähle „Als Nächstes spielen“ oder starte ein Autoplay. Was als Nächstes kommt, steht hier der Reihe nach."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klick einen Sound mit rechts an und wähle „Als Nächstes spielen“ oder starte ein Autoplay. Was als Nächstes kommt, steht hier der Reihe nach.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Wähl es unter Einstellungen → Allgemein: Ein Song blendet aus, während der nächste einblendet."
 }

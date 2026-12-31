@@ -1,1 +1,0 @@
-- **Arabic: rows no longer touch their scroll bar** in Up next, Apps, Said lines, Free sound packs, Edit sound, the overlay editor and the longer guides.

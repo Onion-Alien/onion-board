@@ -6613,9 +6613,18 @@
   "{name} stopped (code {code})": "{name} stoppades (kod {code})",
   "● ON: a station is playing (only you hear it)": "● PÅ: en station spelas (bara du hör den)",
   "● ON: a station is playing, others hear it": "● PÅ: en station spelas, andra hör den",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "En långsam disk eller en ljudenhet som hängt sig håller upp fönstret och dina ljud mindre.",
+  "Autoplay shows what's next, and fewer freezes": "Autouppspelning visar vad som kommer, och färre frysningar",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-mikrofoner, ljudkort med många ingångar och hörlurar med en kanal fungerar nu.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Den kan visa ljuden som passar medan du skriver, och du väljer själv vilken tangent du håller ner.",
+  "More mics and headphones work": "Fler mikrofoner och hörlurar fungerar",
+  "Open the app with a hotkey": "Öppna appen med en snabbtangent",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Välj den under Inställningar → Snabbtangenter. Onion Board kommer fram, även från systemfältet.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Medan Autouppspelning är igång står nästa ljuds namn i spelarraden. Klicka på det för att se de 8 nästa och ändra ordningen.",
   "Fade between songs": "Mjuk övergång mellan låtar",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "När nästa låt startar av sig själv (Härnäst, eller Autouppspelning på Utan paus) tonas den in medan den förra tonas ut. En låt på Upprepa tonas aldrig.",
   "+{n} more": "+{n} till",
   "Nothing waiting": "Inget väntar",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Högerklicka på ett ljud och välj Spela härnäst, eller starta Autouppspelning. Det som spelas härnäst visas här i ordning."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Högerklicka på ett ljud och välj Spela härnäst, eller starta Autouppspelning. Det som spelas härnäst visas här i ordning.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Välj den under Inställningar → Allmänt: en låt tonar ut medan nästa tonar in."
 }

@@ -1,1 +1,0 @@
-- **Arabic: pages no longer shift sideways when their scroll bar comes or goes.** Setup, the setup guide, the Store and Autoplay sat 10 px off while it showed.

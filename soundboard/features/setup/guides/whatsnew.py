@@ -36,6 +36,25 @@ def recent() -> tuple[Note, ...]:
     release (tests/core/test_whats_new.py checks this version has one): what a player
     notices, in their words, never the fixes only a log would show."""
     return (
+        Note("2.19.0", _("Autoplay shows what's next, and fewer freezes"), (
+            ("play", _("See what plays next"),
+             _("While Autoplay runs, the next sound's name is in the player bar. Click it to see "
+               "the next 8 and change their order.")),
+            ("wave", _("Fade between songs"),
+             _("Choose it in Settings → General: one song fades out while the next one fades "
+               "in.")),
+            ("star_filled", _("Open the app with a hotkey"),
+             _("Set it in Settings → Hotkeys. Onion Board comes to the front, even from the "
+               "tray.")),
+            ("sounds", _("Play by number"),
+             _("It can list the sounds that match while you type, and you can pick any key to "
+               "hold.")),
+            ("voice", _("More mics and headphones work"),
+             _("Bluetooth mics, audio interfaces with many inputs and one-channel headphones "
+               "work now.")),
+            ("check", _("Fewer freezes"),
+             _("A slow drive or a stuck sound device holds up the window and your sounds less.")),
+        ), "hotkeys", _("Open Hotkeys")),
         Note("2.18.0", _("Play sounds by number, and resize your overlay"), (
             ("play", _("Play by number"),
              _("Turn it on in Settings → Hotkeys, then hold Alt and type the number on a "

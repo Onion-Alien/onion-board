@@ -1,1 +1,0 @@
-- **Arabic:** Settings, Achievements, the Voice tab, a sound's History, web search results, the Advanced sound editor, the list of files not added and pop-ups that scroll keep their content off the scroll bar too.

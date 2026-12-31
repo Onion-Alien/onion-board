@@ -6731,9 +6731,18 @@
   "{name} stopped (code {code})": "{name}: зупинено (код {code})",
   "● ON: a station is playing (only you hear it)": "● УВІМК.: грає станція (чуєте лише ви)",
   "● ON: a station is playing, others hear it": "● УВІМК.: грає станція, інші її чують",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Повільний диск або завислий аудіопристрій менше затримує вікно й твої звуки.",
+  "Autoplay shows what's next, and fewer freezes": "Автозапуск показує, що далі, і менше зависань",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-мікрофони, аудіоінтерфейси з багатьма входами й одноканальні навушники тепер працюють.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Він може показувати відповідні звуки, поки ти набираєш, а утримувати можна будь-яку клавішу на вибір.",
+  "More mics and headphones work": "Працює більше мікрофонів і навушників",
+  "Open the app with a hotkey": "Відкривай застосунок гарячою клавішею",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Задай її в Налаштування → Гарячі клавіші. Onion Board вийде на передній план, навіть із трею.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Поки працює Автозапуск, назва наступного звуку є на панелі плеєра. Натисни на неї, щоб побачити наступні 8 і змінити їхній порядок.",
   "Fade between songs": "Плавний перехід між піснями",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Коли наступна пісня починається сама («Далі» або «Автозапуск» у режимі «Без пауз»), вона плавно наростає, а попередня стихає. Пісня на «Повторі» ніколи не стихає.",
   "+{n} more": "+ще {n}",
   "Nothing waiting": "Нічого не чекає",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Натисніть на звук правою кнопкою й виберіть «Грати далі» або ввімкніть Автозапуск. Що гратиме далі, з'явиться тут по порядку."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Натисніть на звук правою кнопкою й виберіть «Грати далі» або ввімкніть Автозапуск. Що гратиме далі, з'явиться тут по порядку.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Вибери його в Налаштування → Загальні: одна пісня стихає, поки наступна набирає гучність."
 }

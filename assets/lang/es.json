@@ -6613,9 +6613,18 @@
   "{name} stopped (code {code})": "{name} se paró (código {code})",
   "● ON: a station is playing (only you hear it)": "● ACTIVADO: suena una emisora (solo la oyes tú)",
   "● ON: a station is playing, others hear it": "● ACTIVADO: suena una emisora y los demás la oyen",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Un disco lento o un dispositivo de audio atascado frena menos la ventana y tus sonidos.",
+  "Autoplay shows what's next, and fewer freezes": "La Reproducción automática muestra qué viene después, y menos bloqueos",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Los micros Bluetooth, las interfaces de audio con muchas entradas y los auriculares de un canal ya funcionan.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Puede mostrar los sonidos que coinciden mientras escribes, y puedes elegir qué tecla mantener.",
+  "More mics and headphones work": "Funcionan más micros y auriculares",
+  "Open the app with a hotkey": "Abre la app con un atajo",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Elígelo en Ajustes → Atajos. Onion Board pasa al frente, incluso desde la bandeja.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mientras la Reproducción automática está en marcha, el nombre del siguiente sonido está en la barra del reproductor. Haz clic en él para ver los 8 siguientes y cambiar su orden.",
   "Fade between songs": "Fundido entre canciones",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Cuando la siguiente canción empieza sola (A continuación, o Reproducción automática en Sin pausa), entra poco a poco mientras la anterior se apaga. Una canción en Repetir nunca se funde.",
   "+{n} more": "+{n} más",
   "Nothing waiting": "Nada en espera",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Haz clic derecho en un sonido y elige Reproducir a continuación, o inicia Reproducción automática. Lo que suena después aparece aquí, en orden."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Haz clic derecho en un sonido y elige Reproducir a continuación, o inicia Reproducción automática. Lo que suena después aparece aquí, en orden.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Elígelo en Ajustes → General: una canción baja mientras la siguiente sube."
 }

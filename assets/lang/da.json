@@ -6613,9 +6613,18 @@
   "{name} stopped (code {code})": "{name} stoppede (kode {code})",
   "● ON: a station is playing (only you hear it)": "● TIL: en station spiller (kun du hører den)",
   "● ON: a station is playing, others hear it": "● TIL: en station spiller, andre hører den",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Et langsomt drev eller en lydenhed, der hænger, holder vinduet og dine lyde mindre tilbage.",
+  "Autoplay shows what's next, and fewer freezes": "Autoafspilning viser, hvad der kommer, og færre frysninger",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Bluetooth-mikrofoner, lydkort med mange indgange og hovedtelefoner med én kanal virker nu.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Den kan vise de lyde, der passer, mens du skriver, og du kan vælge, hvilken tast du holder nede.",
+  "More mics and headphones work": "Flere mikrofoner og hovedtelefoner virker",
+  "Open the app with a hotkey": "Åbn appen med en genvejstast",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Vælg den under Indstillinger → Genvejstaster. Onion Board kommer frem, også fra proceslinjens bakke.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Mens Autoafspilning kører, står den næste lyds navn i afspillerlinjen. Klik på det for at se de næste 8 og ændre rækkefølgen.",
   "Fade between songs": "Glidende overgang mellem sange",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Når den næste sang starter af sig selv (Næste i køen, eller Autoafspilning på Uden pause), fader den ind, mens den forrige fader ud. En sang på Gentag fader aldrig.",
   "+{n} more": "+{n} mere",
   "Nothing waiting": "Intet venter",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Højreklik på en lyd, og vælg Afspil som næste, eller start Autoafspilning. Det næste vises her i rækkefølge."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Højreklik på en lyd, og vælg Afspil som næste, eller start Autoafspilning. Det næste vises her i rækkefølge.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Vælg det under Indstillinger → Generelt: den ene sang toner ud, mens den næste toner ind."
 }

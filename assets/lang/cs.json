@@ -6731,9 +6731,18 @@
   "{name} stopped (code {code})": "{name}: zastaveno (kód {code})",
   "● ON: a station is playing (only you hear it)": "● ZAP.: hraje stanice (slyšíš ji jen ty)",
   "● ON: a station is playing, others hear it": "● ZAP.: hraje stanice a ostatní ji slyší",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Pomalý disk nebo zaseknuté zvukové zařízení méně zdržuje okno i tvoje zvuky.",
+  "Autoplay shows what's next, and fewer freezes": "Automatické přehrávání ukáže, co bude dál, a méně zamrzání",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Mikrofony Bluetooth, zvukové karty s mnoha vstupy a jednokanálová sluchátka teď fungují.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Při psaní umí ukázat odpovídající zvuky a můžeš si vybrat, kterou klávesu držíš.",
+  "More mics and headphones work": "Funguje více mikrofonů a sluchátek",
+  "Open the app with a hotkey": "Otevři aplikaci zkratkou",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Nastav ji v Nastavení → Zkratky. Onion Board přijde do popředí, i z oznamovací oblasti.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Když běží Automatické přehrávání, je název dalšího zvuku v liště přehrávače. Klikni na něj, uvidíš dalších 8 a můžeš změnit jejich pořadí.",
   "Fade between songs": "Prolínání skladeb",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Když další skladba začne sama (Další na řadě nebo Automatické přehrávání na Bez pauz), postupně zesílí, zatímco ta předchozí doznívá. Skladba na Opakovat se nikdy neprolíná.",
   "+{n} more": "+{n} dalších",
   "Nothing waiting": "Nic nečeká",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klikni na zvuk pravým tlačítkem a vyber Přehrát jako další, nebo spusť Automatické přehrávání. Co se přehraje dál, uvidíš tady v pořadí."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klikni na zvuk pravým tlačítkem a vyber Přehrát jako další, nebo spusť Automatické přehrávání. Co se přehraje dál, uvidíš tady v pořadí.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Vyber ho v Nastavení → Obecné: jedna skladba se ztišuje a další mezitím zesiluje."
 }

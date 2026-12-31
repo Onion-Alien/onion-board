@@ -2,6 +2,303 @@
 
 Changes not released yet are in [changelog.d/](changelog.d/), one file per change.
 
+## 2.19.0 — 2026-12-31
+
+- **Fade one song into the next.** Settings → General → *Fade between songs* (off at first):
+  when the next song starts by itself, from Up next or an Autoplay set to Non-stop, shuffled
+  or in order, the one ending fades out while it fades in, for you and for everyone else.
+- Up next is always in the row over the player now, right of what's playing. It names the
+  next sounds, as many as fit, then how many more. Click it for the whole list: play one
+  now, take one out, drag them or clear the queue.
+- What a running Autoplay plays next, shuffled too, is in Up next with your queue.
+- The Up next list shows your queued sounds before songs from a link or a search, the order
+  they really play in.
+- The "Up next: …" message no longer pops up while the row over the player already says it.
+- A long song no longer cuts out while other programs keep the drive busy: the app now
+  reads much more of the song at once, and further ahead.
+- Adding a sound from YouTube leaves less behind in memory: the app no longer loads a second
+  copy of the downloader next to the one its download helper uses.
+- On a PC short of memory, keeping the app's busy part in memory takes about 3 MB less.
+- Trying out voices no longer fills up memory. While your mic runs, the app kept the effects
+  of every voice you picked until you closed it: up to about 45 MB after a lot of them. It now
+  keeps this voice's and the one before.
+- Bun's moving ears and arms no longer fill up memory: the shape of every frame was kept, 10 MB
+  after a minute of Bun mode.
+- The Autoplay tab is only loaded when you first open it, so Onion Board starts a little lighter.
+- In Arabic, the words on the "Limited edition" badge of the theme cards (**Settings →
+  Appearance**) stay inside the badge instead of hanging out of its side.
+- Messages that were in English whatever language you picked now follow it: "Onion Board is
+  already running", why remote control or Tor's bridges couldn't start, why live voice or an
+  AI voice stopped, and the Radio tab's tip while a station plays.
+- In Arabic, the back arrows and the small "opens" arrows now point the way you read:
+  Back to the right, onwards to the left.
+- In Arabic, the picture on a button no longer almost touches its words: the gap is the same
+  as in every other language.
+- In Arabic, a name in Latin letters inside a sentence is read the right way round too, in
+  messages, tooltips, questions, menus and buttons: "Boo (loud)!", not "!Boo (loud)".
+- In Arabic, the onion and his speech bubble in Settings > About are on the right, like the
+  rest of the page.
+- In Arabic, a name in Latin letters is read the right way round in lists, tables and menus too
+  (Recently deleted, saved clips, radio stations, the sound pickers, the category menus):
+  "Boo (loud)!", not "!Boo (loud)".
+- On a very busy PC, your sounds could be missing from your mic for a moment when the board
+  started sending. Now they're there right away.
+- When an AI voice's or a voice changer voice's sample can't be played, or a language for Speak
+  another language doesn't download, the reason is now in your language. It used to be in English.
+- **Record a sound** and other pop-ups keep their width in a low window and scroll inside. They stretched across the whole window when something in them got taller, and stayed that wide.
+- In Arabic, a name in Latin letters is read the right way round in every dropdown and on the
+  sound pads: "Boo (loud)!", not "!Boo (loud)". In the pads' list view, a sound's length is
+  no longer drawn over its coloured dot.
+- **Arabic: the Apps tab's cards start on the right**, under their headings. The note in Settings > About is typed from the right too.
+- The window no longer freezes for a moment when you open the tray's *Voice changer* menu or
+  pick a voice there, click *Add a voice server* in Settings, install a language or a voice
+  add-on again after it was cut off, copy the AI prompt for Remote control, or when chat or an
+  alert uses a voice, if the Voice tab hasn't been opened yet or was put away to save memory.
+- When the computer voice can't speak a line, load a voice or download one, the reason is now in
+  your language too. Parts of it used to stay in English.
+- Unticking *Count me in* now stops everything that goes with it at once: a feedback pick, a thumb
+  or a mic set-up log in the seconds the anonymous opt-out takes isn't sent any more.
+- The window no longer freezes for a moment when you hold your voice changer key, pick a voice
+  for a sound, put on a voice combo with a language, or click *Show on the Voice tab*, if the
+  Voice tab hasn't been opened yet or was put away to save memory.
+- The anonymous usage count also says how the app is set up when you close it (the same
+  rough numbers as once a day), so someone who used it for a single day isn't counted as
+  having no sounds. Same switch: *Count me in* in Settings > Privacy & security.
+- The Resource monitor has a ✕ to close it.
+- Unticking *Count me in* while a count is being sent stops it before its next message: only the
+  anonymous opt-out still goes.
+- The problem report, Send feedback and Report a problem windows change height in one step when something in them opens, closes or fails to send. The problem report no longer keeps empty space after Hide the report.
+- PCs with an ARM processor (like Snapdragon): the setup guide's last step no longer sends you
+  back to install the driver, which can't work there. It says to use the virtual cable instead.
+- Live controls now uses different colours for Slowed + reverb, Bass boosted,
+  Chipmunk and Deep voice so the presets are easier to tell apart.
+- With *Count me in* on, a count the server can't accept no longer holds up the later ones: it's
+  dropped, and the rest go as usual.
+- Overlay editor: click the sounds and a **Card size** slider makes all their cards bigger or
+  smaller at once.
+- Overlay editor: clicking something on the overlay now scrolls the list beside it to its
+  settings. For the sounds that's names, pictures, key numbers and empty tiles.
+- Overlay editor: *Esc close* and anything else at the sounds' right edge stays there when the
+  cards change size, so smaller cards leave no empty strip.
+- PCs with an ARM processor (like Snapdragon): in Offline mode, the setup guide no longer says
+  to install the driver, which can't work there. It says how to get the virtual cable instead.
+- **A tidier website:** more room round the headings, less small print under the Download
+  button, and a shorter feature table in the Soundpad guide.
+- With *Count me in* on, once-only counts (an update, a new install's first steps, your thumb
+  or feedback picks) aren't lost any more when the count server is busy or out of reach: they
+  wait on your PC and go once with a later count. Switching the count off drops them.
+- Set hotkey: the window changes height in one step when a MIDI pad or gamepad comes, goes or is
+  busy, and gets shorter again instead of keeping empty space.
+- Opening the Voice tab no longer holds up the window while it looks up which languages
+  are downloaded, on a slow drive too: it looks at each one once, in the background.
+- *Copy* buttons only say *Copied* when it worked. If another program is using the clipboard,
+  Onion Board tries again for a moment without freezing, then tells you it couldn't copy.
+- Adding files works again on PCs where a file manager (like Files) replaces Windows' own
+  file window: a second file window no longer opens over it after 15 seconds.
+- PCs with an ARM processor (like Snapdragon): Setup's hints no longer tell you to pick the
+  driver, which can't work there. They point to the virtual cable instead.
+- Taking Onion Board off your mic takes it out of every one of the mic's effect slots, also
+  when another program had put it back in a second one.
+- Record a sound: the window changes height in one step when you stop, and no longer stays too tall, with empty space, after Record again.
+- Arabic: a name in Latin letters in a text box (a sound's name, a search, a category) sits on the right, beside its icon, and the long-text box's lines do too.
+- **Describe a voice** no longer gives up after a couple of seconds when Google Gemini is
+  busy: it says so, keeps trying for a while, then asks Gemini's lighter model. *Cancel*
+  stops it and keeps what you typed.
+- Fixed: on a Windows that doesn't have a site's security certificate and can't fetch it, the
+  radio's station list didn't load and Twitch's live events never connected. Both now also check
+  with the public certificates Onion Board comes with. A wrong certificate is still refused.
+- Fixed: Onion Board could close by itself when connected to Twitch and something (a missing
+  certificate, an antivirus, a school or work network) broke Twitch's secure connection.
+- Arabic: a sentence that starts with a name in Latin letters ("Onion Watch", a sound's
+  name) reads right to left like the rest, its full stop where it belongs.
+- The Stream Deck plugin also works on a Ulanzi D200 or D200X, through the free app
+  Taurilanzi. Settings → Remote and the Streamer guide now say how to install it there.
+- **Describe a voice** with Google Gemini: if Google refuses the new form of the request, the
+  app asks once more in the older one instead of showing an error.
+- Setup shows Clean mic once, in *Your mic*. The Discord card beside it had the same switch
+  again.
+- Fixed: on a new Windows that doesn't have a site's security certificate yet, the clip voices,
+  voice import, voice trainer and AI voices downloads could fail every time, and so could
+  Twitch and Community's Myinstants, Freesound and SoundBible. They now also check with the
+  public certificates Onion Board comes with. A wrong certificate is still refused.
+- **Describe a voice** asks Google Gemini in the form its documentation now gives, instead of
+  an older one it is phasing out.
+- **Arabic: names in Latin letters sit beside their icon.** "Twitch" in Settings, the pieces in the
+  overlay editor, sound names in the Store and web searches, and other words in Latin letters were
+  on the far left, away from what they belong to.
+- **Arabic:** the highlight in the list of Settings pages no longer touches its scroll bar.
+- Describe a voice: when your AI account is out of credit or at its spending limit, it says
+  so in plain words instead of "HTTP 400" or "HTTP 429".
+- Fixed: on a new Windows, Get Onion Pocket, Get AI voices, updates and other downloads could
+  fail every time, because Windows didn't have the site's security certificate yet. Onion
+  Board now also checks with the public certificates it comes with. If something on the way
+  (an antivirus, a school or work network) replaced the certificate, it's still refused, and
+  the message now says so.
+- Settings: long page names and the "Show advanced" row are no longer cut off in the list on
+  the left (Russian, French, German and more): they take a second line. In Arabic the arrow
+  on that row points the right way.
+- **Arabic: hints sit under the words they explain**, not under the tick box, pop-ups' words line up with their title, and a message's coloured stripe no longer covers its icon.
+- Error reports now say which kind of drawing problem Windows' toolkit (Qt) complained about,
+  so a rare one seen in the setup guide can be found. Still only fixed words, never its text.
+- **Arabic:** Settings, Achievements, the Voice tab, a sound's History, web search results, the Advanced sound editor, the list of files not added and pop-ups that scroll keep their content off the scroll bar too.
+- The Voice tab's "No mic open" is no longer cut off after you switch to a theme with wider
+  letters (Amber Terminal, Retro 98), in any language.
+- **Arabic: rows no longer touch their scroll bar** in Up next, Apps, Said lines, Free sound packs, Edit sound, the overlay editor and the longer guides.
+- **Arabic: pages no longer shift sideways when their scroll bar comes or goes.** Setup, the setup guide, the Store and Autoplay sat 10 px off while it showed.
+- An update for AI voices, the voice trainer or a language's voice no longer makes the window
+  stop for a few seconds after the app starts.
+- Setup and the setup guide: the page no longer jumps sideways for a moment when its scroll bar goes.
+- Autoplay: folding a card no longer makes the cards jump sideways for a moment.
+- The computer voice no longer loses a line when its reader stops or a busy PC holds it up:
+  the line is read once more. One of your own voices can also be used right after the app
+  starts, before its list is made.
+- The window no longer stands still while a slow disk or a virus scan holds up a file, in
+  two places: opening Settings for the first time, and the look for add-on updates as the
+  app starts.
+- The Discord button's icon in Settings → About, the gear while Settings is open and the open
+  tab's icon are easy to see in every theme.
+- Faint icons are easy to see again in every theme: the pictures on Autoplay's cards, the icon
+  of a picked voice, and the small accent-coloured icons in the light themes.
+- PCs with an ARM processor (like Snapdragon): the driver can't work there yet, so Onion Board
+  says so and offers the virtual cable, instead of trying to install it with Windows' prompt
+  and several sound drop-outs.
+- On a slow drive, a song that can't be read in time now waits and goes on from the same
+  spot. It used to play on in silence and skip that part.
+- A YouTube download that failed no longer says "copy-protected" when something else was
+  wrong, like YouTube refusing it or a slow connection.
+- After a link that something on your network blocks, the next download that a site refuses
+  says so and is tried again, instead of blaming your network too.
+- When YouTube sends an answer the downloader can't read, the download is tried once more by
+  itself. If that doesn't work either, the message says so in plain words instead of
+  "KeyError".
+- Your voice no longer goes missing for others, while your sounds still came through, after
+  sending into your mic had to start again.
+- *Hear the difference*: a recording you made again is never replaced by the older one.
+- When Windows' winget gets stuck while Onion Board fetches FFmpeg, the app now moves on to its
+  own download after 2 minutes. Before, you could wait 15 minutes or more. A slow download that
+  still moves is left to finish, and *Stop* now ends winget at once.
+- Turning off *Use less data* now gets a missing FFmpeg right away, like turning off Offline
+  mode does.
+- If Onion Board started in Offline mode, it now gets FFmpeg as soon as you switch that off.
+  Before, YouTube downloads kept failing until the next start.
+- A link you add while FFmpeg is missing or still on its way is added by itself once FFmpeg
+  is there.
+- An app that takes your headphones to itself for a moment, over and over, no longer leaves you
+  without sound for longer each time: your sounds are back about 2 seconds after each one.
+- Setting up Onion Board on your mic no longer says it worked when it never started there, also on a
+  PC that doesn't let it write its own log.
+- Headphones another app had to itself: your sounds moved to Windows' default output and stayed
+  there. Now they go back to your headphones by themselves a few seconds after that app lets
+  go, and Setup says where you hear them until then.
+- Setting up Onion Board on your mic no longer says it worked when it never started there, as with
+  NVIDIA Broadcast's mic on a PC with other mics in use. It says so and offers the virtual cable.
+- An audio interface or mixer that Windows shows as one mic with many inputs now works with
+  your mic in any of them. Plugged into the third or a later one, nobody heard you.
+- If the app can't start itself again (after a new language, a reset or a restore point), it
+  always says to close it and open it again, whatever went wrong.
+- Installing an add-on tries again when an antivirus or a clean-up app removes one of its
+  files halfway, instead of stopping with "failed (exit code 1)". If it still can't be
+  installed, it says why; on a full disk it also says how much room the add-on needs.
+- A mic with more than two channels (an audio interface with many inputs, say) works now. It
+  said "That audio device doesn't support that many channels".
+- Started with Windows and never opened since, Onion Board now closes properly when you
+  sign out or shut down. Windows used to just cut it off, so what it hadn't saved yet was lost.
+- On a slow disk, what the app works out once about a long sound is no longer forgotten now
+  and then, so the next start doesn't have to do it again.
+- A hotkey can open Onion Board: it comes to the front from anywhere, even when it's minimized
+  or in the tray. Set it in Settings → Hotkeys → Window.
+- Mic settings: picking a preset that needs Strong makes the pop-up taller in one step instead of two.
+- One slow sound device no longer keeps the others waiting when Onion Board starts, scans for
+  devices or opens one you picked: the rest play as soon as they're ready, and the app says
+  which device it's still waiting for.
+- Headphones and speakers with one channel, like a Bluetooth headset during a call, play
+  instead of saying "mono output devices aren't supported".
+- A sound copied while another program (an antivirus, a backup) held the app's list of videos
+  keeps its Video button, and a clip voice added, removed or put back at such a moment stays
+  that way: the app saves the list as soon as Windows lets it, at the latest when it closes.
+- **One stuck sound device no longer keeps the others silent.** When several devices stopped
+  at once and one of them took many seconds to come back (a wireless headset switched off,
+  a slow driver), your mic, headphones and other outputs all waited for it. Now the others
+  come back within a few seconds.
+- Autoplay shows which sounds come next, shuffled and random ones too: in Up next, over the
+  player, and behind the list button on the autoplay's card. Play one now, take one out, or
+  drag them into another order.
+- Adding a sound pack no longer fails when a virus scanner or the app itself has one of the
+  pack's files open for a moment. The same goes for exporting a backup, playing a sound
+  from the store, making your sounds smaller, importing a voice and downloading a language.
+- A mic driver that never answers Windows can't hold the window still for 2 seconds any more
+  when Onion Board looks at your mic.
+- When the window stands still because Windows is busy changing the screens, the app's freeze
+  report now says so, instead of saying the whole app stood still.
+- Set-up guide: after a No to Windows' question, it says so, why Windows asks, and the button
+  says Try again. Before, it looked as if nothing had happened.
+- Finished the guide without the driver on your mic? The box after it now has an Install driver
+  button. Before, it told you to plug your mic in, even when it was.
+- *Straight into my mic* now works on AudioRelay's virtual mic: the set-up used to fail there
+  every time after a long wait. Iriun Webcam's mic isn't warned about any more either.
+- The window no longer stands still while the app deletes a finished download on a slow
+  drive: clearing up after a song you played from the web, a free pack or a long sound
+  now happens in the background.
+- **Your sounds no longer drop out for seconds when a slow disk holds the app up.** Straight
+  into your mic, the app closed and reopened a feed that was still sending, and had to wait
+  5 to 25 seconds for it.
+- If Windows refuses to start the mic set-up the first time, Onion Board now tries once more by
+  itself: the second try can go through.
+- Setting up your mic no longer stops with "(code 5)" on PCs where Windows doesn't give admins
+  the right to back up files. The mic helper, which always has it, does the set-up there. Taking
+  it off again works too.
+- When Windows won't start the mic set-up's admin step at all, Onion Board now says so, with
+  Windows' error number and what blocks it (Smart App Control, an antivirus), and offers the
+  virtual cable, instead of asking you to answer a prompt that isn't there.
+- Copying a long saved clip is instant and takes no extra memory: it's pasted straight from
+  its file. A long recording made with *Record a sound* no longer needs gigabytes of memory
+  either, and the window doesn't stand still while it's being read.
+- The anonymous usage count no longer counts the same report twice when the app closes before
+  the answer arrives.
+- Play by number can show a small list while you type: 15 shows #15, #150, #151 and so on, for
+  when you forgot the last digit. Turn on *Show matching sounds while I type* in Settings →
+  Hotkeys.
+- Play by number: pick what a key does when it's a sound's hotkey and a digit too. *My hotkeys
+  come first* (on, as before) plays your hotkey; off, it types the digit.
+- Play by number: hold any key you like, not just Alt, Ctrl or those with Shift. Pick *Custom
+  key* under *Key to hold*. The number keys don't reach your game while you hold it.
+- Long clips and recordings no longer need gigabytes of memory: a two-hour one plays, and
+  goes into your Sounds, straight from its file. Before, "Ran out of memory" could come up,
+  and every try used up more. A recording that can't be saved is now kept, with a
+  *Try again* button.
+- **A mic another app has to itself is said as that.** Onion Board called it unplugged, and looked
+  for it again and again, which cut your sounds for a moment. Now it tells you to close the other
+  app, and your mic works again within seconds once it lets go.
+- **Shorter freezes on a PC with a slow disk.** When a game filled the memory, Windows could
+  move Onion Board out to the disk and leave it there, even with memory free again, and the
+  window then stopped for 10 seconds or more. More of it now stays in memory.
+- Virtual mics (SteelSeries Sonar, NVIDIA Broadcast and others): when another program takes
+  out part of the mic's set-up, Onion Board now notices and puts it back by itself, instead
+  of saying the mic is fine while nobody hears your sounds.
+- A virtual mic Onion Board has already worked on is no longer refused when its mic part
+  needs an update or a repair, and the warning about such mics now says trying anyway often
+  works.
+- *Straight into my mic* now works on Bluetooth headsets whose mic refused to open with it
+  (a Microsoft effect in the headset's settings blocked it). The set-up used to fail there
+  every time, after restarting Windows' audio more than once.
+- When Windows takes the mic effect off your mic, the mic set-up log now says when the mic's
+  driver was really put on. Until now it gave the last start of Windows for many mics.
+- When Windows keeps your sounds out of your mic and one click fixes it, Onion Board now says
+  so on a card with a **Repair** button, whatever tab you're on. Before, only the Setup tab
+  said what to do.
+- Mics set up before 2.15.0: no more repair by itself that can't work and "couldn't fix it by
+  itself". You get the **Repair** button straight away, and that one click also brings the mic
+  helper up to date.
+- After an app update, your mic is fixed by itself again when Windows' *Voice Clarity* or
+  switched-off *Audio enhancements* keep your sounds out of it. Until now that waited for
+  a click on **Repair**. (Mic set-ups from before 2.15.0 still need that one click for
+  Voice Clarity.)
+- Reports about a frozen window now say what it was waiting for when it was noticed. On a slow
+  PC that was read so late that the window could already be free again.
+- A call to another program or to Windows that simply failed is no longer noted as "a
+  native error was caught and survived", or taken for the reason the app closed: Windows
+  handles those errors itself.
+
 ## 2.18.0 — 2026-12-28
 
 - High Contrast: *Hear mic output* shows when the keyboard is on it; its edge was the same

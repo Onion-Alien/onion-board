@@ -6613,9 +6613,18 @@
   "{name} stopped (code {code})": "το {name} σταμάτησε (κωδικός {code})",
   "● ON: a station is playing (only you hear it)": "● ΝΑΙ: παίζει ένας σταθμός (τον ακούς μόνο εσύ)",
   "● ON: a station is playing, others hear it": "● ΝΑΙ: παίζει ένας σταθμός, τον ακούν και οι άλλοι",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Ένας αργός δίσκος ή μια κολλημένη συσκευή ήχου καθυστερεί λιγότερο το παράθυρο και τους ήχους σου.",
+  "Autoplay shows what's next, and fewer freezes": "Η Αυτόματη αναπαραγωγή δείχνει τι ακολουθεί, και λιγότερα παγώματα",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Μικρόφωνα Bluetooth, κάρτες ήχου με πολλές εισόδους και ακουστικά με ένα κανάλι δουλεύουν τώρα.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Μπορεί να δείχνει τους ήχους που ταιριάζουν όσο γράφεις, και διαλέγεις όποιο πλήκτρο θες να κρατάς.",
+  "More mics and headphones work": "Δουλεύουν περισσότερα μικρόφωνα και ακουστικά",
+  "Open the app with a hotkey": "Άνοιξε την εφαρμογή με συντόμευση",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Όρισέ τη στις Ρυθμίσεις → Συντομεύσεις. Το Onion Board έρχεται μπροστά, ακόμα και από την περιοχή ειδοποιήσεων.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Όσο τρέχει η Αυτόματη αναπαραγωγή, το όνομα του επόμενου ήχου είναι στη γραμμή αναπαραγωγής. Κάνε κλικ για να δεις τους επόμενους 8 και να αλλάξεις τη σειρά τους.",
   "Fade between songs": "Ομαλή μετάβαση ανάμεσα στα τραγούδια",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Όταν το επόμενο τραγούδι ξεκινά μόνο του (Επόμενο ή Αυτόματη αναπαραγωγή στο Χωρίς παύση), δυναμώνει σταδιακά όσο το προηγούμενο σβήνει. Ένα τραγούδι σε Επανάληψη δεν σβήνει ποτέ.",
   "+{n} more": "+{n} ακόμα",
   "Nothing waiting": "Τίποτα σε αναμονή",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Κάνε δεξί κλικ σε έναν ήχο και διάλεξε «Παίξε μετά» ή ξεκίνα την «Αυτόματη αναπαραγωγή». Ό,τι παίζει μετά φαίνεται εδώ με τη σειρά."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Κάνε δεξί κλικ σε έναν ήχο και διάλεξε «Παίξε μετά» ή ξεκίνα την «Αυτόματη αναπαραγωγή». Ό,τι παίζει μετά φαίνεται εδώ με τη σειρά.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Διάλεξέ το στις Ρυθμίσεις → Γενικά: το ένα τραγούδι σβήνει ενώ το επόμενο δυναμώνει."
 }

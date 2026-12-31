@@ -55,7 +55,7 @@ It goes online only for what you ask for, an update check, and an anonymous dail
 one log if your mic's set-up fails). [Every request is listed here](SECURITY.md#what-the-app-does-on-the-network).
 
 <!-- release -->
-Version **2.18.0** · Windows 10 / 11 · [VirusTotal: 66 of 66 clean](https://www.virustotal.com/gui/file/c682d7c9643a55ae9ff442c0ae1c11ea403c2b617d328f2f5f6f4d70dda45366) · [what's new](docs/CHANGELOG.md)
+Version **2.19.0** · Windows 10 / 11 · [VirusTotal: 66 of 66 clean](https://www.virustotal.com/gui/file/c682d7c9643a55ae9ff442c0ae1c11ea403c2b617d328f2f5f6f4d70dda45366) · [what's new](docs/CHANGELOG.md)
 <!-- /release -->
 
 The app isn't code-signed yet, so Windows may warn you: **More info → Run anyway** · [code signing policy](https://onionalien.com/onionboard/code-signing/)

@@ -6495,9 +6495,18 @@
   "{name} stopped (code {code})": "{name} berhenti (kod {code})",
   "● ON: a station is playing (only you hear it)": "● HIDUP: stesen sedang dimainkan (hanya anda mendengarnya)",
   "● ON: a station is playing, others hear it": "● HIDUP: stesen sedang dimainkan, orang lain mendengarnya",
+  "A slow drive or a stuck sound device holds up the window and your sounds less.": "Pemacu yang perlahan atau peranti bunyi yang tersekat kini kurang menahan tetingkap dan bunyi anda.",
+  "Autoplay shows what's next, and fewer freezes": "Automain tunjukkan yang seterusnya, dan kurang tersekat",
+  "Bluetooth mics, audio interfaces with many inputs and one-channel headphones work now.": "Mikrofon Bluetooth, antara muka audio dengan banyak input dan fon kepala satu saluran kini berfungsi.",
+  "It can list the sounds that match while you type, and you can pick any key to hold.": "Ia boleh menunjukkan bunyi yang sepadan semasa anda menaip, dan anda boleh memilih mana-mana kekunci untuk ditahan.",
+  "More mics and headphones work": "Lebih banyak mikrofon dan fon kepala berfungsi",
+  "Open the app with a hotkey": "Buka aplikasi dengan hotkey",
+  "Set it in Settings → Hotkeys. Onion Board comes to the front, even from the tray.": "Tetapkannya di Tetapan → Hotkey. Onion Board muncul di hadapan, walaupun dari dulang.",
+  "While Autoplay runs, the next sound's name is in the player bar. Click it to see the next 8 and change their order.": "Semasa Automain berjalan, nama bunyi seterusnya ada pada bar pemain. Klik untuk melihat 8 yang seterusnya dan menukar susunannya.",
   "Fade between songs": "Fade antara lagu",
   "When the next song starts by itself (Up next, or Autoplay on Non-stop), it fades in while the last one fades out. A song on Repeat never fades.": "Apabila lagu seterusnya bermula sendiri (Seterusnya, atau Automain pada Tanpa henti), ia semakin kuat sambil lagu sebelumnya semakin perlahan. Lagu pada Ulang tidak akan di-fade.",
   "+{n} more": "+{n} lagi",
   "Nothing waiting": "Tiada yang menunggu",
-  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan."
+  "Right-click a sound and pick Play next, or start an Autoplay. What plays next shows up here, in order.": "Klik kanan bunyi dan pilih Main seterusnya, atau mulakan Automain. Yang dimainkan seterusnya muncul di sini mengikut susunan.",
+  "Choose it in Settings → General: one song fades out while the next one fades in.": "Pilih di Tetapan → Umum: satu lagu beransur perlahan sementara yang seterusnya beransur kuat."
 }
