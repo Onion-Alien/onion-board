@@ -638,7 +638,17 @@ class SearchResults(RoundedFrame):
         usage.used(f"link-failed-on-{usage.download_site(link)}" if link
                    else f"search-failed-on-{self.source}")
         if why in ("other", "timeout"):
-            usage.failed(f"search-{why}", *self._why_more)
+            details = self._why_more
+            if why == "timeout" and details == ["helper"]:
+                # Search and pasted links share this panel. A batch can have
+                # several sites, so don't attribute it to the first one.
+                if self.links:
+                    details = [*details, "links"]
+                elif self.link:
+                    details = [*details, "link", f"site-{usage.download_site(self.link)}"]
+                else:
+                    details = [*details, "search"]
+            usage.failed(f"search-{why}", *details)
         self._why, self._why_more = "", []
         final = bool(self.link) and not self.links and why in errors.NO_RETRY
         self.oops.show_problem(title, err, None if final else self.try_again,

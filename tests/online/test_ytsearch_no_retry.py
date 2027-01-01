@@ -31,6 +31,25 @@ def test_a_link_that_is_gone_offers_nothing_to_press(qapp, monkeypatch):
     assert card.btn_retry.isHidden() and card.btn_report.isHidden() and card.what.isHidden()
 
 
+def test_a_quiet_lookup_helper_identifies_a_pasted_link(qapp, monkeypatch):
+    from soundboard.core.reports import usage
+    from soundboard.online.youtube import ytfetch, ytworker
+    sent = []
+
+    def quiet(*args):
+        raise TimeoutError("no answer")
+
+    monkeypatch.setattr(ytworker, "enabled", True)
+    monkeypatch.setattr(ytworker, "run", quiet)
+    monkeypatch.setattr(ytdl, "lookup_all", lambda url, **kw: ytfetch._extract_once(url, {}))
+    monkeypatch.setattr(usage, "failed", lambda *args: sent.append(args))
+    panel = SearchResults()
+    panel.show_link(URL)
+    assert process_events(qapp, lambda: panel.failed)
+    assert sent == [("search-timeout", "helper", "link", "site-soundcloud")]
+    panel.deleteLater()
+
+
 def test_a_link_that_timed_out_can_still_be_tried_again(qapp, monkeypatch):
     panel = pasted(qapp, monkeypatch, "ERROR: unable to download: The read operation timed out")
     card = panel.oops

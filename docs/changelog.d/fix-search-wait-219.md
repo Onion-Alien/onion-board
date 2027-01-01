@@ -1,0 +1,1 @@
+- Timeout reports now distinguish a search from looking up one or more pasted links.
