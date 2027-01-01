@@ -113,7 +113,7 @@ class _Asked:
                                              patterns, replaced=replaced)
             except Exception as e:  # noqa: BLE001 - the app's own window takes over
                 self.failed = True
-                log.warning("Windows' file window didn't open: %s", e)
+                log.warning("Windows' file window didn't open: %s", e, exc_info=True)
             self.over = True
             self.back.done.emit()
         from soundboard.win import filedialog

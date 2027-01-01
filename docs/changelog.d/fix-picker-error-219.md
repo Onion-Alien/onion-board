@@ -1,0 +1,1 @@
+- If Windows can't open a file picker, the error report now includes its error code.
