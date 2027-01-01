@@ -1360,10 +1360,12 @@ def check_last(app_dir: Path, state: dict, native: str, unclean_event: dict):
                                                       _prev_log(app_dir))))
     path = applog._save(rep)
     attrs = {**unclean_event.get("attrs", {}), "why": kind, **({"detail": tag} if tag else {})}
+    # End task is saved before the tray icon is hidden. Windows can end the
+    # process in that gap, before shutdown records its first step.
+    if state.get("task_manager") is True:
+        attrs["closed_by"] = "task-manager"
     if state.get("quitting"):   # a windows-error says nothing about closing by itself
         attrs["closing"] = "yes"
-        if state.get("task_manager"):   # ended from Task Manager, not by the app's ✕
-            attrs["closed_by"] = "task-manager"
         if kind != "while-closing" and (step := _safe_quit_step(state)):
             attrs["closing_step"] = step
         attrs.update(quit_attrs(state))

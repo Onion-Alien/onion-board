@@ -1065,6 +1065,16 @@ def test_a_lost_black_box_without_a_restart_says_so(app_dir, monkeypatch):
         "version": "9.9.9", "why": "ended", "box": "blank", "crash_log": "on", "lasted_s": 30}
 
 
+def test_end_task_is_remembered_even_before_shutdown_starts(app_dir, monkeypatch):
+    # End task is recorded before the tray icon is hidden and shutdown begins.
+    now = time.time()
+    _ran(app_dir, started=now - 300, alive=now - 120, task_manager=True)
+    _quiet_windows(monkeypatch, booted=now - 9000, signed_in=now - 6000)
+    attrs = _why(app_dir)
+    assert attrs["why"] == "ended" and "closing" not in attrs
+    assert attrs["closed_by"] == "task-manager"
+
+
 def test_signing_out_right_after_the_start_is_not_ended(app_dir, monkeypatch):
     """Started with Windows and signed out while it was still loading: Windows ends it
     without a word it could note down, and the PC never started again. So every such run

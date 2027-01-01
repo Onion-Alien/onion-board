@@ -1,0 +1,1 @@
+- Exit reports keep an End task request even if the app stopped before it could start closing.
