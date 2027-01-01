@@ -799,7 +799,9 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   open (`midi-open`), Windows' reason as one word (`error`, `bad-device`, `not-enabled`,
   `invalid-handle`, `no-driver`, `no-memory`, `not-supported`, `bad-number`, `invalid-flag`,
   `invalid-param`, `not-ready`, `other`, or `no-helper`: the MIDI helper didn't start), never
-  the device's name (`feature/midi-helper` counts that the helper opened one). Never the message, a link, a path or a title.
+  the device's name (`feature/midi-helper` counts that the helper opened one).
+  `midi-open-recovered` counts a successful retry once per run, without the device name.
+  Never the message, a link, a path or a title.
 - `unclean-exit/<version>/<why>` when the last run ended without the app closing
   itself: `native-crash`, `windows-error`, `not-responding`, `while-closing`, `frozen`,
   `pc-restarted` or `ended`; for a crash also the error's name (such as

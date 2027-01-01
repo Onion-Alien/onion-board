@@ -1,0 +1,1 @@
+- MIDI diagnostics now show when a pad opened on a later try.

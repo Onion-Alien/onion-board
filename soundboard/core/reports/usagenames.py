@@ -594,7 +594,7 @@ FEATURES = ("add-files", "youtube", "record", "clip", "clip-editor", "import-boa
             "overlap-sounds", "press-again-stops", "category-auto-switch", "instant-replay",
             "midi-hotkeys",
             # pads opened by the MIDI helper, once Windows' MIDI service had restarted
-            "midi-helper",
+            "midi-helper", "midi-open-recovered",
             # play by number: on, another key than Alt held (features_now), a sound played,
             # a number no sound has, the goose hidden in its card found; the list of matching
             # sounds on and shown, digits before hotkeys on the same key

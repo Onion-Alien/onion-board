@@ -236,6 +236,8 @@ class MidiIn(QObject):
                 self._open[name] = (key, self.backend.open(idx, key))
                 failed.pop(name, None)
                 log.info("MIDI: opened %s", name)
+                if prev is not None:
+                    usage.used_once("midi-open-recovered")
                 if isinstance(self._open[name][1], Port):
                     usage.used_once("midi-helper")
             except OSError as e:
