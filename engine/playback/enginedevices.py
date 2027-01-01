@@ -454,6 +454,13 @@ class EngineDevices:
         why, code = openwhy.of(error) if error is not None else (openwhy.OTHER, 0)
         said = self._open_warned.setdefault(tag, {})
         extra = openwhy.extra(tag.partition(":")[0], why, code) | (more or {})
+        if why == openwhy.SERVICE:
+            # Once the quiet period ends, distinguish an outage following
+            # mic setup from one with no setup in this run.
+            until = self._restart_until
+            extra["mic_setup"] = ("none" if not until else "recent"
+                                  if time.monotonic() - (until - RESTART_QUIET_S) <= 60
+                                  else "earlier")
         level = logging.INFO if why == openwhy.UNPLUGGED else self._fault_level()
         if said.get(why, 0) >= level:
             log.debug("still: " + msg, *args, extra=extra)

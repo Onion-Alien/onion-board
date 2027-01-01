@@ -690,8 +690,10 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   (`code`). The lines about a sound device that
   won't open add what it's for (`dev`: `send`, `headphones`, `stream`, `copy` or `mic`), why, as
   one word (`why`: `unplugged`, `changed`, `in-use`, `not-allowed`, `format`, `exclusive`,
-  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`);
-  one that plays another way after all, which (`way`: `bigger-buffer`, `directsound`, `winmm`,
+  `no-service`, `driver`, `listed`, `same-name` or `other`) and the error's number (`code`).
+  A `no-service` warning can say when the engine last heard about a mic setup restart
+  (`mic_setup`: `recent` within a minute, `earlier` in this run, or `none`).
+  If a device plays another way, the line says how (`way`: `bigger-buffer`, `directsound`, `winmm`,
   `alsa`, `exclusive` or `default`; for a mic `own-channels`: with all its channels, not the usual
   two); and for a mic that doesn't open in the format asked for, how many channels it has
   (`channels`: `0`, `1`, `2`, `3-4`, `5-8` or `9-plus`), its sample rate (`rate`: `48000`…, or
