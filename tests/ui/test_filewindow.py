@@ -236,6 +236,19 @@ def test_a_short_stall_is_only_counted(qapp, win, monkeypatch):
     assert win.counted[0][:2] == ("file-window", "silent-back")
 
 
+def test_refusal_reports_the_windows_code_without_the_filename(qapp, win, caplog):
+    from engine.capture.appcom import ComError
+    from soundboard.core.reports import usagelog
+    win.error = ComError(0x80070005, "private-folder")
+    asked = filewindow._Asked("file", 0, "Add", "", "", "")
+    asked._job()
+    assert asked.failed and asked.over
+    record = next(r for r in caplog.records if r.name == filewindow.__name__)
+    attrs, _ = usagelog._read(record)
+    assert attrs["win_error"] == 0x80070005
+    assert "private-folder" not in str(attrs)
+
+
 def test_windows_refusing_opens_the_apps_own(qapp, win):
     win.error = OSError("no")
     keep = own_window(qapp, lambda d: d.reject())
