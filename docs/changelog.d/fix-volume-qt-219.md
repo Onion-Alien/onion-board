@@ -1,0 +1,1 @@
+- Reports now distinguish a missing OpenType font feature from an unknown Qt warning.

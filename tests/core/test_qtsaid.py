@@ -12,6 +12,7 @@ SECRET = r"D:\Jane\secret.mp3"
 @pytest.mark.parametrize("text, word", [
     ("DirectWrite: CreateFontFaceFromHDC() failed (Indicates an error in an input "
      'file such as a font file.) for QFontDef(Family="Script", ...)', "font-old"),
+    ('OpenType support missing for "Example Font", script 11', "font"),
     ("This plugin does not support setting window opacity", "no-opacity"),
     ("Could not open media. FFmpeg error description: Immediate exit requested", "media-stopped"),
     ("Could not open media. FFmpeg error description: Server returned 404 Not Found", "media-open"),
