@@ -84,6 +84,15 @@ def test_qts_message_carries_its_word_and_our_line(heard):
     assert (r.levelno, r.said) == (logging.WARNING, "wrong-thread")
 
 
+def test_geometry_warnings_identify_only_known_windows(heard):
+    from soundboard.core.reports import usagelog
+    for name in ("CatalogWindow", "ShareDialog", "PrivateProject"):
+        qWarning(f'Unable to set geometry on QWidgetWindow/"{name}ClassWindow" on "Monitor"')
+    attrs = [usagelog._read(r)[0] for r in heard]
+    assert [a.get("window") for a in attrs] == ["CatalogWindow", "ShareDialog", None]
+    assert "Monitor" not in str(attrs) and "PrivateProject" not in str(attrs)
+
+
 def test_what_is_known_to_be_harmless_is_no_warning(heard):
     """Still in the app's own log, but never counted as something wrong."""
     qWarning("Could not open media. FFmpeg error description: Immediate exit requested")

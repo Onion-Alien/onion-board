@@ -1,0 +1,1 @@
+- Window sizing reports can now identify the affected dialog without including its title.

@@ -118,6 +118,24 @@ WORDS = frozenset(w for _part, w in _KNOWN) | {OTHER}
 FINE = frozenset(("font-old", "media-stopped", "media-loops"))
 
 
+# Qt can use a custom object name here. Only recognise our own dialog classes.
+WINDOWS = frozenset("""
+    AddServerDialog AiVoiceEditor CatalogWindow CombineDialog CustomDestDialog
+    CustomVoices DeleteAllDialog DeletedDialog DiscordFixed DiscordGuide EditDialog
+    EffectsPopup GameGuide HistoryDialog MakeVoiceDialog MeetingGuide ModalDialog
+    PacksDialog PicturePicker PreviewDialog RecordDialog ResetGuide RestorePoints
+    SetupWizard ShareDialog ShareLayoutDialog ShareVoiceDialog SkippedDialog
+    SourceDialog SteamGuide StreamerGuide TrainVoiceDialog TweakPopup TwitchGuide
+    VoiceDesignDialog VoicePicker WhatsNewDialog
+""".split())
+
+
+def geometry_window(text: str) -> str:
+    """A known window in a Windows geometry warning. Never its title or monitor."""
+    name, end, _ = text.partition('QWidgetWindow/"')[2].partition('ClassWindow"')
+    return name if end and name in WINDOWS else ""
+
+
 def word(text: str) -> str:
     return next((w for part, w in _KNOWN if part in text), OTHER)
 
