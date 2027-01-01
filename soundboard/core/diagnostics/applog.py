@@ -250,7 +250,9 @@ def install_hooks(log_path: Path, version: str):
                                     str(getattr(ctx, "category", "") or ""))
         said = qtsaid.word(str(msg))
         qlog.log(_qt_level(kind, said), "%s", msg,
-                 extra={"said": said, "at": qtsaid.our_line()})
+                 extra={"said": said, "at": qtsaid.our_line(),
+                        "qt_window": qtsaid.geometry_window(str(msg))
+                        if said == "window-size" else ""})
 
     qInstallMessageHandler(qt_handler)
 

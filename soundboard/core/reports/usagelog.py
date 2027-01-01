@@ -124,6 +124,10 @@ def _read(record: logging.LogRecord) -> tuple[dict, tuple | None]:
                    "thread": thread_tag(record.threadName)}
     if record.name == "qt":
         attrs.update(_qt(record))
+        window = getattr(record, "qt_window", None)
+        if (attrs.get("said") == "window-size" and isinstance(window, str)
+                and window in qtsaid.WINDOWS):
+            attrs["window"] = window
     if not _ours(record):
         return attrs, None
     found = _OUR_FILE.search(record.pathname.replace(chr(92), "/"))
