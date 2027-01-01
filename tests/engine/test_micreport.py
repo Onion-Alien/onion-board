@@ -706,6 +706,20 @@ def test_equalizer_apo_in_the_effects_place_is_named(monkeypatch):
     assert _verdict(micdiag.findings([GUID])) == "verdict: settings-lost equalizer-apo-on-mic"
 
 
+def test_skipping_a_virtual_mic_does_not_attach_another_setup(monkeypatch, tmp_path):
+    from engine.mic import directmic
+    report = tmp_path / "recent.log"
+    report.write_text("earlier mic setup, exit code: 0", encoding="utf-8")
+    monkeypatch.setattr(micdiag, "report_path", lambda: report)
+    monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(directmic, "worked_on", lambda name: None)
+    monkeypatch.setattr(micdiag, "snapshot", lambda guid: ["current mic"])
+    for kind in ("virtual-mic", "recovery-install-virtual-mic"):
+        body = micreport.build(kind, "Mic", GUID)
+        assert "virtual-mic-skipped" in body and "current mic" in body
+        assert "earlier mic setup" not in body
+
+
 def test_one_verdict_on_top_the_admin_steps(monkeypatch, tmp_path):
     """The step as SYSTEM and the look as the user both wrote one, and they were both put
     on top, saying opposite things."""
