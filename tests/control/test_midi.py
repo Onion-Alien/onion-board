@@ -369,6 +369,25 @@ def test_the_hotkey_dialog_gets_each_new_height_in_one_go(qapp, lang):
         hk.stop()
 
 
+def test_a_pad_opening_after_error_seven_reports_recovery(qapp, monkeypatch):
+    sent = []
+    monkeypatch.setattr(midi.usage, "used_once", sent.append)
+    fake = WontOpen(["Private pad"])
+    fake.error = 7
+    m = midi.MidiIn(fake)
+    try:
+        m.want({"Private pad"})
+        _again(m)
+        assert m.failed == ["Private pad"] and not m.busy and not sent
+        fake.error = 0
+        _again(m)
+        assert m._open and not m.failed
+        assert sent == ["midi-open-recovered"]
+        assert sent[0] in midi.usage.FEATURES
+    finally:
+        m.close_all()
+
+
 def test_why_it_wont_open_is_counted_as_a_fixed_word(qapp, monkeypatch):
     from soundboard.core.reports import usage
     sent = []
