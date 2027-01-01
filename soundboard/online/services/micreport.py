@@ -72,6 +72,10 @@ def _tail(path, kb: int) -> str:
         return f"(can't read it: {type(e).__name__})"
 
 
+def _skipped(kind: str) -> bool:
+    return kind == "virtual-mic" or kind.endswith("-virtual-mic")
+
+
 def build(kind: str, mic: str, guid: str | None = None,
           own_mic: Callable[[str | None], str] | None = None) -> str:
     """The whole log for one failure, the verdicts on top. `own_mic`: Engine.own_mic_line,
@@ -87,7 +91,11 @@ def build(kind: str, mic: str, guid: str | None = None,
     parts = [("the admin step", _tail(step, STEP_KB) if fresh else
               f"(no report from this step: {stale})")]
     parts.append(("the effect's log", _tail(directmic.data_dir() / micdiag.APO_LOG, EFFECT_KB)))
-    if not fresh:
+    if _skipped(kind):
+        # The check ran before any admin request. Even a very recent log is
+        # from another attempt, possibly on a different mic.
+        parts = [("the admin step", "(skipped for this virtual mic)")]
+    elif not fresh:
         logs = directmic.admin_logs()
         parts.append(("the newest admin log", _tail(logs[0], ADMIN_KB)))
     try:
@@ -154,7 +162,7 @@ def verdict(kind: str, parts: list[tuple[str, str]]) -> str:
     """The one verdict on top. The admin step's, when this failure had one: it looked as
     admin or SYSTEM, into the audio engine too, which the look as the signed-in user can't
     (the two once said opposite things on top of the same log). Else the look's."""
-    if kind == "virtual-mic" or kind.endswith("-virtual-mic"):
+    if _skipped(kind):
         # directmic.blocking_app: no step ran, none was due
         return "virtual-mic-skipped"
     for _name, text in parts:   # the admin step comes first

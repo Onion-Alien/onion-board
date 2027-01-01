@@ -1,0 +1,1 @@
+- Skipping a virtual mic no longer includes an earlier setup in its diagnostic report.
