@@ -617,6 +617,24 @@ def test_the_app_s_own_mic_is_in_the_log_and_never_costs_the_rest(monkeypatch, t
     assert "verdict: nothing-found" in log and "own mic: can't tell, OSError" in log
 
 
+def test_a_shut_mic_and_the_current_one_can_have_different_ids(monkeypatch, tmp_path):
+    from engine.mic import directmic
+    new = "{22222222-3333-4444-5555-666666666666}"
+    report = tmp_path / "setup.log"
+    report.write_text(f"+   0.00s step: install {GUID}\n"
+                      f"+  60.00s mic check on {GUID}: not active (4)\n"
+                      "+  61.00s verdict: settings-lost mic-not-active\n"
+                      "+  61.00s exit code: 9\n", encoding="utf-8")
+    monkeypatch.setattr(micdiag, "report_path", lambda: report)
+    monkeypatch.setattr(directmic, "data_dir", lambda: tmp_path)
+    monkeypatch.setattr(directmic, "worked_on", lambda mic: None)
+    monkeypatch.setattr(micdiag, "snapshot", lambda g: [f"mic check on {g}: opens"])
+    for guid, changed in [(new, True), (GUID.upper(), False)]:
+        head = micreport.build("code-9", "Mic", guid).split("\n\n")[0]
+        assert ("different-endpoint" in head) is changed
+        assert "mic-not-active" in head
+
+
 def test_the_log_says_when_the_mic_is_back_under_another_id(monkeypatch, tmp_path):
     """Log 1500 read as Windows taking the effect off a mic; it was never on that id."""
     from engine.mic import directmic

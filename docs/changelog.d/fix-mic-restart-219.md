@@ -1,0 +1,1 @@
+- Mic setup reports now say when the unavailable mic and the current one have different Windows IDs.

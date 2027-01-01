@@ -110,6 +110,14 @@ def build(kind: str, mic: str, guid: str | None = None,
     head = [f"Onion Board {__version__}, mic set-up failed: {kind}", f"mic picked: {mic}",
             f"processor: {processor.native() or 'unknown'}",
             f"verdict: {verdict(kind, parts)}"]
+    if guid and (kind == "code-9" or kind.endswith("-code-9")):
+        # The admin step checked the original endpoint. A fresh lookup by
+        # name can now find another one, even without a past successful setup.
+        step_text = parts[0][1]
+        old = re.search(r"step: (?:re)?install (\{[0-9a-fA-F-]{36}\})", step_text)
+        if (old and old[1].lower() != guid.lower() and "exit code: 9" in step_text
+                and f"mic check on {old[1]}: not active" in step_text):
+            head[-1] += " different-endpoint"
     if kind.endswith("no-start"):   # Windows never started the step: its answer is the cause
         err = directmic.start_error
         said = f"error-{err}" if err else "no-error-given"
