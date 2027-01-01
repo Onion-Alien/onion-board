@@ -1,0 +1,1 @@
+- When Windows changes screens, resizing skips the wait for a picture of the old screen.

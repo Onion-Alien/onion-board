@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtCore import QObject, QTimer
 
 from soundboard.ui.window.appearance.livesize import _user32
-from soundboard.win import shellicon, stillwindow
+from soundboard.win import screenkeep, shellicon, stillwindow
 
 if TYPE_CHECKING:
     from soundboard.ui.window.mainwindow import MainWindow
@@ -86,6 +86,10 @@ class SizeSwap(QObject):
         # held by its title bar and dragged off maximised or snapped: no edge is moving,
         # so it's laid out for its new size at once, not when it's let go
         self.mw.liveresize.drag(False)
+        # Windows can resize us while it is switching displays. Even asking the
+        # compositor for the old frame can block before the safety timer starts.
+        if screenkeep.changes_within(1.0):
+            return
         try:
             self._hide_behind_picture()
         except (OSError, AttributeError):
