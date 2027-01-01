@@ -16,6 +16,7 @@ _KNOWN = (
     # old bitmap fonts (Fixedsys, MS Serif...) can't be loaded. The text shows a box there
     ("CreateFontFaceFromHDC() failed", "font-old"),
     ("CreateFontFaceFromLOGFONT() failed", "font-old"),
+    ("OpenType support missing for", "font"),
     ("QFontDatabase:", "font"),
     ("QFont::", "font"),
     ("QFontEngine", "font"),
