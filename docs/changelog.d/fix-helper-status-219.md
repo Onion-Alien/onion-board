@@ -1,0 +1,1 @@
+- Mic setup now picks up an answer that arrived while Windows checked the helper's status.

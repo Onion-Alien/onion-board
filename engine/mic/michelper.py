@@ -374,6 +374,10 @@ def ask(args: list[str], wait_s: float = 300.0) -> int | None:
                 # Task Scheduler says it is running or queued, not a fixed time
                 running, next_status = task_running(), waited + STATUS_EVERY_S
             if waited > HARD_S or (waited > START_S and not busy and not running):
+                # The scheduler query can outlast the task itself. Read its
+                # heartbeat and answer again if it took the request meanwhile.
+                if not req.exists():
+                    continue
                 log.info("the mic helper didn't pick the request up")
                 _forget(req)
                 return None

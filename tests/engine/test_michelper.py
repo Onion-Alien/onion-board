@@ -108,7 +108,8 @@ ADMIN_DIGEST = {3: "89146326524eb7d36f3526e5f7b561046e846aa1ef2afccecba4c37132f4
                 73: "522c4d01048bf67a6701d1ba2297c9ae9959633fc06d50bde0129780cff18173",
                 74: "74ee119be43139bca6e7a08bdb378ec0a6f284d1e02027eb56c7df7c7556f9d2",
                 75: "3d5d233859f87418282f75edb11abfe8802d43358468bf7fbf7c1c468581dc2e",
-                76: "87fda6355e2e3dcbcce503fe7507bb37179857befb50651cd015f069cd88fca1"}
+                # Only the caller changed how it waits. Installed helpers run the same code.
+                76: "6b5228733f4cfedfe995212550dde0bebe1d115684f7c83409999295d1d66788"}
 
 
 def _queue():
@@ -758,6 +759,20 @@ def _fake_task(monkeypatch, work):
         threading.Thread(target=work, args=(rid,), daemon=True).start()
         return 0
     monkeypatch.setattr(mh, "_schtasks", schtasks)
+
+
+def test_helper_can_finish_during_the_task_status_check(monkeypatch):
+    _queue()
+    monkeypatch.setattr(mh, "START_S", 0.0)
+    monkeypatch.setattr(mh, "_schtasks", lambda *args: 0)
+
+    def finished():
+        # The task ran while the scheduler was answering. It is idle again.
+        mh.serve(run=lambda args: 3)
+        return False
+
+    monkeypatch.setattr(mh, "task_running", finished)
+    assert mh.ask(["uninstall"], wait_s=5) == 3
 
 
 def test_a_working_helper_is_waited_for_past_the_timeout(monkeypatch):
