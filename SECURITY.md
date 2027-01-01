@@ -838,7 +838,8 @@ buckets such as `sounds/11-50` are fields of the one `daily` event, and
   closing (`closing_s`, `closing_ran_s`), which step of closing it was on, as Onion
   Board's own name for it (such as `Config.save`), and how long that and each slow step
   before it took (`closing_step`, `closing_step_s`, `closing_slow`), whether Task
-  Manager asked it to close (`closed_by`), and whether the PC was started or signed in to
+  Manager asked it to close (`closed_by`, even if the process ended before the first
+  closing step), and whether the PC was started or signed in to
   again since (`pc_restarted`).
   For `ended` (no crash was found), only what is known about it: whether
   Windows logs crashes on this PC (`crash_log`: `on`, `off` or `unread`), whether the app's
