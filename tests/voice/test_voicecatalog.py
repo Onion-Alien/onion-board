@@ -179,6 +179,31 @@ def _panel(qapp, app_dir, monkeypatch, addon: bool):
     return AiVoicePanel(AiVoiceController(VoiceChain(), lambda e: None), {}, mods, Engine())
 
 
+def test_retry_never_grows_the_voice_list_to_fit_both_states(qapp, app_dir, monkeypatch):
+    from soundboard.features.voice.speech.computervoices import CatalogWindow
+    from soundboard.ui.kit.layout import fit
+    from PySide6.QtCore import QRect
+    monkeypatch.setattr(fit, "room", lambda w: QRect(0, 0, 1200, 1000))
+    p = _panel(qapp, app_dir, monkeypatch, addon=False)
+    w = CatalogWindow(p.computer)
+    try:
+        w.fill()
+        w.show_loading(False, "Try again")
+        w.show()
+        for _ in range(6):
+            qapp.processEvents()
+        w.resize(w.width(), fit.needed_height(w, w.width()))
+        height = w.height()
+        w.show_loading(True)
+        for _ in range(6):
+            qapp.processEvents()
+        assert w.loading.isVisible() and w.b_retry.isHidden()
+        assert w.height() <= height
+    finally:
+        w.close()
+        p.close()
+
+
 def test_without_the_add_on_the_list_shows_but_download_waits(qapp, app_dir, monkeypatch):
     p = _panel(qapp, app_dir, monkeypatch, addon=False)
     try:
