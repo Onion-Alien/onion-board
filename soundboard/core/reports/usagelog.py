@@ -65,6 +65,7 @@ EXTRA = {
     "reader": frozenset(("powershell", "direct", "server", "program", "custom", "language",
                          "computer", "clip")),
     "dev": openwhy.DEVS,
+    "mic_setup": frozenset(("none", "recent", "earlier")),
     # ...what it plays with instead, or how a mic opened after all, and how a mic that
     # didn't open in our format is listed (openwhy.listed_as)
     "way": frozenset((*openwhy.WAYS.values(), openwhy.OWN_CHANNELS)),

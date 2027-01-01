@@ -366,6 +366,19 @@ def test_plugged_in_again_but_in_use_is_still_a_warning(board, lib, caplog):
     assert {r.why for r in lines(caplog)} == {"in-use"}
 
 
+@pytest.mark.parametrize("age, expected", [(None, "none"), (45, "recent"), (300, "earlier")])
+def test_service_warning_says_if_mic_setup_was_recent(board, caplog, age, expected):
+    from soundboard.core.reports import usagelog
+    if age is not None:
+        board.note_audio_restart()
+        board._restart_until -= age
+    error = openwhy.WontOpen("unavailable", openwhy.SERVICE, -9997)
+    board._warn_open("mic:example", "unavailable", error=error)
+    record = next(r for r in caplog.records if getattr(r, "why", None) == "no-service")
+    attrs, _ = usagelog._read(record)
+    assert attrs["mic_setup"] == expected
+
+
 def test_a_restart_of_windows_audio_is_no_warning_and_is_over_soon(board, lib, caplog):
     """The mic effect's set-up restarts Windows' audio: no device opens for some seconds.
     Expected, so no warning (the native engine's own line was one: most of all the reports
