@@ -1,0 +1,1 @@
+- Retrying the computer voice list no longer makes the window grow for an extra button.

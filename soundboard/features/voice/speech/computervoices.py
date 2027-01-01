@@ -389,11 +389,15 @@ class CatalogWindow(QDialog):
             self.b_addon.hide()
 
     def show_loading(self, on: bool, error: str = ""):
+        # On retry, showing the bar before hiding the old error controls
+        # makes Qt grow the window for both states, even on a short screen.
+        if on:
+            self.b_retry.hide()
+            self.status.setText(_("Getting the list of voices…"))
         self.loading.setVisible(on)
         (self.loading.start if on else self.loading.stop)()
-        self.b_retry.setVisible(bool(error))
+        self.b_retry.setVisible(bool(error) and not on)
         if on:
-            self.status.setText(_("Getting the list of voices…"))
             self.status.show()
         elif error:
             self.status.setText(error)
