@@ -196,6 +196,19 @@ def test_the_title_bar_and_snapping_go_unseen_too(window, swap, qapp, monkeypatc
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own messages")
+def test_display_change_does_not_wait_for_the_compositor(window, swap, monkeypatch):  # noqa: F811
+    from soundboard.win import screenkeep
+    swap._swap()
+    swap.said.clear()
+    monkeypatch.setattr(screenkeep, "changes_within", lambda seconds: 1)
+    msg = _windows_says(monkeypatch, 1936, 1056)
+    window.liveresize.drag(True)
+    swap.coming(ctypes.addressof(msg))
+    assert not window.liveresize.dragging
+    assert not swap.said and not swap._late.isActive()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows' own messages")
 def test_other_changes_need_no_picture(window, swap, monkeypatch):  # noqa: F811
     swap._swap()
     swap.said.clear()
